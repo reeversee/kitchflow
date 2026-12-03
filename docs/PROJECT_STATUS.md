@@ -12,6 +12,10 @@ Siguiente: **fase 4 — proveedores y necesidades de compra**.
 anónimo sin acceso a tablas ni RPC; `join` rechaza códigos falsos. La migración de pedidos
 (fase 4) está en `supabase/wip/` hasta que pase sus pruebas.
 
+**Primera prueba real (propietario, 2026-12-03):** login con cuenta creada en el panel, alta como
+operador de plataforma, creación del restaurante y siembra automática (12 unidades, 18 categorías,
+6 ubicaciones) y alta de un producto: todo correcto en Postgres 17.
+
 ## Completado
 - Fases 0–2: base del proyecto, sistema de diseño, PWA, i18n es/it, multirrestaurante, alta por
   invitación, reseteo sin correo, equipo, configuración (ver CHANGELOG 0.1.0).
@@ -42,7 +46,7 @@ anónimo sin acceso a tablas ni RPC; `join` rechaza códigos falsos. La migraci�
 | 7 | Media | Actualización filtrada por RLS (0 filas) se anunciaba como guardada | El cliente exige la fila devuelta (`not_saved`) + prueba |
 
 ## Pendiente
-- Validar migraciones y Edge Functions en Supabase real (PG 15/17).
+- Probar en real el alta de un empleado por invitación y el reseteo con código (Edge Functions).
 - Impeccable: revisión final de diseño (finish reviewer) y `DESIGN.md` — tras la fase 4.
 - Fase 4: proveedores, necesidades de compra automáticas sin duplicados, compartir pedido
   (portapapeles, Web Share, WhatsApp), recepciones que actualizan inventario.
