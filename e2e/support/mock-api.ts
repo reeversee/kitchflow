@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test'
+import { demoProducts, handleInventory, type MockProduct } from './mock-inventory'
 
 /**
  * In-memory fake of the Supabase endpoints the UI calls. It mirrors response SHAPES only;
@@ -22,6 +23,7 @@ export interface MockState {
   }[]
   invitations?: Record<string, unknown>[]
   validInviteCode?: string
+  products?: MockProduct[]
 }
 
 const b64url = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString('base64url')
@@ -95,6 +97,8 @@ export async function mockSupabase(
   opts: { signedIn?: boolean } = {},
 ) {
   const calls: { path: string; body: unknown }[] = []
+  const products = state.products ?? demoProducts()
+  const favorites = new Set<string>()
 
   if (opts.signedIn) {
     await page.addInitScript((session) => {
@@ -114,6 +118,8 @@ export async function mockSupabase(
         status: 204,
         headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
       })
+
+    if (await handleInventory(route, products, favorites)) return
 
     if (path === '/auth/v1/token') {
       const b = body as { email?: string; password?: string }
@@ -166,7 +172,7 @@ export async function mockSupabase(
     return json(route, { message: `unmocked ${req.method()} ${path}` }, 501)
   })
 
-  return { calls }
+  return { calls, products }
 }
 
 export const cook: MockState = {

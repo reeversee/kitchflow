@@ -1,4 +1,7 @@
 import { lazy, Suspense } from 'react'
+import { PowerOff } from 'lucide-react'
+import { StatePage } from '@/components/system/StatePage'
+import type { ModuleKey } from '@/features/restaurant/types'
 import { Navigate, Outlet } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AppShell } from '@/components/layout/AppShell'
@@ -65,4 +68,18 @@ export function ProtectedApp() {
     )
   }
   return <AppShell />
+}
+
+/** Hides a module the admin has switched off for this restaurant (data is kept). */
+export function ModuleGate({ module, children }: { module: ModuleKey; children: React.ReactNode }) {
+  const { t } = useTranslation()
+  const { moduleEnabled } = useRestaurant()
+  if (moduleEnabled(module)) return <>{children}</>
+  return (
+    <StatePage
+      icon={<PowerOff />}
+      title={t('states.moduleDisabledTitle', { module: t(`nav.${module}`) })}
+      body={t('states.moduleDisabledBody')}
+    />
+  )
 }

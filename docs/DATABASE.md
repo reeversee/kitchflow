@@ -45,14 +45,38 @@ Restricciones destacadas: membresía única por (restaurante, usuario); `status=
 | `create_password_reset_code(membership_id)` | admin; jefe→cocineros | código de 30 min |
 | `svc_preview_invitation`, `svc_redeem_invitation_for_user`, `svc_consume_password_reset` | **solo service_role** (Edge Functions) | alta y reseteo |
 
-## Modelo global previsto (fases 3–8)
-Se aplicará por fases, cada una con su migración y sus pruebas RLS:
+## Modelo — fase 3 (aplicado: `20261203000002_inventory.sql`)
 
-- **Inventario (3)**: `units`, `product_categories`, `storage_locations`, `products`
-  (modo `quick|exact`, stock mínimo/objetivo, unidad base, conversión de compra),
-  `inventory_balances` (producto × ubicación, `version` para concurrencia optimista),
-  `inventory_movements` (inmutable: anterior, nuevo, tipo, motivo, usuario, `operation_id`
-  único para idempotencia), `product_allergens`.
+```
+restaurants
+  ├─ units                 sistema (code: kg, g, l, ml, unit, box…) + personalizadas (count)
+  ├─ product_categories    18 por defecto, editables/archivables
+  ├─ storage_locations     6 por defecto (cámara, congelador, nevera, almacén seco…)
+  └─ products              tracking_mode quick|exact, base_unit, min/target, ubicación habitual,
+       │                   formato de compra (purchase_unit + factor), quick_status, stock_version
+       ├─ inventory_balances   cantidad por (producto, ubicación) — solo modo exacto, ≥ 0
+       ├─ inventory_movements  INMUTABLE: tipo, antes/después, motivo, autor, operation_id
+       └─ product_favorites    por usuario
+view product_stock (security_invoker): estado derivado + cantidad total
+```
+
+- **Aislamiento estructural**: FK compuestas `(restaurant_id, id)` en todas las referencias
+  (producto → categoría/unidad/ubicación; balances y movimientos → producto/ubicación). Es
+  imposible referenciar datos de otro restaurante aunque el cliente lo intente.
+  `restaurant_id` no se puede cambiar (trigger + grants por columna).
+- **Stock solo por RPC**: `set_quick_status(product, status, operation_id, expected_version?)` y
+  `record_stock_movement(product, type, qty, location, operation_id, reason?, to_location?)`.
+  Tipos: `count`, `in`, `out`, `waste`, `adjustment` (motivo obligatorio), `transfer`, `receipt`.
+  Bloqueo de fila del producto y del balance → sin actualizaciones perdidas; nunca negativo
+  (`insufficient_stock`); idempotente por `operation_id` (reintentos y futura cola offline).
+- **Estado coherente**: en modo exacto el estado se **deriva** de la cantidad (`out` si 0,
+  `low` si ≤ mínimo, `unknown` si nunca contado). En modo rápido es una observación registrada
+  con historial (última escritura gana; ver `docs/DECISIONS.md`).
+- Valores por defecto sembrados al crear el restaurante, en su idioma (trigger).
+- Autor de alta/edición de producto sellado en servidor (`created_by`, `updated_by`).
+
+## Modelo global previsto (fases 4–8)
+Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.

@@ -62,6 +62,34 @@ están marcadas **[Propietario]**.
   que el CI no necesite un proyecto en la nube. La autorización real se prueba en SQL (PGlite).
   Pruebas E2E contra Supabase real: manuales en el proyecto de pruebas hasta tener uno dedicado.
 
+### 2026-12-03 · Uso casi exclusivo en teléfono **[Propietario]**
+- Cada pantalla se diseña y verifica primero a ~390 px: acciones al alcance del pulgar, hojas
+  inferiores, objetivos ≥ 44 px, búsqueda y filtros fijos. El escritorio es secundario.
+
+### 2026-12-03 · Inventario: FK compuestas, estado derivado, stock solo por RPC
+- Ver `docs/DATABASE.md` (fase 3). Motivo: integridad entre restaurantes garantizada por el
+  esquema (no por el cliente) y estado/cantidad imposibles de desincronizar.
+
+### 2026-12-03 · Estado rápido = observación con "última escritura gana"
+- En modo rápido, dos cocineros marcando a la vez describen lo que ven; gana la última y ambas
+  quedan en el historial. Bloquear con conflictos haría la revisión rápida inutilizable en
+  servicio. La RPC acepta `expected_version` opcional para flujos que necesiten detectarlo
+  (sincronización offline, fase 8). En modo exacto los movimientos son deltas sobre el valor actual
+  (nunca se pierden) y los recuentos son absolutos por naturaleza.
+
+### 2026-12-03 · Búsqueda en cliente sobre la lista completa
+- Una cocina tiene cientos de productos: se cargan todos los activos (tope 2.000) en una petición
+  y la búsqueda (sin acentos ni mayúsculas) y los filtros son instantáneos y funcionarán desde
+  caché offline. Revisar si algún restaurante supera ~1.500 productos.
+
+### 2026-12-03 · Un toque cicla el estado (con deshacer)
+- En la lista, tocar la píldora pasa Suficiente → Queda poco → Agotado → Suficiente, con aviso y
+  botón "Deshacer". En la revisión rápida hay tres botones grandes (un toque exacto). Cada cambio
+  viaja con un `operation_id` único.
+
+### 2026-12-03 · "Revisión rápida" en la cabecera, no flotante
+- Un botón flotante tapaba la columna de estados (la zona que más se toca). Se movió a la cabecera.
+
 ### 2026-12-03 · Tokens de color ajustados a WCAG AA
 - `#E91E63` se mantiene como color de identidad (logo, marcas, formas grandes). Los botones usan
   `#D81B60` (4,95:1 con texto blanco); el texto fucsia en claro usa `#C2185B` y en oscuro `#F472B6`.

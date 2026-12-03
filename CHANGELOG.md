@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.2.0] — 2026-12-03
+### Añadido
+- **Inventario** (fase 3), diseñado para el teléfono: lista por categorías con búsqueda sin
+  acentos, filtros (agotados, queda poco, sin revisar, favoritos, categoría, ubicación), cambio de
+  estado con un toque y deshacer, cantidades exactas con hoja de movimiento (recuento, entrada,
+  salida, merma, traslado) y vista previa del resultado, revisión rápida por zonas con progreso,
+  ficha con stock por ubicación e historial paginado, alta/edición/archivado de productos,
+  gestión de categorías, ubicaciones y unidades, favoritos por usuario.
+- Dashboard con datos reales: agotados, queda poco y sin revisar, con enlace a la lista filtrada.
+- Migración `20261203000002_inventory.sql`: FK compuestas por restaurante, estado derivado,
+  movimientos inmutables e idempotentes, valores por defecto en español o italiano.
+- Desactivar un módulo en Configuración lo oculta también por URL.
+
 ## [0.1.0] — 2026-12-03
 ### Añadido
 - Base del proyecto: React 19, Vite 8, TypeScript 7 estricto, Tailwind 4, React Router 8,

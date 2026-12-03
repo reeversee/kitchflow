@@ -44,7 +44,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/inventory',
     icon: Boxes,
     group: 'operations',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {

@@ -27,13 +27,13 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 2. Nunca sobre sí mismo (no puede degradarse ni darse de baja, evita quedarse sin admin).
 3. Nunca para sí mismo. El código caduca a los 30 min y se invalida tras 5 intentos fallidos.
 
-## Operativa (prevista — fases 3 a 8)
+## Operativa (inventario implementado en fase 3; resto previsto — fases 4 a 8)
 
 | Acción | Admin | Jefe | Cocinero |
 |---|---|---|---|
-| Consultar inventario | ✅ | ✅ | ✅ |
-| Actualizar stock (rápido/exacto), recuentos, mermas | ✅ | ✅ | ✅ |
-| Crear/editar/archivar productos, stock mínimo/objetivo | ✅ | ✅ | ❌ |
+| Consultar inventario (RLS `products_select`, vista `product_stock`) | ✅ | ✅ | ✅ |
+| Actualizar stock rápido/exacto, recuentos, salidas, mermas, traslados (RPC `set_quick_status`, `record_stock_movement`) | ✅ | ✅ | ✅ |
+| Crear/editar/archivar productos, categorías, ubicaciones y unidades (RLS por rol) | ✅ | ✅ | ❌ |
 | Proponer productos para pedido | ✅ | ✅ | ✅ |
 | Revisar necesidades, confirmar pedido realizado, registrar recepción | ✅ | ✅ | ❌ |
 | Gestionar proveedores | ✅ | ✅ | ❌ (consulta ✅) |

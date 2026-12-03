@@ -58,10 +58,15 @@ obligatoria) · `Field` (label + hint + error con aria) · `Input`, `PasswordInp
 `Textarea` · `SegmentedControl` (radio group) · `Switch` · `Badge` (tonos) · `Card`, `Section` ·
 `Alert` · `Sheet` · `ConfirmDialog` · `Toast` (con acción deshacer) · `EmptyState` · `Skeleton`,
 `ListSkeleton` · `PageHeader` · `Isotype`, `Wordmark` · layout: `AppShell`, `Sidebar`, `TopBar`,
-`BottomNav`, `AuthLayout`, `Avatar`, `RestaurantSwitcher`.
+`BottomNav`, `AuthLayout`, `Avatar`, `RestaurantSwitcher` · `Chip` (filtro con `aria-pressed`) ·
+`QuantityInput` (stepper de 56 px + teclado decimal, admite coma).
+
+Propios del inventario: `LevelGauge` (tres barras: llenas = suficiente, una = queda poco,
+vacías con borde = agotado, discontinuas = sin revisar), `StatusPill` (un toque cicla el estado)
+y `StatusBadge`. Es la **firma visual de KitchFlow**: forma + texto, nunca solo color.
 
 Pendientes (se crearán cuando un módulo los necesite, no antes): `DataTable`, `Tabs`, `Dropdown`,
-`Tooltip`, `Calendar`, `DatePicker`, `QuantityInput`, `StatusIndicator` (stock rápido), `Progress`.
+`Tooltip`, `Calendar`, `DatePicker`.
 
 ## Logotipo
 Monograma **K** cuya pata inferior es una curva de flujo, blanco sobre cuadrado redondeado fucsia.

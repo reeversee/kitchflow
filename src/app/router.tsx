@@ -5,7 +5,7 @@ import { NotFoundPage } from '@/components/system/NotFoundPage'
 import { PlannedModulePage } from '@/components/system/PlannedModulePage'
 import type { ModuleKey } from '@/features/restaurant/types'
 import { MODULES } from './modules'
-import { PageSuspense, ProtectedApp, PublicOnly } from './RouteGates'
+import { ModuleGate, PageSuspense, ProtectedApp, PublicOnly } from './RouteGates'
 
 // Route-level code splitting: each screen downloads only when first visited.
 const WelcomePage = lazy(() =>
@@ -42,7 +42,24 @@ const MorePage = lazy(() =>
   import('@/features/navigation/HubPages').then((m) => ({ default: m.MorePage })),
 )
 
+const InventoryPage = lazy(() =>
+  import('@/features/inventory/InventoryPage').then((m) => ({ default: m.InventoryPage })),
+)
+const QuickReviewPage = lazy(() =>
+  import('@/features/inventory/QuickReviewPage').then((m) => ({ default: m.QuickReviewPage })),
+)
+const ProductDetailPage = lazy(() =>
+  import('@/features/inventory/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })),
+)
+const ProductFormPage = lazy(() =>
+  import('@/features/inventory/ProductFormPage').then((m) => ({ default: m.ProductFormPage })),
+)
+const CatalogPage = lazy(() =>
+  import('@/features/inventory/CatalogPage').then((m) => ({ default: m.CatalogPage })),
+)
+
 const s = (el: React.ReactNode) => <PageSuspense>{el}</PageSuspense>
+const inv = (el: React.ReactNode) => <ModuleGate module="inventory">{s(el)}</ModuleGate>
 
 const plannedRoutes: RouteObject[] = MODULES.filter((m) => m.status === 'planned').map((m) => ({
   path: `${m.path.slice(1)}/*`,
@@ -72,6 +89,12 @@ export const router = createBrowserRouter([
           { path: 'settings', element: s(<SettingsPage />) },
           { path: 'profile', element: s(<ProfilePage />) },
           { path: 'tasks', element: s(<TasksHubPage />) },
+          { path: 'inventory', element: inv(<InventoryPage />) },
+          { path: 'inventory/review', element: inv(<QuickReviewPage />) },
+          { path: 'inventory/new', element: inv(<ProductFormPage />) },
+          { path: 'inventory/catalog', element: inv(<CatalogPage />) },
+          { path: 'inventory/p/:id', element: inv(<ProductDetailPage />) },
+          { path: 'inventory/p/:id/edit', element: inv(<ProductFormPage />) },
           { path: 'more', element: s(<MorePage />) },
           ...plannedRoutes,
           { path: '*', element: <NotFoundPage /> },
