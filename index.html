@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>KitchFlow</title>
+    <meta name="description" content="Kitchen management, simplified." />
+    <meta name="theme-color" content="#F8F9FC" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="KitchFlow" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <style>
+      /* Boot screen: painted before JS, matches the in-app loader (no flash). */
+      html {
+        background: #f8f9fc;
+      }
+      @media (prefers-color-scheme: dark) {
+        html {
+          background: #101014;
+        }
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+      #boot svg {
+        width: 48px;
+        height: 48px;
+        animation: kfpulse 1.4s ease-in-out infinite;
+      }
+      @keyframes kfpulse {
+        50% {
+          opacity: 0.55;
+        }
+      }
+      #root:not(:empty) + #boot {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="16" fill="#E91E63" />
+        <g
+          fill="none"
+          stroke="#fff"
+          stroke-width="7.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15.5v33" />
+          <path d="M43 15.5 27 32" />
+          <path d="M27 32c9 0 10.5 16.5 19.5 16.5" />
+        </g>
+      </svg>
+    </div>
+    <noscript>KitchFlow necesita JavaScript. / KitchFlow richiede JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

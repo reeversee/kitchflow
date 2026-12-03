@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc", "jsx-a11y", "import", "unicorn", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "env": { "browser": true, "es2024": true },
+  "ignorePatterns": [
+    "dist",
+    "dev-dist",
+    "coverage",
+    "node_modules",
+    "supabase/functions/**/index.ts",
+    "supabase/functions/_shared/http.ts",
+    "supabase/functions/_shared/admin-client.ts"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/react-in-jsx-scope": "off",
+    "react/only-export-components": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "eqeqeq": "error",
+    "import/no-cycle": "error",
+    "import/no-unassigned-import": "off",
+    "import/no-named-as-default-member": "off",
+    "unicorn/no-null": "off",
+    "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "vitest/expect-expect": ["error", { "assertFunctionNames": ["expect", "expectPgError"] }]
+  },
+  "overrides": [{ "files": ["scripts/**"], "rules": { "no-console": "off" } }]
+}

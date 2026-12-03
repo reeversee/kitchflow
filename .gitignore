@@ -1,0 +1,44 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dev-dist
+coverage
+*.tsbuildinfo
+
+# Test output
+playwright-report
+test-results
+blob-report
+
+# Env & secrets — never commit real values
+.env
+.env.*
+!.env.example
+!.env.e2e
+supabase/.env
+supabase/.temp
+supabase/functions/.env
+
+# Backups / exports may contain personal data
+backups/
+*.dump
+*.sql.gz
+exports/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# Impeccable local state
+.impeccable/config.local.json
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/hook.cache.json

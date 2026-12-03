@@ -1,0 +1,52 @@
+# Matriz de permisos
+
+Los permisos se aplican **en la base de datos** (RLS + comprobaciones de rol en RPC). La interfaz
+(`src/lib/permissions.ts`) solo decide qué mostrar; ocultar un botón no es una medida de seguridad.
+
+Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · ⏳ módulo aún no construido
+(la fila define el permiso previsto).
+
+## Organización (implementado — fase 2)
+
+| Acción | Admin | Jefe de cocina | Cocinero | Dónde se aplica |
+|---|---|---|---|---|
+| Ver su(s) restaurante(s) | ✅ | ✅ | ✅ | RLS `restaurants_select` |
+| Crear restaurante | 🔸¹ | ❌ | ❌ | RPC `create_restaurant` |
+| Editar configuración, módulos, zona horaria | ✅ | ❌ | ❌ | RPC `update_restaurant` |
+| Ver lista de equipo | ✅ (con e-mail) | ✅ (sin e-mail) | ❌ | RPC `list_members` |
+| Ver nombres de compañeros | ✅ | ✅ | ✅ | RLS `profiles_select` |
+| Crear / anular invitaciones | ✅ | ❌ | ❌ | RPC `create_invitation`, `revoke_invitation` |
+| Cambiar roles | 🔸² | ❌ | ❌ | RPC `change_member_role` |
+| Dar de baja | 🔸² | ❌ | ❌ | RPC `remove_member` |
+| Código de recuperación de contraseña | ✅ (todos)³ | 🔸 solo cocineros³ | ❌ | RPC `create_password_reset_code` |
+| Ver auditoría | ✅ | ❌ | ❌ | RLS `audit_select_admin` |
+| Editar su propio perfil (nombre, idioma, tema) | ✅ | ✅ | ✅ | RLS + grant por columnas |
+| Unirse a otro restaurante con código | ✅ | ✅ | ✅ | RPC `accept_invitation` |
+
+1. Solo usuarios en `platform_admins` (se añaden por SQL). Máximo 5 restaurantes/día.
+2. Nunca sobre sí mismo (no puede degradarse ni darse de baja, evita quedarse sin admin).
+3. Nunca para sí mismo. El código caduca a los 30 min y se invalida tras 5 intentos fallidos.
+
+## Operativa (prevista — fases 3 a 8)
+
+| Acción | Admin | Jefe | Cocinero |
+|---|---|---|---|
+| Consultar inventario | ✅ | ✅ | ✅ |
+| Actualizar stock (rápido/exacto), recuentos, mermas | ✅ | ✅ | ✅ |
+| Crear/editar/archivar productos, stock mínimo/objetivo | ✅ | ✅ | ❌ |
+| Proponer productos para pedido | ✅ | ✅ | ✅ |
+| Revisar necesidades, confirmar pedido realizado, registrar recepción | ✅ | ✅ | ❌ |
+| Gestionar proveedores | ✅ | ✅ | ❌ (consulta ✅) |
+| Crear elaboraciones, tareas, checklists; asignar | ✅ | ✅ | ❌ |
+| Completar tareas/checklists, registrar elaboraciones | ✅ | ✅ | ✅ |
+| Registrar temperaturas, limpieza, caducidades | ✅ | ✅ | ✅ |
+| Configurar equipos y límites APPCC, revisar medidas correctivas | ✅ | ✅ | ❌ |
+| Gestionar recetas y alérgenos (verificar) | ✅ | ✅ | ❌ (consulta ✅) |
+| Comunicar incidencias | ✅ | ✅ | ✅ |
+| Gestionar incidencias (asignar, resolver) | ✅ | ✅ | ❌ |
+| Gestionar y publicar horarios | ✅ | ✅ | ❌ |
+| Ver su horario | ✅ | ✅ | ✅ |
+| Estadísticas | ✅ | ✅ | ❌ |
+| Exportar datos / copias | ✅ | ❌ | ❌ |
+
+Cada módulo nuevo añadirá sus políticas RLS y pruebas por rol que reflejen esta tabla.

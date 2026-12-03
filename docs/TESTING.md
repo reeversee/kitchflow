@@ -1,0 +1,45 @@
+# Pruebas
+
+```bash
+npm run check        # typecheck + lint + formato + unit + db + build (antes de cada commit)
+npm run test:unit    # Vitest + Testing Library (jsdom)
+npm run test:db      # migraciones + RLS sobre PGlite (sin Docker)
+npm run test:e2e     # Playwright: build --mode e2e + preview + API simulada
+SCREENS=1 npx playwright test screens --project=mobile --project=desktop   # capturas de diseño
+```
+
+## Capas
+
+| Capa | Dónde | Qué cubre |
+|---|---|---|
+| Unitarias | `src/**/*.test.ts(x)` | permisos, paridad es/it (claves e interpolaciones), esquemas Zod, formatos de código, zonas horarias con DST, estados de invitación, accesibilidad de `Field` |
+| Base de datos / seguridad | `supabase/tests/*.test.ts` | aplica **todas** las migraciones sobre PGlite con un shim de Supabase (roles `anon`/`authenticated`/`service_role`, `auth.uid()` desde claims, privilegios por defecto de Supabase). Aislamiento entre restaurantes, escalada de privilegios, escrituras directas bloqueadas, invitaciones (uso único, caducadas, revocadas, multiuso, reutilización, fuerza bruta), bajas, reseteos (autoridad, revalidación, dos fases, códigos concurrentes) |
+| Validación Edge | `supabase/tests/validation.test.ts` | normalización de códigos, correo, contraseña, payloads |
+| End-to-end | `e2e/*.spec.ts` | bienvenida → login → dashboard; credenciales erróneas; alta por invitación (enlace con `#código`); código inválido; admin crea invitación; usuario sin restaurante; cambio a italiano; módulo en desarrollo honesto; 404. En **Pixel 7, iPhone 14 (motor Chromium) y escritorio 1440 px** |
+
+### Por qué PGlite
+Decisión del propietario: sin Docker. PGlite es Postgres real compilado a WASM; las políticas RLS,
+`SET ROLE`, `SECURITY DEFINER` y los grants se comportan como en Postgres. Comprobado que el arnés
+detecta regresiones (una prueba de mutación que desactiva RLS hace fallar el aislamiento).
+**Límites**: una sola conexión (no prueba concurrencia real; los bloqueos se razonan y revisan) y
+versión PG 19 frente a PG 15/17 en Supabase (no usar funciones nuevas). Toda migración se aplica
+primero al proyecto Supabase de **pruebas** antes de producción.
+
+### Por qué API simulada en E2E
+Para que el CI funcione sin proyecto en la nube. El mock (`e2e/support/mock-api.ts`) solo imita la
+**forma** de las respuestas; la autorización real se prueba en SQL.
+
+## Pruebas manuales antes de cada lanzamiento
+No se afirma compatibilidad con un dispositivo solo porque funcione en un emulador.
+
+- [ ] iPhone real (Safari): instalar en pantalla de inicio, abrir, safe areas, teclado sobre campos, hoja inferior.
+- [ ] Android real (Chrome): instalar, abrir, botón atrás, modo oscuro.
+- [ ] Escritorio (Chrome/Edge): sidebar contraíble, selector de restaurante, teclado (Tab/Esc).
+- [ ] Alta real con invitación contra Supabase de pruebas; reseteo con código; baja de empleado.
+- [ ] Sin conexión: aviso visible; recuperación al volver la red.
+- [ ] Actualización: desplegar nueva versión → aviso "Hay una nueva versión" → Actualizar.
+
+## Registro de ejecuciones
+| Fecha | Resultado |
+|---|---|
+| 2026-12-03 | Unit 15 ✓ · DB 39 ✓ · E2E 27 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |

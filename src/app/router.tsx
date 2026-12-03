@@ -1,0 +1,82 @@
+import { lazy } from 'react'
+import { createBrowserRouter, type RouteObject } from 'react-router'
+import { RouteErrorPage } from '@/components/system/RouteErrorPage'
+import { NotFoundPage } from '@/components/system/NotFoundPage'
+import { PlannedModulePage } from '@/components/system/PlannedModulePage'
+import type { ModuleKey } from '@/features/restaurant/types'
+import { MODULES } from './modules'
+import { PageSuspense, ProtectedApp, PublicOnly } from './RouteGates'
+
+// Route-level code splitting: each screen downloads only when first visited.
+const WelcomePage = lazy(() =>
+  import('@/features/auth/WelcomePage').then((m) => ({ default: m.WelcomePage })),
+)
+const LoginPage = lazy(() =>
+  import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage })),
+)
+const JoinPage = lazy(() =>
+  import('@/features/auth/JoinPage').then((m) => ({ default: m.JoinPage })),
+)
+const ResetPasswordPage = lazy(() =>
+  import('@/features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
+)
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+)
+const TeamPage = lazy(() =>
+  import('@/features/team/TeamPage').then((m) => ({ default: m.TeamPage })),
+)
+const InvitationsPage = lazy(() =>
+  import('@/features/team/InvitationsPage').then((m) => ({ default: m.InvitationsPage })),
+)
+const SettingsPage = lazy(() =>
+  import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+)
+const ProfilePage = lazy(() =>
+  import('@/features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+)
+const TasksHubPage = lazy(() =>
+  import('@/features/navigation/HubPages').then((m) => ({ default: m.TasksHubPage })),
+)
+const MorePage = lazy(() =>
+  import('@/features/navigation/HubPages').then((m) => ({ default: m.MorePage })),
+)
+
+const s = (el: React.ReactNode) => <PageSuspense>{el}</PageSuspense>
+
+const plannedRoutes: RouteObject[] = MODULES.filter((m) => m.status === 'planned').map((m) => ({
+  path: `${m.path.slice(1)}/*`,
+  element: <PlannedModulePage module={m.key as ModuleKey} />,
+}))
+
+export const router = createBrowserRouter([
+  {
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        element: <PublicOnly />,
+        children: [
+          { path: 'welcome', element: s(<WelcomePage />) },
+          { path: 'login', element: s(<LoginPage />) },
+          { path: 'join', element: s(<JoinPage />) },
+          { path: 'reset-password', element: s(<ResetPasswordPage />) },
+        ],
+      },
+      {
+        path: '/',
+        element: <ProtectedApp />,
+        children: [
+          { index: true, element: s(<DashboardPage />) },
+          { path: 'team', element: s(<TeamPage />) },
+          { path: 'team/invitations', element: s(<InvitationsPage />) },
+          { path: 'settings', element: s(<SettingsPage />) },
+          { path: 'profile', element: s(<ProfilePage />) },
+          { path: 'tasks', element: s(<TasksHubPage />) },
+          { path: 'more', element: s(<MorePage />) },
+          ...plannedRoutes,
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
+])

@@ -1,0 +1,25 @@
+# Hoja de ruta
+
+Prioridad: entregar una versión **utilizable de inventario, pedidos y tareas** antes de los
+módulos secundarios. Un módulo no se marca como terminado hasta cumplir la *Definition of Done*
+(funciona, UI completa, errores y vacíos, permisos en BD, validación, pruebas, documentado,
+compila, móvil, sin costes).
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 0 · Auditoría y preparación | Entorno, cuotas verificadas, arquitectura, documentación, Git | ✅ 2026-12-03 |
+| 1 · Fundamentos | Vite/React/TS, lint/test, sistema de diseño, layouts, navegación, claro/oscuro, PWA inicial, i18n es/it | ✅ 2026-12-03 |
+| 2 · Auth y multirrestaurante | Migración base, RLS, invitaciones, roles, reseteo sin correo, onboarding, equipo, configuración, pruebas de seguridad, revisión Codex | ✅ código y pruebas · ⏳ desplegar en Supabase de pruebas (requiere cuenta del propietario) |
+| 3 · Inventario | Categorías, ubicaciones, unidades, productos, stock rápido y exacto, movimientos atómicos e idempotentes, revisión rápida, búsqueda, historial | ⏭ siguiente |
+| 4 · Proveedores y pedidos | Proveedores, necesidades automáticas/manuales sin duplicados, agrupación, revisión, compartir (portapapeles, Web Share, WhatsApp), recepciones parciales | |
+| 5 · Organización operativa | Motor de tareas recurrentes, mise en place, checklists, limpieza, dashboard operativo con datos reales | |
+| 6 · Seguridad alimentaria | Lotes y caducidades (FEFO), APPCC y temperaturas, medidas correctivas, alérgenos (14 UE), incidencias | |
+| 7 · Gestión avanzada | Recetario con versiones y escalado, subrecetas sin ciclos, mermas, estadísticas, horarios | |
+| 8 · PWA avanzada | IndexedDB por usuario, cola de sincronización idempotente, conflictos, notificaciones internas, Web Push si es sostenible | |
+| 9 · Producción | Auditorías, exportaciones/importación, copias y restauración probadas, despliegue | |
+| 10 · Prueba real | Equipo real, inventario y proveedores reales, instalación en móviles, feedback | |
+
+## Ideas aparcadas (requieren decisión del propietario)
+- Correo transaccional gratuito (Gmail SMTP / Brevo) para recuperación autónoma de contraseña.
+- Copias automáticas cifradas vía GitHub Actions.
+- Comprobación legal/comercial del nombre "KitchFlow" antes de un lanzamiento público.
