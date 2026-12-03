@@ -18,7 +18,6 @@ refresh_token_reuse_interval = 10
 minimum_password_length = 10
 
 [auth.email]
-enable_signup = false
 enable_confirmations = false
 double_confirm_changes = true
 secure_password_change = true

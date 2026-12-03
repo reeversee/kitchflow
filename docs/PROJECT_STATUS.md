@@ -6,12 +6,11 @@
 Fases 0–3 completadas en código y pruebas (fase 3: **inventario**, diseñado para teléfono).
 Siguiente: **fase 4 — proveedores y necesidades de compra**.
 
-**Bloqueos externos (propietario):**
-1. **GitHub**: el push a `github.com/reeversee/kitchflow` fue rechazado porque el token guardado en
-   Windows no tiene el permiso `workflow` (necesario para `.github/workflows/ci.yml`). El código
-   está en los commits locales; ver "Siguiente acción".
-2. **Supabase**: falta crear el proyecto `kitchflow-test`, aplicar las migraciones y pasar URL +
-   clave pública para validar contra Postgres real (`docs/DEPLOYMENT.md` §2).
+**Entorno de pruebas en marcha (2026-12-03):** GitHub privado al día; Supabase `kitchflow-test`
+(Irlanda, Postgres 17) con migraciones 0001 y 0002 aplicadas sin errores, Edge Functions `join` y
+`reset-password` desplegadas con sus secretos, registro público desactivado. Comprobado en real:
+anónimo sin acceso a tablas ni RPC; `join` rechaza códigos falsos. La migración de pedidos
+(fase 4) está en `supabase/wip/` hasta que pase sus pruebas.
 
 ## Completado
 - Fases 0–2: base del proyecto, sistema de diseño, PWA, i18n es/it, multirrestaurante, alta por
