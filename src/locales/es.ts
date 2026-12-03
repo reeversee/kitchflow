@@ -422,6 +422,8 @@ const es = {
       saved: 'Cambios guardados',
       duplicate: 'Ya existe un producto con ese nombre.',
       targetBelowMin: 'El objetivo no puede ser menor que el mínimo.',
+      unitLocked:
+        'La unidad no se puede cambiar porque ya hay stock registrado con ella. Crea un producto nuevo si necesitas otra unidad.',
       nameRequired: 'Escribe el nombre del producto.',
       invalidNumber: 'Número no válido (máx. 3 decimales).',
       thresholds: 'Niveles de stock',

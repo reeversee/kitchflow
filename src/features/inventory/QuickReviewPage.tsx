@@ -164,8 +164,11 @@ export function QuickReviewPage() {
                           type="button"
                           aria-pressed={selected}
                           onClick={() => {
-                            markReviewed(p.id)
-                            quick.mutate({ product: p, status: s })
+                            // Counted as reviewed only once the server confirmed it.
+                            quick.mutate(
+                              { product: p, status: s },
+                              { onSuccess: () => markReviewed(p.id) },
+                            )
                           }}
                           className={cn(
                             'flex min-h-12 items-center justify-center rounded-md border px-1 text-center text-sm leading-tight font-semibold text-balance transition-colors duration-150 active:scale-[0.98]',

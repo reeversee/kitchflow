@@ -71,6 +71,7 @@ function ProductForm({ catalog, product }: { catalog: Catalog; product: ProductW
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
 
+  const unitLocked = Boolean(product && (product.last_reviewed_at || product.status !== 'unknown'))
   const unit = units.find((u) => u.id === unitId)
   const purchaseUnit = units.find((u) => u.id === purchaseUnitId)
 
@@ -90,6 +91,7 @@ function ProductForm({ catalog, product }: { catalog: Catalog; product: ProductW
     },
     onError: (e: { code?: string; message?: string }) => {
       if (e.code === '23505') setErrors({ name: t('inventory.form.duplicate') })
+      else if (e.message === 'unit_locked') setFormError(t('inventory.form.unitLocked'))
       else
         setFormError(navigator.onLine ? t('inventory.saveError') : t('inventory.offlineNotSaved'))
     },
@@ -188,7 +190,13 @@ function ProductForm({ catalog, product }: { catalog: Catalog; product: ProductW
           </Select>
         </Field>
         <Field label={t('inventory.form.unit')}>
-          <Select value={unitId} onChange={(e) => setUnitId(e.target.value)}>
+          <Select
+            value={unitId}
+            onChange={(e) => setUnitId(e.target.value)}
+            // Stock is stored in the base unit: once recorded, the unit is locked (server enforces it).
+            disabled={unitLocked}
+            title={unitLocked ? t('inventory.form.unitLocked') : undefined}
+          >
             {units.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.name} ({u.symbol})

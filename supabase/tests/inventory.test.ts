@@ -435,3 +435,83 @@ describe('favourites', () => {
     )
   })
 })
+
+// Regression tests for the independent Codex review of the inventory migration.
+describe('review hardening', () => {
+  it('locks the base unit once stock history exists (no silent 10 kg → 10 g)', async () => {
+    const id = await createProduct(a.ownerId, a.restaurantId, idsA, {
+      name: 'Ternera',
+      mode: 'exact',
+    })
+    // No history yet: changing the unit is allowed.
+    await db
+      .user(a.ownerId)
+      .query('update public.products set base_unit_id = $2 where id = $1', [id, idsA.unit])
+    await db
+      .user(a.ownerId)
+      .query('update public.products set base_unit_id = $2 where id = $1', [id, idsA.kg])
+    await move(cookA.userId, id, 'count', 10, idsA.fridge)
+    await expectPgError(
+      db
+        .user(a.ownerId)
+        .query('update public.products set base_unit_id = $2 where id = $1', [id, idsA.unit]),
+      'unit_locked',
+    )
+    // Other edits still work.
+    await db.user(a.ownerId).query(`update public.products set notes = 'ok' where id = $1`, [id])
+  })
+
+  it('refuses more than 3 decimals instead of rounding (transfers cannot create stock)', async () => {
+    const id = await createProduct(a.ownerId, a.restaurantId, idsA, {
+      name: 'Azafrán',
+      mode: 'exact',
+    })
+    await move(cookA.userId, id, 'count', 1, idsA.dry)
+    await expectPgError(
+      move(cookA.userId, id, 'transfer', 0.0005, idsA.dry, { to: idsA.fridge }),
+      'invalid_quantity',
+    )
+    const [total] = await db.admin<{ q: number }>(
+      'select sum(quantity)::float8 as q from public.inventory_balances where product_id = $1',
+      [id],
+    )
+    expect(total!.q).toBe(1)
+  })
+
+  it('reusing an operation id with different data is refused, never reported as saved', async () => {
+    const id = await createProduct(a.ownerId, a.restaurantId, idsA, {
+      name: 'Pimienta',
+      mode: 'exact',
+    })
+    const op = randomUUID()
+    await move(cookA.userId, id, 'in', 2, idsA.dry, { op })
+    await expectPgError(move(cookA.userId, id, 'in', 7, idsA.dry, { op }), 'operation_conflict')
+    await expectPgError(move(cookA.userId, id, 'out', 2, idsA.dry, { op }), 'operation_conflict')
+    expect(await move(cookA.userId, id, 'in', 2, idsA.dry, { op })).toMatchObject({
+      replayed: true,
+      quantity: 2,
+    })
+
+    const quickId = await createProduct(a.ownerId, a.restaurantId, idsA, { name: 'Perejil' })
+    const qop = randomUUID()
+    await quick(cookA.userId, quickId, 'low', qop)
+    await expectPgError(quick(cookA.userId, quickId, 'out', qop), 'operation_conflict')
+    // The same id cannot be replayed against another product either.
+    await expectPgError(quick(cookA.userId, id, 'low', qop), 'wrong_tracking_mode')
+    const other = await createProduct(a.ownerId, a.restaurantId, idsA, { name: 'Romero' })
+    await expectPgError(quick(cookA.userId, other, 'low', qop), 'operation_conflict')
+  })
+
+  it('a zero-row update (no permission) is detectable by the client', async () => {
+    const id = await createProduct(a.ownerId, a.restaurantId, idsA, { name: 'Laurel' })
+    // RLS filters the row out: no error, zero rows. The client must treat this as "not saved".
+    const rows = await db
+      .user(cookA.userId)
+      .query(`update public.products set notes = 'x' where id = $1 returning id`, [id])
+    expect(rows).toHaveLength(0)
+    const cross = await db
+      .user(b.ownerId)
+      .query(`update public.products set notes = 'x' where id = $1 returning id`, [id])
+    expect(cross).toHaveLength(0)
+  })
+})

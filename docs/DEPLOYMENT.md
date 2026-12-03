@@ -6,9 +6,18 @@ Supabase permite 2 proyectos activos: exactamente estos dos.
 
 > Nunca introduzcas una tarjeta, nunca actives un plan de pago ni una prueba gratuita que lo exija.
 
-## 1. GitHub (ya tienes cuenta)
-1. Crea un repositorio **privado** vacío llamado `kitchflow` (sin README).
-2. Dime la URL y yo conectaré el repositorio local y subiré el código.
+## 1. GitHub
+Repositorio privado: `https://github.com/reeversee/kitchflow` (remoto `origin` ya configurado).
+
+Si el push falla con *"refusing to allow a Personal Access Token to create or update workflow"*, el
+token guardado en Windows no tiene el permiso `workflow`. Bórralo para que Git pida iniciar sesión de
+nuevo en el navegador (el inicio de sesión por navegador incluye ese permiso):
+```bash
+printf "protocol=https\nhost=github.com\n\n" | git credential reject
+```
+```bash
+git push -u origin main
+```
 
 ## 2. Supabase (paso a paso, sin coste)
 1. Entra en <https://supabase.com> → *Start your project* → regístrate con GitHub.

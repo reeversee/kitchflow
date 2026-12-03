@@ -205,7 +205,7 @@ export async function handleInventory(
       products.push(p)
       return (json(route, single ? { id: p.id } : [{ id: p.id }], 201), true)
     }
-    if (method === 'PATCH') return (route.fulfill({ status: 204 }), true)
+    if (method === 'PATCH') return (json(route, idEq ? [{ id: idEq }] : []), true)
     const list = idEq ? products.filter((p) => p.id === idEq) : products
     return (json(route, single ? (list[0] ? row(list[0]) : null) : list.map(row)), true)
   }

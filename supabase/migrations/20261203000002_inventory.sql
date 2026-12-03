@@ -144,8 +144,8 @@ create table public.inventory_movements (
     references public.storage_locations (restaurant_id, id),
   constraint movements_to_location_fk foreign key (restaurant_id, to_location_id)
     references public.storage_locations (restaurant_id, id),
-  -- Idempotency: one operation id applies at most once per restaurant.
-  constraint movements_operation_unique unique (restaurant_id, operation_id, product_id, movement_type)
+  -- Idempotency: one operation id identifies exactly one movement per restaurant.
+  constraint movements_operation_unique unique (restaurant_id, operation_id)
 );
 create index movements_product_idx on public.inventory_movements (product_id, created_at desc);
 create index movements_restaurant_idx on public.inventory_movements (restaurant_id, created_at desc);
@@ -185,6 +185,27 @@ create trigger locations_tenant_immutable before update on public.storage_locati
   for each row execute function private.forbid_restaurant_change();
 create trigger products_tenant_immutable before update on public.products
   for each row execute function private.forbid_restaurant_change();
+
+-- Quantities, thresholds and history are stored in the base unit. Changing it after stock was
+-- recorded would silently reinterpret them (10 kg → 10 g), so it is locked once history exists.
+create or replace function private.lock_base_unit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.base_unit_id is distinct from old.base_unit_id and (
+    exists (select 1 from public.inventory_movements where product_id = old.id)
+    or exists (select 1 from public.inventory_balances where product_id = old.id)
+  ) then
+    raise exception 'unit_locked' using errcode = '22023';
+  end if;
+  return new;
+end;
+$$;
+create trigger products_lock_base_unit before update of base_unit_id on public.products
+  for each row execute function private.lock_base_unit();
 
 -- ---------------------------------------------------------------------------
 -- Derived stock view (security_invoker: the caller's RLS applies)
@@ -449,6 +470,7 @@ set search_path = ''
 as $$
 declare
   prod public.products;
+  prior public.inventory_movements;
 begin
   if p_status not in ('ok', 'low', 'out', 'unknown') then
     raise exception 'invalid_status' using errcode = '22023';
@@ -460,11 +482,15 @@ begin
   if prod.tracking_mode <> 'quick' then
     raise exception 'wrong_tracking_mode' using errcode = '22023';
   end if;
-  if exists (
-    select 1 from public.inventory_movements
-    where restaurant_id = prod.restaurant_id and operation_id = p_operation_id
-      and product_id = prod.id and movement_type = 'quick_status'
-  ) then
+  select * into prior from public.inventory_movements
+    where restaurant_id = prod.restaurant_id and operation_id = p_operation_id;
+  if prior.id is not null then
+    -- A retry must be the SAME operation; reusing an id for different data is refused, never
+    -- silently reported as saved.
+    if prior.product_id <> prod.id or prior.movement_type <> 'quick_status'
+       or prior.status_after is distinct from p_status then
+      raise exception 'operation_conflict' using errcode = '22023';
+    end if;
     return private.stock_result(prod.id, true);
   end if;
   if p_expected_version is not null and p_expected_version <> prod.stock_version then
@@ -504,6 +530,7 @@ as $$
 declare
   prod public.products;
   loc_ok boolean;
+  prior public.inventory_movements;
   before_qty numeric(12, 3);
   after_qty numeric(12, 3);
   dest_before numeric(12, 3);
@@ -515,7 +542,10 @@ begin
   if p_operation_id is null then
     raise exception 'operation_id_required' using errcode = '22023';
   end if;
-  if p_quantity is null or p_quantity < 0 or p_quantity > 999999 then
+  -- More than 3 decimals would be rounded separately on each side of a transfer (creating or
+  -- destroying stock), so it is refused instead of rounded.
+  if p_quantity is null or p_quantity < 0 or p_quantity > 999999
+     or p_quantity <> round(p_quantity, 3) then
     raise exception 'invalid_quantity' using errcode = '22023';
   end if;
   if p_type in ('in', 'out', 'waste', 'transfer', 'receipt') and p_quantity = 0 then
@@ -530,11 +560,15 @@ begin
     raise exception 'wrong_tracking_mode' using errcode = '22023';
   end if;
 
-  if exists (
-    select 1 from public.inventory_movements
-    where restaurant_id = prod.restaurant_id and operation_id = p_operation_id
-      and product_id = prod.id and movement_type = p_type
-  ) then
+  select * into prior from public.inventory_movements
+    where restaurant_id = prod.restaurant_id and operation_id = p_operation_id;
+  if prior.id is not null then
+    if prior.product_id <> prod.id or prior.movement_type <> p_type
+       or prior.quantity is distinct from p_quantity
+       or prior.location_id is distinct from p_location_id
+       or prior.to_location_id is distinct from p_to_location_id then
+      raise exception 'operation_conflict' using errcode = '22023';
+    end if;
     return private.stock_result(prod.id, true);
   end if;
 
@@ -618,6 +652,7 @@ $$;
 
 revoke execute on function
   private.forbid_restaurant_change(),
+  private.lock_base_unit(),
   private.seed_inventory_defaults(uuid, text),
   private.seed_new_restaurant(),
   private.stamp_product_actor(),

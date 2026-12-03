@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '@/components/ui/Toast'
@@ -54,7 +54,12 @@ export function useStockErrorMessage() {
         return t('inventory.movement.insufficient')
       case 'invalid_quantity':
         return t('inventory.movement.invalidQuantity')
+      case 'operation_conflict':
+        return t('inventory.conflict')
+      case 'unit_locked':
+        return t('inventory.form.unitLocked')
       case 'not_found':
+      case 'not_saved':
       case 'product_archived':
         return t('inventory.detail.notFound')
       default:
@@ -65,7 +70,12 @@ export function useStockErrorMessage() {
 
 /**
  * One-tap quick status with optimistic UI, rollback on failure and an "undo" toast.
- * The server stays the source of truth: the cache is reconciled with the RPC result.
+ *
+ * Ordering guarantees (independent review): taps on the same product may overlap on a slow
+ * network, so only the LATEST request per product is allowed to write its result (or rollback)
+ * into the cache, and once a product has no request in flight the list is reconciled with the
+ * server. Undo is conditional on the version we produced: if someone else changed the product in
+ * the meantime, undo reports a conflict instead of overwriting their newer observation.
  */
 export function useQuickStatusMutation() {
   const { t } = useTranslation()
@@ -74,6 +84,9 @@ export function useQuickStatusMutation() {
   const { restaurant_id: rid } = useActiveMembership()
   const key = inventoryKeys.products(rid)
   const errorMessage = useStockErrorMessage()
+  const latest = useRef(new Map<string, number>())
+  const inFlight = useRef(new Map<string, number>())
+  const seq = useRef(0)
 
   const patch = (productId: string, changes: Partial<ProductWithStock>) =>
     queryClient.setQueryData<ProductWithStock[]>(key, (all) =>
@@ -81,35 +94,59 @@ export function useQuickStatusMutation() {
     )
 
   const mutation = useMutation({
-    mutationFn: (vars: { product: ProductWithStock; status: StockStatus; undo?: boolean }) =>
+    mutationFn: (vars: {
+      product: ProductWithStock
+      status: StockStatus
+      undoOfVersion?: number
+      ticket: number
+    }) =>
       setQuickStatus({
         productId: vars.product.id,
         status: vars.status,
         operationId: newOperationId(),
+        ...(vars.undoOfVersion !== undefined ? { expectedVersion: vars.undoOfVersion } : {}),
       }),
-    onMutate: async ({ product, status }) => {
+    onMutate: async ({ product, status, ticket }) => {
+      latest.current.set(product.id, ticket)
+      inFlight.current.set(product.id, (inFlight.current.get(product.id) ?? 0) + 1)
       await queryClient.cancelQueries({ queryKey: key })
+      const previous =
+        queryClient.getQueryData<ProductWithStock[]>(key)?.find((p) => p.id === product.id) ??
+        product
       patch(product.id, {
         status,
         quick_status: status,
         last_reviewed_at: new Date().toISOString(),
       })
-      return { previous: product }
+      return { previous }
     },
-    onError: (error, _vars, ctx) => {
-      if (ctx?.previous) {
+    onError: (error, { product, ticket }, ctx) => {
+      if (latest.current.get(product.id) === ticket && ctx?.previous) {
         const { status, quick_status, last_reviewed_at } = ctx.previous
-        patch(ctx.previous.id, { status, quick_status, last_reviewed_at })
+        patch(product.id, { status, quick_status, last_reviewed_at })
       }
       toast.show(errorMessage(error), { tone: 'error' })
     },
-    onSuccess: (result, { product, status, undo }) => {
-      patch(product.id, {
-        status: result.status,
-        quick_status: result.status,
-        stock_version: result.stock_version,
-      })
-      if (undo) {
+    onSuccess: (result, { product, status, undoOfVersion, ticket }) => {
+      const isLatest = latest.current.get(product.id) === ticket
+      if (result.conflict) {
+        if (isLatest)
+          patch(product.id, {
+            status: result.status,
+            quick_status: result.status,
+            stock_version: result.stock_version,
+          })
+        toast.show(t('inventory.conflict'), { tone: 'info' })
+        return
+      }
+      if (isLatest) {
+        patch(product.id, {
+          status: result.status,
+          quick_status: result.status,
+          stock_version: result.stock_version,
+        })
+      }
+      if (undoOfVersion !== undefined) {
         toast.show(t('inventory.undone'), { tone: 'info' })
         return
       }
@@ -118,20 +155,44 @@ export function useQuickStatusMutation() {
         {
           action: {
             label: t('inventory.undo'),
-            onClick: () =>
+            onClick: () => {
+              seq.current += 1
               mutation.mutate({
                 product: { ...product, status, quick_status: status },
                 status: product.quick_status,
-                undo: true,
-              }),
+                undoOfVersion: result.stock_version,
+                ticket: seq.current,
+              })
+            },
           },
         },
       )
     },
     onSettled: (_r, _e, { product }) => {
+      const left = (inFlight.current.get(product.id) ?? 1) - 1
+      inFlight.current.set(product.id, left)
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.movements(product.id) })
+      if (left === 0) void queryClient.invalidateQueries({ queryKey: key })
     },
   })
 
-  return mutation
+  /** Public API: callers just say "set this product to that status". */
+  return {
+    isPending: mutation.isPending,
+    mutate: (
+      vars: { product: ProductWithStock; status: StockStatus },
+      opts?: { onSuccess?: () => void; onSettled?: () => void },
+    ) => {
+      seq.current += 1
+      mutation.mutate(
+        { ...vars, ticket: seq.current },
+        {
+          onSuccess: (result) => {
+            if (!result.conflict) opts?.onSuccess?.()
+          },
+          ...(opts?.onSettled ? { onSettled: opts.onSettled } : {}),
+        },
+      )
+    },
+  }
 }

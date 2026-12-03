@@ -421,6 +421,8 @@ const it: Messages = {
       saved: 'Modifiche salvate',
       duplicate: 'Esiste già un prodotto con questo nome.',
       targetBelowMin: "L'obiettivo non può essere inferiore al minimo.",
+      unitLocked:
+        "L'unità non si può cambiare perché ci sono già scorte registrate con essa. Crea un nuovo prodotto se ti serve un'altra unità.",
       nameRequired: 'Scrivi il nome del prodotto.',
       invalidNumber: 'Numero non valido (max 3 decimali).',
       thresholds: 'Livelli di scorta',

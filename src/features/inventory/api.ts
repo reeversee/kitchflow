@@ -259,8 +259,13 @@ export async function updateProduct(
   productId: string,
   input: Partial<ProductInput> & { archived_at?: string | null },
 ) {
-  const { error } = await supabase.from('products').update(input).eq('id', productId)
+  const { data, error } = await supabase
+    .from('products')
+    .update(input)
+    .eq('id', productId)
+    .select('id')
   if (error) throw error
+  assertUpdated(data)
 }
 
 type CatalogTable = 'product_categories' | 'storage_locations' | 'units'
@@ -279,6 +284,15 @@ export async function updateCatalogItem(
   id: string,
   values: Record<string, unknown>,
 ) {
-  const { error } = await supabase.from(table).update(values).eq('id', id)
+  const { data, error } = await supabase.from(table).update(values).eq('id', id).select('id')
   if (error) throw error
+  assertUpdated(data)
+}
+
+/**
+ * RLS hides rows the caller may not change: the UPDATE then succeeds with zero rows. That must be
+ * reported as "not saved" (e.g. a manager demoted while the form was open), never as success.
+ */
+function assertUpdated(rows: unknown[] | null) {
+  if (!rows || rows.length === 0) throw Object.assign(new Error('not_saved'), { code: 'not_saved' })
 }

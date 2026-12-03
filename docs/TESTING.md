@@ -42,4 +42,5 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 ## Registro de ejecuciones
 | Fecha | Resultado |
 |---|---|
-| 2026-12-03 | Unit 15 ✓ · DB 39 ✓ · E2E 27 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-03 (fase 2) | Unit 15 ✓ · DB 39 ✓ · E2E 27 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-03 (fase 3) | Unit 21 ✓ · DB 63 ✓ · E2E 51 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |

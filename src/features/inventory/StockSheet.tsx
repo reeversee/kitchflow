@@ -90,7 +90,7 @@ function StockForm({
   const [error, setError] = useState<string | null>(null)
   // Same id across retries of this submission: a request that reached the server but whose
   // response got lost is never applied twice.
-  const operationId = useRef(newOperationId())
+  const attempt = useRef<{ key: string; id: string } | null>(null)
 
   const effectiveLocation = locationId || activeLocations[0]?.id || ''
   const here = balances.data?.find((b) => b.location_id === effectiveLocation)?.quantity ?? 0
@@ -104,6 +104,14 @@ function StockForm({
           ? roundQty(here + qty)
           : roundQty(here - qty)
 
+  // A retry of the SAME data reuses its id (a lost response is never applied twice); any change
+  // to the data is a new operation (the server refuses an id reused for different data).
+  const operationIdFor = (payload: Record<string, unknown>) => {
+    const key = JSON.stringify(payload)
+    if (attempt.current?.key !== key) attempt.current = { key, id: newOperationId() }
+    return attempt.current.id
+  }
+
   const save = useMutation({
     mutationFn: () =>
       recordMovement({
@@ -113,7 +121,7 @@ function StockForm({
         locationId: effectiveLocation,
         toLocationId: type === 'transfer' ? toLocationId : null,
         reason: reason.trim() || null,
-        operationId: operationId.current,
+        operationId: operationIdFor({ type, qty, effectiveLocation, toLocationId, reason }),
       }),
     onSuccess: () => {
       toast.show(t('inventory.movement.saved'))
