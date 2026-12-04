@@ -1,11 +1,13 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-05**
+**Última actualización: 2026-12-06**
 
 ## Fase actual
-Fases 0–6 completadas (https://kitchflow.pages.dev): base, inventario, proveedores + pedidos,
-organización operativa, temperaturas APPCC + incidencias y **caducidades (FEFO) + alérgenos**.
-Siguiente (pendiente de acuerdo del propietario): **fase 7** — recetario, mermas, horarios.
+Fases 0–6 y **7a (mermas)** completadas (https://kitchflow.pages.dev): base, inventario,
+proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades (FEFO)
++ alérgenos y **control de mermas**.
+Siguiente: **fase 7b** — recetario con versiones, escalado, subrecetas sin ciclos y alérgenos
+heredados con revisión humana; después 7c horarios y 7d estadísticas.
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -40,15 +42,30 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   fecha (alargar solo jefes), gastado, retirar con motivo y merma atómica en inventario; historial
   por lote; alérgenos de los 14 grupos UE con pendiente ≠ "no contiene", verificación por jefes con
   quién/cuándo y versión optimista; resumen en Tareas.
+- **Fase 7a — Mermas**: migración `20261206000007_waste.sql`; registro de producto (unidad base)
+  o elaboración, motivo configurable (8 predeterminados), fecha hasta 30 días atrás, lote opcional;
+  descuento de stock atómico si es exacto; anulación con motivo (nunca se borra) y devolución de
+  stock; retiradas de lote con merma incluidas; estadísticas por periodo, motivo y producto sin
+  sumar unidades incompatibles; acceso desde la ficha de producto.
 
-## Últimas pruebas (2026-12-05)
-- Unitarias + base de datos/seguridad (PGlite) 179 ✓ · E2E 129 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003–0006 aplicadas en Supabase (Postgres 17).
+## Últimas pruebas (2026-12-06)
+- Unitarias + base de datos/seguridad (PGlite) 192 ✓ · E2E 147 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003–0007 aplicadas en Supabase (Postgres 17).
+- Revisión visual en móvil claro/oscuro de mermas (lista, formulario, anulación): correcta.
 - Revisión visual en móvil claro/oscuro (6b): "Caducidad: Caducidad:" duplicado en la ficha →
   corregido; la opción elegida de alérgenos no se distinguía en oscuro → botones con color e icono
   de estado.
 
 ## Revisiones Codex
+
+**Fase 7a — mermas** (5 hallazgos: 1 alto, 3 medios, 1 bajo; todos corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | Si se borraba la cuenta del autor (`created_by` NULL), otro cocinero podía anular sus mermas y devolver stock | Comprobación envuelta en `coalesce(..., false)` + prueba |
+| 2 | Media | Cantidades válidas como 1,001 se rechazaban por redondeo de coma flotante | Validación sobre el texto (máx. 3 decimales) + pruebas |
+| 3 | Media | Tras descontar o devolver stock, la ficha del producto podía mostrar el stock antiguo | Se invalida toda la caché de inventario (también en retiradas de lote) |
+| 4 | Media | Productos archivados aparecían como "…" en el historial de mermas | El nombre del producto viene embebido en la consulta + e2e |
+| 5 | Baja | La búsqueda de producto no tenía etiqueta accesible | Etiqueta enlazada al campo en `ProductPicker` |
 
 **Fase 6b — caducidades y alérgenos** (4 hallazgos: 2 altos, 2 medios; todos corregidos):
 | # | Sev. | Hallazgo | Corrección |
@@ -117,7 +134,7 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
 - Concurrencia real multi-sesión no probada (PGlite usa una conexión); razonada con bloqueos de fila.
 
 ## Siguiente acción
-1. Propietario: probar en el móvil registrar lotes reales (caducidad / consumo preferente), retirar
-   uno con merma y verificar los alérgenos de algunos productos con su etiqueta.
+1. Propietario: probar en el móvil registrar lotes reales, retirar uno con merma, verificar
+   alérgenos de algunos productos y anotar mermas reales durante unos días (revisar los motivos).
 2. Propietario: dar de alta los equipos APPCC reales con sus límites y horas de control.
-3. Claude (con acuerdo): fase 7 — recetario con versiones y alérgenos derivados, mermas, horarios.
+3. Claude: fase 7b — recetario (versiones, escalado, subrecetas sin ciclos, alérgenos heredados).

@@ -27,6 +27,7 @@ export const PERMISSIONS = {
   'incidents.manage': ['admin', 'head_chef'],
   'expiry.manage': ['admin', 'head_chef'],
   'allergens.verify': ['admin', 'head_chef'],
+  'waste.manage': ['admin', 'head_chef'],
   'reports.view': ['admin', 'head_chef'],
 } as const satisfies Record<string, readonly Role[]>
 

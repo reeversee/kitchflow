@@ -93,6 +93,26 @@ const shots: {
       await p.getByRole('button', { name: 'Verificar' }).click()
     },
   },
+  { name: 'waste', path: '/waste', signedIn: true },
+  {
+    name: 'waste-form',
+    path: '/waste/new?product=p-pollo',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByLabel('Cantidad (kg)').fill('0,5')
+      await p.getByRole('button', { name: 'Deterioro', exact: true }).click()
+    },
+  },
+  {
+    name: 'waste-detail',
+    path: '/waste',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('button', { name: /Pechuga de pollo.*1,5 kg/ }).click()
+      await p.getByRole('dialog').getByRole('button', { name: 'Anular' }).click()
+    },
+  },
+  { name: 'waste-reasons', path: '/waste/reasons', signedIn: true },
 ]
 
 const only = process.env.SHOTS?.split(',')

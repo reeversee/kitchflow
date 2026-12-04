@@ -2,16 +2,16 @@ import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ChevronDown, Search } from 'lucide-react'
+import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { Alert, Button, Field, Input, SegmentedControl, Select, Textarea } from '@/components/ui'
 import { useToast } from '@/components/ui/Toast'
 import { useCatalog, useProducts } from '@/features/inventory/hooks'
+import { ProductPicker } from '@/features/inventory/ProductPicker'
 import { useLocalToday } from '@/features/operations/api'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
 import { useSuppliers } from '@/features/suppliers/api'
 import { cn } from '@/lib/cn'
 import { rpcErrorCode } from '@/lib/errors'
-import { fold } from '@/lib/text'
 import { createLot, expiryKeys, type LotKind } from './api'
 import { useLotError } from './display'
 import type { DateType } from './logic'
@@ -39,7 +39,6 @@ export function LotFormPage() {
 
   const [kind, setKind] = useState<LotKind>('product')
   const [productId, setProductId] = useState(params.get('product') ?? '')
-  const [search, setSearch] = useState('')
   const [itemName, setItemName] = useState('')
   const [dateType, setDateType] = useState<DateType>('use_by')
   const [expiry, setExpiry] = useState('')
@@ -67,9 +66,6 @@ export function LotFormPage() {
   const units = (catalog.data?.units ?? []).filter((u) => !u.archived_at)
   const locations = (catalog.data?.locations ?? []).filter((l) => !l.archived_at)
   const unitOf = (uid: string | null | undefined) => units.find((u) => u.id === uid)
-  const matches = search.trim()
-    ? activeProducts.filter((p) => fold(p.name).includes(fold(search.trim()))).slice(0, 8)
-    : []
 
   const save = useMutation({
     mutationFn: () => {
@@ -154,65 +150,12 @@ export function LotFormPage() {
       />
 
       {kind === 'product' ? (
-        product ? (
-          <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2">
-            <span className="min-w-0">
-              <span className="block text-sm text-muted">{t('expiry.fields.product')}</span>
-              <span className="block font-semibold">{product.name}</span>
-            </span>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setProductId('')
-                setSearch('')
-              }}
-            >
-              {t('expiry.fields.change')}
-            </Button>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <Field label={t('expiry.fields.product')}>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted"
-                  aria-hidden
-                />
-                <Input
-                  type="search"
-                  value={search}
-                  autoComplete="off"
-                  enterKeyHint="search"
-                  placeholder={t('expiry.fields.productSearch')}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-11"
-                />
-              </div>
-            </Field>
-            {search.trim() && (
-              <ul className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
-                {matches.length === 0 ? (
-                  <li className="px-4 py-3 text-sm text-muted">{t('expiry.fields.noProducts')}</li>
-                ) : (
-                  matches.map((p) => (
-                    <li key={p.id} className="border-b border-border last:border-b-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProductId(p.id)
-                          setSearch('')
-                        }}
-                        className="flex min-h-12 w-full items-center px-4 text-left font-medium hover:bg-surface-2"
-                      >
-                        {p.name}
-                      </button>
-                    </li>
-                  ))
-                )}
-              </ul>
-            )}
-          </div>
-        )
+        <ProductPicker
+          products={activeProducts}
+          value={productId}
+          onChange={setProductId}
+          label={t('expiry.fields.product')}
+        />
       ) : (
         <Field label={t('expiry.fields.itemName')}>
           <Input

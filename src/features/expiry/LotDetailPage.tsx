@@ -377,7 +377,7 @@ function ActionForm({
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: expiryKeys.all(rid) })
-      if (takeOut) void queryClient.invalidateQueries({ queryKey: ['inventory', rid] })
+      if (takeOut) void queryClient.invalidateQueries({ queryKey: ['inventory'] })
       toast.show(t('app.saved'))
       onDone()
     },

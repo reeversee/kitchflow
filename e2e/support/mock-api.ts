@@ -3,6 +3,7 @@ import { demoProducts, handleInventory, type MockProduct } from './mock-inventor
 import { demoPurchasing, handlePurchasing, type PurchasingState } from './mock-purchasing'
 import { demoFoodSafety, handleFoodSafety, type FoodSafetyState } from './mock-food-safety'
 import { demoLots, handleLots, type LotsState } from './mock-lots'
+import { demoWaste, handleWaste, type WasteState } from './mock-waste'
 import { demoOps, handleOps, type OpsState } from './mock-operations'
 
 /**
@@ -32,6 +33,7 @@ export interface MockState {
   ops?: OpsState
   foodSafety?: FoodSafetyState
   lots?: LotsState
+  waste?: WasteState
 }
 
 const b64url = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString('base64url')
@@ -111,6 +113,16 @@ export async function mockSupabase(
   const ops = state.ops ?? demoOps()
   const foodSafety = state.foodSafety ?? demoFoodSafety()
   const lots = state.lots ?? demoLots()
+  const waste = state.waste ?? demoWaste()
+  const stock = {
+    take: (productId: string, quantity: number) => {
+      const p = products.find((x) => x.id === productId)
+      if (!p || p.quantity < quantity) return false
+      p.quantity -= quantity
+      return true
+    },
+    name: (productId: string) => products.find((x) => x.id === productId)?.name,
+  }
 
   if (opts.signedIn) {
     await page.addInitScript((session) => {
@@ -136,6 +148,7 @@ export async function mockSupabase(
     if (await handleOps(route, ops)) return
     if (await handleFoodSafety(route, foodSafety, state.user.id)) return
     if (await handleLots(route, lots, state.user.id)) return
+    if (await handleWaste(route, waste, state.user.id, stock)) return
 
     if (path === '/auth/v1/token') {
       const b = body as { email?: string; password?: string }
@@ -188,7 +201,7 @@ export async function mockSupabase(
     return json(route, { message: `unmocked ${req.method()} ${path}` }, 501)
   })
 
-  return { calls, products, purchasing, ops, foodSafety, lots }
+  return { calls, products, purchasing, ops, foodSafety, lots, waste }
 }
 
 export const cook: MockState = {

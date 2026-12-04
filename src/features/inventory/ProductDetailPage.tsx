@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Archive, History, Pencil, ShoppingCart, Star } from 'lucide-react'
+import { ArrowLeft, Archive, History, Pencil, ShoppingCart, Star, Trash2 } from 'lucide-react'
 import {
   Alert,
   Button,
@@ -302,6 +302,17 @@ export function ProductDetailPage() {
           onClick={() => setAddingToList(true)}
         >
           {t('purchasing.addTitle')}
+        </Button>
+      )}
+      {moduleEnabled('waste') && !p.archived_at && (
+        <Button
+          variant="ghost"
+          size="lg"
+          block
+          icon={<Trash2 className="size-5" />}
+          onClick={() => navigate(`/waste/new?product=${p.id}`)}
+        >
+          {t('waste.newTitle')}
         </Button>
       )}
 

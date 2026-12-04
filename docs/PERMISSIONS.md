@@ -27,7 +27,7 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 2. Nunca sobre sí mismo (no puede degradarse ni darse de baja, evita quedarse sin admin).
 3. Nunca para sí mismo. El código caduca a los 30 min y se invalida tras 5 intentos fallidos.
 
-## Operativa (implementado: inventario, pedidos, tareas, temperaturas, incidencias, caducidades y alérgenos; resto previsto)
+## Operativa (implementado: inventario, pedidos, tareas, temperaturas, incidencias, caducidades, alérgenos y mermas; resto previsto)
 
 | Acción | Admin | Jefe | Cocinero |
 |---|---|---|---|
@@ -47,6 +47,9 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 | Corregir fecha de un lote (RPC `change_lot_expiry`, con motivo) | ✅ | ✅ | solo adelantarla |
 | Alargar una fecha, cambiar caducidad ↔ consumo preferente, reactivar un lote cerrado (`reopen_lot`) | ✅ | ✅ | ❌ |
 | Verificar alérgenos de un producto (RPC `set_product_allergens`) | ✅ | ✅ | ❌ (consulta ✅) |
+| Registrar mermas, con descuento de stock si es exacto (RPC `record_waste`) | ✅ | ✅ | ✅ |
+| Anular una merma con motivo y devolver el stock (RPC `void_waste`) | ✅ | ✅ | solo las suyas, el mismo día |
+| Gestionar motivos de merma (RLS `waste_reasons`) | ✅ | ✅ | ❌ (consulta ✅) |
 | Gestionar recetas | ✅ | ✅ | ❌ (consulta ✅) |
 | Comunicar incidencias | ✅ | ✅ | ✅ |
 | Gestionar incidencias (asignar, prioridad, cualquier estado, cerrar) | ✅ | ✅ | ❌ (si la tiene asignada: en curso / resuelta) |

@@ -182,13 +182,35 @@ restaurants
 - FEFO, "usar primero" y resúmenes se calculan en el dispositivo con la fecha local del restaurante;
   las listas se leen por páginas (sin perder filas por el límite de 1000 de la API).
 
+## Modelo — fase 7a (`20261206000007_waste.sql`)
+
+```
+restaurants
+  ├─ waste_reasons      nombre, orden, archivado; code solo en los 8 predeterminados (reservado)
+  └─ waste_records      id del cliente; producto (unidad base) O elaboración (nombre + unidad),
+                        lote opcional, cantidad, motivo, fecha local, ubicación, observaciones,
+                        movement_id (si descontó stock), origen manual | retirada de lote,
+                        anulación (quién, motivo, restore_movement_id) — nunca se edita ni borra
+```
+
+- `record_waste`: cualquier miembro; valida que todo sea del mismo restaurante, fecha de hoy a
+  30 días atrás, «Otros» con observaciones; con `p_take_from_stock` llama a
+  `record_stock_movement('waste')` en la misma transacción (sin stock suficiente no se guarda nada).
+  Idempotente por id + huella + autor (`operation_conflict`).
+- `void_waste`: jefes/admin, o el autor el mismo día local en registros manuales; motivo
+  obligatorio; opcionalmente devuelve el stock con un movimiento `in`; auditado (`waste.voided`).
+- Trigger en `lot_events`: una retirada con merma (`finish_lot`) crea su registro con el motivo
+  predeterminado equivalente (caducado, deterioro, dañado; resto → «Otros»).
+- Estadísticas en el dispositivo: solo se suman unidades compatibles (masa → kg, volumen → l,
+  el resto por unidad); los registros anulados no cuentan.
+
 ## Modelo global previsto (fases 7–8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **Avanzado (7)**: `recipes`, `recipe_versions`, `recipe_ingredients` (sin ciclos: comprobación
-  recursiva en RPC), `recipe_steps`, `waste_records`, `employee_shifts`.
+- **Avanzado (7b–7d)**: `recipes`, `recipe_versions`, `recipe_ingredients` (sin ciclos: comprobación
+  recursiva en RPC), `recipe_steps`, `employee_shifts`.
 - **PWA (8)**: `operation_idempotency`, `notifications`, `notification_preferences`.
 
 ## Pruebas

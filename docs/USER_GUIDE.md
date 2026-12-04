@@ -119,6 +119,16 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
   la ficha del proveedor; queda guardado quién y cuándo.
 - La información depende de lo que se registre; ante la duda, consulta la etiqueta original.
 
+## Mermas
+- En *Más → Mermas*, **Registrar**: elige el producto (o escribe la elaboración), la cantidad, el
+  motivo y la fecha. Si el producto lleva stock exacto, se descuenta del inventario en el mismo paso
+  (puedes desactivarlo). También desde la ficha del producto: **Registrar merma**.
+- Arriba ves cuánto se ha tirado hoy, en 7 o en 30 días, por motivo y por producto. Toca un motivo
+  para ver solo sus registros. Las cantidades solo se suman si son compatibles (kg con g, l con ml).
+- ¿Te equivocaste? Abre el registro y **Anular** (el mismo día), explicando por qué; puedes devolver
+  la cantidad al inventario. No se borra: queda tachado y deja de contar.
+- **Jefe de cocina / admin**: anular cualquier registro y editar los **motivos** (icono de ajustes).
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

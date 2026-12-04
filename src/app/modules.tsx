@@ -108,7 +108,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/waste',
     icon: Trash2,
     group: 'foodSafety',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {

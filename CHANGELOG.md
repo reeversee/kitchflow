@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.7.0] — 2026-12-06
+### Añadido
+- **Mermas**: registrar lo que se tira (producto del inventario en su unidad, o elaboración con
+  cualquier unidad), motivo, fecha (hasta 30 días atrás), ubicación, lote opcional y observaciones
+  (obligatorias con «Otros»); si el producto lleva stock exacto se descuenta en el mismo paso.
+- Estadísticas por periodo (hoy, 7 y 30 días), por motivo y por producto, sin sumar unidades
+  incompatibles; filtro por motivo.
+- Anular una merma con motivo (quien la registró ese día, o jefes), con opción de devolver el stock;
+  nunca se borra.
+- Motivos configurables por restaurante (8 predeterminados) y retiradas de lote con merma incluidas
+  en el registro.
+- "Registrar merma" desde la ficha de producto.
+
 ## [0.6.0] — 2026-12-05
 ### Añadido
 - **Caducidades (lotes, FEFO)**: registrar lotes de productos o elaboraciones con la fecha de la

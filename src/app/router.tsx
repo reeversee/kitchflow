@@ -120,6 +120,15 @@ const IncidentDetailPage = lazy(() =>
 )
 
 const s = (el: React.ReactNode) => <PageSuspense>{el}</PageSuspense>
+const WastePage = lazy(() =>
+  import('@/features/waste/WastePage').then((m) => ({ default: m.WastePage })),
+)
+const WasteFormPage = lazy(() =>
+  import('@/features/waste/WasteFormPage').then((m) => ({ default: m.WasteFormPage })),
+)
+const WasteReasonsPage = lazy(() =>
+  import('@/features/waste/WasteReasonsPage').then((m) => ({ default: m.WasteReasonsPage })),
+)
 const ExpiryPage = lazy(() =>
   import('@/features/expiry/ExpiryPage').then((m) => ({ default: m.ExpiryPage })),
 )
@@ -145,6 +154,7 @@ const hac = (el: React.ReactNode) => <ModuleGate module="haccp">{s(el)}</ModuleG
 const inc = (el: React.ReactNode) => <ModuleGate module="incidents">{s(el)}</ModuleGate>
 const exp = (el: React.ReactNode) => <ModuleGate module="expiry">{s(el)}</ModuleGate>
 const alg = (el: React.ReactNode) => <ModuleGate module="allergens">{s(el)}</ModuleGate>
+const wst = (el: React.ReactNode) => <ModuleGate module="waste">{s(el)}</ModuleGate>
 
 const plannedRoutes: RouteObject[] = MODULES.filter((m) => m.status === 'planned').map((m) => ({
   path: `${m.path.slice(1)}/*`,
@@ -217,6 +227,9 @@ export const router = createBrowserRouter([
           { path: 'expiry', element: exp(<ExpiryPage />) },
           { path: 'expiry/new', element: exp(<LotFormPage />) },
           { path: 'expiry/:id', element: exp(<LotDetailPage />) },
+          { path: 'waste', element: wst(<WastePage />) },
+          { path: 'waste/new', element: wst(<WasteFormPage />) },
+          { path: 'waste/reasons', element: wst(<WasteReasonsPage />) },
           { path: 'allergens', element: alg(<AllergensPage />) },
           { path: 'allergens/:productId', element: alg(<ProductAllergensPage />) },
           { path: 'incidents', element: inc(<IncidentsPage />) },
