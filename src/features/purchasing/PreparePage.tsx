@@ -96,7 +96,7 @@ export function PreparePage() {
   // creates the order twice; a different selection is a different order.
   const attempt = useRef<{ key: string; id: string } | null>(null)
   const operationId = () => {
-    const key = selected.map((r) => r.id).join(',')
+    const key = JSON.stringify([selected.map((r) => r.id), notes.trim(), expected])
     if (attempt.current?.key !== key) attempt.current = { key, id: newOperationId() }
     return attempt.current.id
   }

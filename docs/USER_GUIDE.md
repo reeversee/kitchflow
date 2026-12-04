@@ -48,6 +48,28 @@ unirte a otro: *Perfil → Unirme a otro restaurante* → código.
 - **Jefe de cocina y admin**: *+* para crear productos (modo rápido o exacto, unidad, mínimo y
   objetivo, formato de compra). *Categorías y ubicaciones* al final de la lista para editarlas.
 
+## Pedidos y lista de compra
+KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hacéis.
+
+- **La lista se hace sola**: cuando un producto pasa a *Queda poco* o *Agotado* aparece en
+  *Pedidos → Lista de compra*, agrupado por su proveedor. Si alguien lo vuelve a marcar como
+  *Suficiente* antes de revisarlo, desaparece. Si ya está pedido y pendiente de llegar, no se repite.
+- **Cualquiera puede proponer**: botón *Añadir* en Pedidos, o *Añadir a la lista de compra* en la
+  ficha de un producto (con nota y "urgente" opcionales).
+- **Jefe de cocina / admin**:
+  1. Toca un producto de la lista para ajustar cantidad, unidad (kg o cajas…), proveedor o nota.
+  2. *Preparar pedido* en el grupo del proveedor → revisa el mensaje → *Abrir WhatsApp* (o Copiar /
+     Compartir / abrir la app del proveedor) y envíalo.
+  3. **Después** pulsa *Marcar como pedido realizado*. Abrir WhatsApp no cuenta como enviado.
+  4. Cuando llegue la mercancía: *Pedidos → pestaña Pedidos → el pedido → Registrar recepción*.
+     Viene relleno con lo pendiente; corrige lo que falte y *Guardar*. El inventario se actualiza
+     solo (las cajas se convierten a kg según el formato de compra del producto).
+  5. Si falta algo que no va a llegar: *Cerrar pedido*. Si no llegó nada: *Cancelar pedido* (los
+     productos vuelven a la lista).
+- **Proveedores** (*Más → Proveedores*): llamar, WhatsApp o correo con un toque. Para que el botón
+  de WhatsApp funcione, guarda el número con prefijo (+34…). El proveedor principal de cada producto
+  se elige al editar el producto.
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

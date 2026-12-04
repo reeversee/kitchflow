@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -89,6 +89,7 @@ function ProductForm({
   const [unitId, setUnitId] = useState(product?.base_unit_id ?? defaultUnit?.id ?? '')
   const [locationId, setLocationId] = useState(product?.default_location_id ?? '')
   const [supplierId, setSupplierId] = useState(primarySupplierId ?? '')
+  const created = useRef<string | null>(null)
   const [min, setMin] = useState(numText(product?.min_stock ?? null))
   const [target, setTarget] = useState(numText(product?.target_stock ?? null))
   const [purchaseUnitId, setPurchaseUnitId] = useState(product?.purchase_unit_id ?? '')
@@ -107,8 +108,11 @@ function ProductForm({
 
   const save = useMutation({
     mutationFn: async (input: ProductInput) => {
-      const productId = product ? product.id : await createProduct(rid, input)
-      if (product) await updateProduct(product.id, input)
+      // If a previous attempt already created the product (and only the supplier step failed), a
+      // retry updates that product instead of creating a duplicate.
+      const existingId = product?.id ?? created.current
+      const productId = existingId ?? (created.current = await createProduct(rid, input))
+      if (existingId) await updateProduct(existingId, input)
       if ((supplierId || null) !== primarySupplierId)
         await setPrimarySupplier(productId, supplierId || null)
       return productId

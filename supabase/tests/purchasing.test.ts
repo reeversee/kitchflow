@@ -551,3 +551,130 @@ describe('orders and receipts', () => {
     )
   })
 })
+
+// Regression tests for the independent Codex review of phase 4.
+describe('review hardening', () => {
+  it('a cook cannot cancel an automatic need (NULL requester is not "mine")', async () => {
+    const p = await product('Rúcula')
+    await quick(cookA.userId, p, 'out')
+    const req = (await openReq(p))!
+    await expectPgError(
+      db.user(cookA.userId).query('select public.cancel_requirement($1)', [req.id]),
+      'forbidden',
+    )
+    expect(await openReq(p)).toBeDefined()
+  })
+
+  it('never receives more than what is outstanding', async () => {
+    const p = await product('Pollo troceado', { exact: true, min: 3, target: 10, box: 6 })
+    await move(cookA.userId, p, 'count', 2)
+    const req = (await openReq(p))!
+    await review(chefA.userId, req.id, 2, ids.box, null)
+    const orderId = await place(chefA.userId, [req.id], null)
+    const [item] = await itemsOf(orderId)
+    await expectPgError(
+      db
+        .user(chefA.userId)
+        .query('select public.receive_order($1, $2, $3)', [
+          orderId,
+          JSON.stringify([{ order_item_id: item!.id, quantity: 3 }]),
+          randomUUID(),
+        ]),
+      'over_receipt',
+    )
+  })
+
+  it('later edits to the purchase format do not reinterpret goods already ordered', async () => {
+    const p = await product('Muslos', { exact: true, min: 3, target: 10, box: 6 })
+    await move(cookA.userId, p, 'count', 2)
+    const req = (await openReq(p))!
+    await review(chefA.userId, req.id, 2, ids.box, null)
+    const orderId = await place(chefA.userId, [req.id], null)
+    await db
+      .user(a.ownerId)
+      .query('update public.products set purchase_factor = 12 where id = $1', [p])
+    const [item] = await itemsOf(orderId)
+    await db
+      .user(chefA.userId)
+      .query('select public.receive_order($1, $2, $3)', [
+        orderId,
+        JSON.stringify([{ order_item_id: item!.id, quantity: 2 }]),
+        randomUUID(),
+      ])
+    const [s] = await db.admin<{ q: number }>(
+      'select quantity::float8 as q from public.product_stock where product_id = $1',
+      [p],
+    )
+    expect(s!.q).toBe(14) // 2 + 2 boxes × 6 kg (as ordered), not × 12
+  })
+
+  it('an archived product cannot be marked as received without stock', async () => {
+    const p = await product('Retirado', { exact: true, min: 1, target: 2 })
+    await move(cookA.userId, p, 'count', 0)
+    const req = (await openReq(p))!
+    await review(chefA.userId, req.id, 2, ids.kg, null)
+    const orderId = await place(chefA.userId, [req.id], null)
+    await db
+      .user(a.ownerId)
+      .query('update public.products set archived_at = now() where id = $1', [p])
+    const [item] = await itemsOf(orderId)
+    await expectPgError(
+      db
+        .user(chefA.userId)
+        .query('select public.receive_order($1, $2, $3)', [
+          orderId,
+          JSON.stringify([{ order_item_id: item!.id, quantity: 2 }]),
+          randomUUID(),
+        ]),
+      'product_archived',
+    )
+  })
+
+  it('reusing an operation id with different data is refused for receipts and orders', async () => {
+    const p = await product('Pimiento', { exact: true, min: 2, target: 4 })
+    await move(cookA.userId, p, 'count', 1)
+    const req = (await openReq(p))!
+    await review(chefA.userId, req.id, 3, ids.kg, null)
+    const op = randomUUID()
+    const orderId = await place(chefA.userId, [req.id], null, op)
+    await expectPgError(
+      db
+        .user(chefA.userId)
+        .query(`select public.place_order($1, null, $2, $3, null, 'otra nota')`, [
+          a.restaurantId,
+          [req.id],
+          op,
+        ]),
+      'operation_conflict',
+    )
+    const [item] = await itemsOf(orderId)
+    const rop = randomUUID()
+    await db
+      .user(chefA.userId)
+      .query('select public.receive_order($1, $2, $3)', [
+        orderId,
+        JSON.stringify([{ order_item_id: item!.id, quantity: 0.5 }]),
+        rop,
+      ])
+    await expectPgError(
+      db
+        .user(chefA.userId)
+        .query('select public.receive_order($1, $2, $3)', [
+          orderId,
+          JSON.stringify([{ order_item_id: item!.id, quantity: 1 }]),
+          rop,
+        ]),
+      'operation_conflict',
+    )
+  })
+
+  it('a need annotated by a person is not withdrawn automatically', async () => {
+    const p = await product('Cebollino')
+    await quick(cookA.userId, p, 'low')
+    await db
+      .user(cookA.userId)
+      .query(`select public.add_requirement($1, null, null, 'Para el evento', 'urgent')`, [p])
+    await quick(cookA.userId, p, 'ok')
+    expect(await openReq(p)).toMatchObject({ priority: 'urgent', status: 'pending' })
+  })
+})

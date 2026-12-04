@@ -1,16 +1,11 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-03**
+**Última actualización: 2026-12-04**
 
 ## Fase actual
-Fases 0–3 completadas en código y pruebas (fase 3: **inventario**, diseñado para teléfono).
-Siguiente: **fase 4 — proveedores y necesidades de compra**.
-
-**Entorno de pruebas en marcha (2026-12-03):** GitHub privado al día; Supabase `kitchflow-test`
-(Irlanda, Postgres 17) con migraciones 0001 y 0002 aplicadas sin errores, Edge Functions `join` y
-`reset-password` desplegadas con sus secretos, registro público desactivado. Comprobado en real:
-anónimo sin acceso a tablas ni RPC; `join` rechaza códigos falsos. La migración de pedidos
-(fase 4) está en `supabase/wip/` hasta que pase sus pruebas.
+Fases 0–4 completadas y **en producción** (https://kitchflow.pages.dev): base, inventario y
+**proveedores + pedidos**. Siguiente: **fase 5 — organización operativa** (mise en place, checklists,
+limpieza).
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -30,13 +25,27 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   con progreso; ficha con stock por ubicación e historial; alta/edición/archivado; catálogo de
   categorías, ubicaciones y unidades; favoritos; dashboard con datos reales; módulo desactivable.
 
-## Últimas pruebas (2026-12-03)
-- Unitarias 21 ✓ · Base de datos/seguridad (PGlite) 63 ✓ · E2E 51 ✓ (Pixel 7, iPhone 14 [Chromium],
-  escritorio) · typecheck, lint, formato, build ✓.
+## Últimas pruebas (2026-12-04)
+- Unitarias 25 ✓ · Base de datos/seguridad (PGlite) 88 ✓ · E2E 69 ✓ (3 perfiles) · build ✓.
+- Migración 0003 aplicada sin errores en Supabase (Postgres 17).
 - Revisión visual en móvil claro/oscuro: el botón flotante de "Revisión rápida" tapaba la columna
   de estados → movido a la cabecera.
 
 ## Revisiones Codex
+
+**Fase 4 — pedidos** (9 hallazgos, todos corregidos con pruebas de regresión donde aplica):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | Un cocinero podía cancelar necesidades automáticas (NULL en la condición) | `coalesce(..., false)` + prueba |
+| 2 | Alta | Se podía recibir más de lo pedido | Error `over_receipt` + CHECK en tabla + prueba |
+| 3 | Alta | Cambiar el formato de compra reinterpretaba pedidos ya hechos | Snapshot de conversión en cada línea + prueba |
+| 4 | Alta | Recibir un producto archivado no movía stock | Error `product_archived` + prueba |
+| 5 | Media | Reutilizar operation_id con otros datos se daba por guardado | Huella de la petición (`request_hash`) → `operation_conflict` + prueba; clave de cliente incluye notas y fecha |
+| 6 | Media | Una necesidad anotada por una persona se retiraba sola | Marca `touched` + prueba |
+| 7 | Media | Pedidos abiertos antiguos podían desaparecer | Abiertos siempre completos; detalle por id |
+| 8 | Media | Alta de producto duplicada si fallaba el proveedor | El reintento actualiza el producto ya creado |
+| 9 | Media | Posible interbloqueo entre recepciones simultáneas | Bloqueo de productos en orden fijo antes de mover stock |
+
 **Fase 2** (8 hallazgos: 7 corregidos, 1 aceptado) — ver `docs/SECURITY.md`.
 
 **Fase 3 — inventario** (7 hallazgos, todos corregidos):

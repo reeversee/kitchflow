@@ -75,7 +75,30 @@ view product_stock (security_invoker): estado derivado + cantidad total
 - Valores por defecto sembrados al crear el restaurante, en su idioma (trigger).
 - Autor de alta/edición de producto sellado en servidor (`created_by`, `updated_by`).
 
-## Modelo global previsto (fases 4–8)
+## Modelo — fase 4 (aplicado: `20261204000003_purchasing.sql`)
+
+```
+restaurants
+  ├─ suppliers              contacto (teléfono, WhatsApp, correo, web, app), días y horario de reparto
+  │    └─ supplier_products proveedor × producto; un solo principal por producto (índice único parcial)
+  ├─ purchase_requirements  "necesidades": auto|manual, pending → reviewed → ordered → done | cancelled
+  │                         UNA abierta por producto (índice único parcial)
+  └─ purchase_orders        placed → partially_received → received | closed | cancelled (operation_id único)
+       ├─ purchase_order_items      cantidad pedida/recibida en la unidad del pedido
+       └─ purchase_receipts (+items) cada recepción, idempotente por operation_id
+```
+
+- **Necesidades automáticas** (`private.refresh_requirement`, disparado por cada movimiento de
+  stock y por cambios de mínimo/objetivo/modo/archivado): se crea una si el producto está `low`/`out`
+  y no hay otra abierta; se resta lo ya pedido pendiente de recibir; en modo exacto sugiere unidades
+  de compra enteras hasta el objetivo; se retira sola si el stock vuelve a `ok` (solo las automáticas
+  sin revisar).
+- **Pedido**: `place_order` solo con confirmación explícita del jefe (abrir WhatsApp no cuenta).
+- **Recepción**: `receive_order` convierte la unidad de compra a la base (`purchase_factor` o
+  conversión de dimensión) y escribe el stock mediante las RPC de inventario (movimiento `receipt`;
+  productos rápidos pasan a `ok`). Todo en una transacción.
+
+## Modelo global previsto (fases 5–8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),

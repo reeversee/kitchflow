@@ -11,8 +11,8 @@ compila, móvil, sin costes).
 | 1 · Fundamentos | Vite/React/TS, lint/test, sistema de diseño, layouts, navegación, claro/oscuro, PWA inicial, i18n es/it | ✅ 2026-12-03 |
 | 2 · Auth y multirrestaurante | Migración base, RLS, invitaciones, roles, reseteo sin correo, onboarding, equipo, configuración, pruebas de seguridad, revisión Codex | ✅ validado en Supabase real 2026-12-03 |
 | 3 · Inventario | Categorías, ubicaciones, unidades, productos, stock rápido y exacto, movimientos atómicos e idempotentes, revisión rápida, búsqueda, historial, favoritos, dashboard con datos reales | ✅ validado en Supabase real 2026-12-03 |
-| 4 · Proveedores y pedidos | Proveedores, necesidades automáticas/manuales sin duplicados, agrupación, revisión, compartir (portapapeles, Web Share, WhatsApp), recepciones parciales | ⏭ siguiente |
-| 5 · Organización operativa | Motor de tareas recurrentes, mise en place, checklists, limpieza, dashboard operativo con datos reales | |
+| 4 · Proveedores y pedidos | Proveedores, necesidades automáticas/manuales sin duplicados, agrupación, revisión, compartir (portapapeles, Web Share, WhatsApp), recepciones parciales | ✅ 2026-12-04 |
+| 5 · Organización operativa | Motor de tareas recurrentes, mise en place, checklists, limpieza, dashboard operativo con datos reales | ⏭ siguiente |
 | 6 · Seguridad alimentaria | Lotes y caducidades (FEFO), APPCC y temperaturas, medidas correctivas, alérgenos (14 UE), incidencias | |
 | 7 · Gestión avanzada | Recetario con versiones y escalado, subrecetas sin ciclos, mermas, estadísticas, horarios | |
 | 8 · PWA avanzada | IndexedDB por usuario, cola de sincronización idempotente, conflictos, notificaciones internas, Web Push si es sostenible | |

@@ -22,7 +22,7 @@ import { useSuppliers } from '@/features/suppliers/api'
 import { copyText } from '@/features/team/CopyButton'
 import { useProfileNames } from '@/features/team/useProfileNames'
 import { formatDateTime } from '@/lib/format'
-import { closeOrder, newOperationId, receiveOrder, useOrders, type Order } from './api'
+import { closeOrder, newOperationId, receiveOrder, useOrder, type Order } from './api'
 import { buildOrderMessage, formatOrderQuantity } from './format'
 import { useInvalidatePurchasing, usePurchasingError } from './hooks'
 import { OrderStatusBadge } from './PurchasingPage'
@@ -33,7 +33,7 @@ export function OrderDetailPage() {
   const toast = useToast()
   const { can } = useRestaurant()
   const membership = useActiveMembership()
-  const orders = useOrders()
+  const orderQuery = useOrder(id)
   const products = useProducts()
   const suppliers = useSuppliers()
   const catalog = useCatalog()
@@ -43,7 +43,7 @@ export function OrderDetailPage() {
   const [receiving, setReceiving] = useState(false)
   const [closing, setClosing] = useState(false)
   const [copied, setCopied] = useState(false)
-  const order = orders.data?.find((o) => o.id === id)
+  const order = orderQuery.data ?? undefined
   const names = useProfileNames([order?.placed_by])
 
   const close = useMutation({
@@ -63,7 +63,7 @@ export function OrderDetailPage() {
     },
   })
 
-  if (orders.isLoading || products.isLoading) return <ListSkeleton rows={4} />
+  if (orderQuery.isLoading || products.isLoading) return <ListSkeleton rows={4} />
   if (!order)
     return <StatePage icon={<PackageCheck />} title={t('purchasing.orders.notFound')} body="" />
 

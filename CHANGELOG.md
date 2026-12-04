@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.3.0] — 2026-12-04
+### Añadido
+- **Proveedores**: directorio con llamada, WhatsApp, correo, web y app del proveedor de un toque;
+  días y horario de reparto; proveedor principal por producto.
+- **Lista de compra automática**: una necesidad por producto, creada al marcar poco stock o agotado,
+  retirada si vuelve a haber stock, sin duplicados y descontando lo ya pedido. Cualquiera puede
+  proponer productos; el jefe de cocina revisa cantidades, unidades y proveedor.
+- **Preparar pedido**: mensaje listo para WhatsApp/copiar/compartir, observaciones y fecha de
+  entrega, confirmación explícita de "pedido realizado".
+- **Pedidos y recepciones**: recepción total o parcial que actualiza el inventario (cajas → kg),
+  cancelar o cerrar pedidos, historial.
+- Resumen de lista de compra y pedidos por recibir en Inicio.
+- App publicada en https://kitchflow.pages.dev con Supabase real.
+
 ## [0.2.0] — 2026-12-03
 ### Añadido
 - **Inventario** (fase 3), diseñado para el teléfono: lista por categorías con búsqueda sin

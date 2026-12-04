@@ -476,6 +476,8 @@ const it: Messages = {
       notes: 'Osservazioni',
     },
     errors: {
+      over_receipt:
+        "Non puoi ricevere più di quanto in sospeso. Se è arrivato di più, registralo come entrata nell'inventario.",
       quantity_required: 'Ci sono prodotti senza quantità.',
       supplier_mismatch: 'Qualche prodotto ha cambiato fornitore. Torna alla lista.',
       requirement_not_open: 'La lista è cambiata. Ricaricala.',

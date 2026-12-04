@@ -6,6 +6,7 @@ import { rpcErrorCode } from '@/lib/errors'
 import { purchasingKeys } from './api'
 
 const KNOWN = [
+  'over_receipt',
   'quantity_required',
   'supplier_mismatch',
   'requirement_not_open',
@@ -22,6 +23,8 @@ export function usePurchasingError() {
     if ((KNOWN as readonly string[]).includes(code))
       return t(`purchasing.errors.${code as (typeof KNOWN)[number]}`)
     if (code === 'invalid_quantity') return t('inventory.movement.invalidQuantity')
+    if (code === 'operation_conflict') return t('inventory.conflict')
+    if (code === 'product_archived') return t('inventory.detail.notFound')
     if (code === 'forbidden') return t('team.errors.forbidden')
     return t('inventory.saveError')
   }
@@ -34,6 +37,7 @@ export function useInvalidatePurchasing() {
   return () => {
     void queryClient.invalidateQueries({ queryKey: purchasingKeys.requirements(rid) })
     void queryClient.invalidateQueries({ queryKey: purchasingKeys.orders(rid) })
+    void queryClient.invalidateQueries({ queryKey: ['purchasing', 'order'] })
     void queryClient.invalidateQueries({ queryKey: inventoryKeys.products(rid) })
   }
 }

@@ -475,6 +475,8 @@ const es = {
       notes: 'Observaciones',
     },
     errors: {
+      over_receipt:
+        'No puedes recibir más de lo pendiente. Si ha llegado de más, regístralo como entrada en el inventario.',
       quantity_required: 'Hay productos sin cantidad.',
       supplier_mismatch: 'Algún producto ha cambiado de proveedor. Vuelve a la lista.',
       requirement_not_open: 'La lista ha cambiado. Vuelve a cargarla.',

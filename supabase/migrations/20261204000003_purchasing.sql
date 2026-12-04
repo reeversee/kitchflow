@@ -75,6 +75,8 @@ create table public.purchase_orders (
   expected_date date,
   notes text check (char_length(notes) <= 500),
   operation_id uuid not null,
+  -- Fingerprint of the request: a retry must be the same request (else operation_conflict).
+  request_hash text not null,
   placed_at timestamptz not null default now(),
   placed_by uuid references auth.users (id) on delete set null,
   closed_at timestamptz,
@@ -96,6 +98,8 @@ create table public.purchase_requirements (
   priority text not null default 'normal' check (priority in ('normal', 'urgent')),
   note text check (char_length(note) <= 300),
   source text not null check (source in ('auto', 'manual')),
+  -- A person annotated or flagged this need: it is never withdrawn automatically.
+  touched boolean not null default false,
   status text not null default 'pending'
     check (status in ('pending', 'reviewed', 'ordered', 'done', 'cancelled')),
   order_id uuid,
@@ -131,6 +135,10 @@ create table public.purchase_order_items (
   quantity_ordered numeric(12, 3) not null check (quantity_ordered > 0),
   quantity_received numeric(12, 3) not null default 0 check (quantity_received >= 0),
   unit_id uuid not null,
+  -- Conversion SNAPSHOT taken when ordering: later edits to the product (purchase factor, base
+  -- unit) never reinterpret goods already ordered. Null = not convertible (quick products).
+  base_unit_id uuid,
+  base_factor numeric(14, 6) check (base_factor > 0),
   note text check (char_length(note) <= 300),
   constraint order_items_order_fk foreign key (restaurant_id, order_id)
     references public.purchase_orders (restaurant_id, id) on delete cascade,
@@ -138,7 +146,8 @@ create table public.purchase_order_items (
     references public.products (restaurant_id, id),
   constraint order_items_unit_fk foreign key (restaurant_id, unit_id)
     references public.units (restaurant_id, id),
-  constraint order_items_one_per_product unique (order_id, product_id)
+  constraint order_items_one_per_product unique (order_id, product_id),
+  constraint order_items_not_over_received check (quantity_received <= quantity_ordered)
 );
 create index order_items_product_idx on public.purchase_order_items (product_id);
 
@@ -148,6 +157,7 @@ create table public.purchase_receipts (
   order_id uuid not null,
   notes text check (char_length(notes) <= 500),
   operation_id uuid not null,
+  request_hash text not null,
   received_at timestamptz not null default now(),
   received_by uuid references auth.users (id) on delete set null,
   constraint receipts_order_fk foreign key (restaurant_id, order_id)
@@ -203,21 +213,20 @@ as $$
 declare
   total numeric := 0;
   item record;
-  factor numeric;
 begin
+  -- Uses the conversion snapshot taken when ordering, never the product's current definition.
   for item in
-    select oi.quantity_ordered - oi.quantity_received as remaining, oi.unit_id
+    select oi.quantity_ordered - oi.quantity_received as remaining, oi.base_factor, oi.base_unit_id
     from public.purchase_order_items oi
     join public.purchase_orders o on o.id = oi.order_id
     where oi.product_id = p_product.id
       and o.status in ('placed', 'partially_received')
       and oi.quantity_received < oi.quantity_ordered
   loop
-    factor := private.unit_factor_to_base(p_product, item.unit_id);
-    if factor is null then
+    if item.base_factor is null or item.base_unit_id is distinct from p_product.base_unit_id then
       return -1;
     end if;
-    total := total + item.remaining * factor;
+    total := total + item.remaining * item.base_factor;
   end loop;
   return total;
 end;
@@ -270,7 +279,7 @@ begin
   if stock_status = 'ok' then
     update public.purchase_requirements
       set status = 'cancelled', cancel_reason = 'stock_ok'
-      where product_id = prod.id and status = 'pending' and source = 'auto';
+      where product_id = prod.id and status = 'pending' and source = 'auto' and not touched;
     return;
   end if;
   if stock_status not in ('low', 'out') then
@@ -476,7 +485,8 @@ begin
     -- Make an urgent flag or a note from the kitchen visible on the existing need.
     update public.purchase_requirements
       set priority = case when p_priority = 'urgent' then 'urgent' else priority end,
-          note = coalesce(note, nullif(btrim(p_note), ''))
+          note = coalesce(note, nullif(btrim(p_note), '')),
+          touched = true
       where id = existing;
     return jsonb_build_object('ok', true, 'id', existing, 'existing', true);
   end if;
@@ -561,7 +571,8 @@ begin
   end if;
   if not (
     private.has_role(req.restaurant_id, array['admin', 'head_chef'])
-    or (req.requested_by = auth.uid() and req.status = 'pending')
+    -- coalesce: automatic needs have no requester; NULL must mean "not yours", never "allowed".
+    or coalesce(req.requested_by = auth.uid() and req.status = 'pending', false)
   ) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
@@ -572,7 +583,8 @@ end;
 $$;
 
 -- The head chef confirms that the order was actually sent (WhatsApp/app). Opening WhatsApp is
--- not enough: this explicit call is what moves needs to "ordered". Idempotent per operation id.
+-- not enough: this explicit call is what moves needs to "ordered". Idempotent per operation id;
+-- reusing an id for a DIFFERENT request is refused (operation_conflict), never reported as saved.
 create or replace function public.place_order(
   p_restaurant_id uuid,
   p_supplier_id uuid,
@@ -588,7 +600,11 @@ set search_path = ''
 as $$
 declare
   v_order_id uuid;
+  v_hash text;
+  prior public.purchase_orders;
   req public.purchase_requirements;
+  prod public.products;
+  factor numeric;
   n integer := 0;
 begin
   perform private.require_role(p_restaurant_id, array['admin', 'head_chef']);
@@ -599,16 +615,26 @@ begin
     raise exception 'empty_order' using errcode = '22023';
   end if;
 
-  select id into v_order_id from public.purchase_orders
+  v_hash := encode(sha256(convert_to(jsonb_build_object(
+    'supplier', p_supplier_id,
+    'requirements', (select jsonb_agg(x order by x) from unnest(p_requirement_ids) as x),
+    'expected', p_expected_date,
+    'notes', nullif(btrim(p_notes), '')
+  )::text, 'UTF8')), 'hex');
+
+  select * into prior from public.purchase_orders
     where restaurant_id = p_restaurant_id and operation_id = p_operation_id;
-  if v_order_id is not null then
-    return v_order_id; -- retry of an order already placed
+  if prior.id is not null then
+    if prior.request_hash <> v_hash then
+      raise exception 'operation_conflict' using errcode = '22023';
+    end if;
+    return prior.id; -- retry of an order already placed
   end if;
 
   insert into public.purchase_orders
-    (restaurant_id, supplier_id, expected_date, notes, operation_id, placed_by)
+    (restaurant_id, supplier_id, expected_date, notes, operation_id, request_hash, placed_by)
   values
-    (p_restaurant_id, p_supplier_id, p_expected_date, nullif(btrim(p_notes), ''), p_operation_id, auth.uid())
+    (p_restaurant_id, p_supplier_id, p_expected_date, nullif(btrim(p_notes), ''), p_operation_id, v_hash, auth.uid())
   returning id into v_order_id;
 
   for req in
@@ -626,10 +652,16 @@ begin
     if req.supplier_id is distinct from p_supplier_id then
       raise exception 'supplier_mismatch' using errcode = '22023';
     end if;
+    select * into prod from public.products where id = req.product_id;
+    factor := private.unit_factor_to_base(prod, req.unit_id);
+    if prod.tracking_mode = 'exact' and factor is null then
+      raise exception 'unit_not_convertible' using errcode = '22023';
+    end if;
     insert into public.purchase_order_items
-      (restaurant_id, order_id, product_id, requirement_id, quantity_ordered, unit_id, note)
+      (restaurant_id, order_id, product_id, requirement_id, quantity_ordered, unit_id, base_unit_id, base_factor, note)
     values
-      (p_restaurant_id, v_order_id, req.product_id, req.id, req.quantity, req.unit_id, req.note);
+      (p_restaurant_id, v_order_id, req.product_id, req.id, req.quantity, req.unit_id,
+       case when factor is null then null else prod.base_unit_id end, factor, req.note);
     update public.purchase_requirements
       set status = 'ordered', order_id = v_order_id
       where id = req.id;
@@ -647,7 +679,8 @@ end;
 $$;
 
 -- Records goods received (all or part). Exact-mode products get a 'receipt' movement in their base
--- unit at the chosen location; quick-mode products are marked as sufficient. One transaction.
+-- unit (using the conversion snapshot taken when ordering) at the chosen location; quick-mode
+-- products are marked as sufficient. One transaction; never more than what is still outstanding.
 create or replace function public.receive_order(
   p_order_id uuid,
   p_lines jsonb,
@@ -661,12 +694,13 @@ set search_path = ''
 as $$
 declare
   ord public.purchase_orders;
-  receipt_id uuid;
+  v_hash text;
+  prior public.purchase_receipts;
+  v_receipt_id uuid;
   line jsonb;
   item public.purchase_order_items;
   prod public.products;
   qty numeric;
-  factor numeric;
   loc uuid;
   products_touched uuid[] := '{}';
   pid uuid;
@@ -679,19 +713,34 @@ begin
   if p_operation_id is null then
     raise exception 'operation_id_required' using errcode = '22023';
   end if;
-  if exists (select 1 from public.purchase_receipts where restaurant_id = ord.restaurant_id and operation_id = p_operation_id) then
+  if jsonb_typeof(p_lines) is distinct from 'array' or jsonb_array_length(p_lines) = 0 then
+    raise exception 'empty_receipt' using errcode = '22023';
+  end if;
+
+  v_hash := encode(sha256(convert_to(jsonb_build_object(
+    'order', ord.id, 'lines', p_lines, 'notes', nullif(btrim(p_notes), ''))::text, 'UTF8')), 'hex');
+  select * into prior from public.purchase_receipts
+    where restaurant_id = ord.restaurant_id and operation_id = p_operation_id;
+  if prior.id is not null then
+    if prior.order_id <> ord.id or prior.request_hash <> v_hash then
+      raise exception 'operation_conflict' using errcode = '22023';
+    end if;
     return jsonb_build_object('ok', true, 'status', ord.status, 'replayed', true);
   end if;
   if ord.status not in ('placed', 'partially_received') then
     raise exception 'order_closed' using errcode = '22023';
   end if;
-  if jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then
-    raise exception 'empty_receipt' using errcode = '22023';
-  end if;
 
-  insert into public.purchase_receipts (restaurant_id, order_id, notes, operation_id, received_by)
-  values (ord.restaurant_id, ord.id, nullif(btrim(p_notes), ''), p_operation_id, auth.uid())
-  returning id into receipt_id;
+  -- Lock every product of this order in a fixed order BEFORE touching stock, so two receipts
+  -- sharing products can never lock them in opposite orders (deadlock).
+  perform 1 from public.products p
+    where p.id in (select product_id from public.purchase_order_items where order_id = ord.id)
+    order by p.id
+    for update;
+
+  insert into public.purchase_receipts (restaurant_id, order_id, notes, operation_id, request_hash, received_by)
+  values (ord.restaurant_id, ord.id, nullif(btrim(p_notes), ''), p_operation_id, v_hash, auth.uid())
+  returning id into v_receipt_id;
 
   for line in select * from jsonb_array_elements(p_lines)
   loop
@@ -705,31 +754,34 @@ begin
     if qty is null or qty <= 0 or qty > 999999 or qty <> round(qty, 3) then
       raise exception 'invalid_quantity' using errcode = '22023';
     end if;
+    if qty > item.quantity_ordered - item.quantity_received then
+      raise exception 'over_receipt' using errcode = '22023';
+    end if;
+    select * into prod from public.products where id = item.product_id;
+    if prod.archived_at is not null then
+      raise exception 'product_archived' using errcode = '22023';
+    end if;
     loc := nullif(line ->> 'location_id', '')::uuid;
 
-    select * into prod from public.products where id = item.product_id;
     insert into public.purchase_receipt_items (receipt_id, order_item_id, quantity, location_id)
-    values (receipt_id, item.id, qty, loc);
+    values (v_receipt_id, item.id, qty, loc);
     update public.purchase_order_items
       set quantity_received = quantity_received + qty
       where id = item.id;
 
-    if prod.archived_at is null then
-      if prod.tracking_mode = 'exact' then
-        factor := private.unit_factor_to_base(prod, item.unit_id);
-        if factor is null then
-          raise exception 'unit_not_convertible' using errcode = '22023';
-        end if;
-        loc := coalesce(loc, prod.default_location_id);
-        if loc is null then
-          raise exception 'location_required' using errcode = '22023';
-        end if;
-        perform public.record_stock_movement(
-          prod.id, 'receipt', round(qty * factor, 3), loc, gen_random_uuid(),
-          'order:' || ord.id::text, null);
-      else
-        perform public.set_quick_status(prod.id, 'ok', gen_random_uuid(), null);
+    if prod.tracking_mode = 'exact' then
+      if item.base_factor is null or item.base_unit_id is distinct from prod.base_unit_id then
+        raise exception 'unit_not_convertible' using errcode = '22023';
       end if;
+      loc := coalesce(loc, prod.default_location_id);
+      if loc is null then
+        raise exception 'location_required' using errcode = '22023';
+      end if;
+      perform public.record_stock_movement(
+        prod.id, 'receipt', round(qty * item.base_factor, 3), loc, gen_random_uuid(),
+        'order:' || ord.id::text, null);
+    else
+      perform public.set_quick_status(prod.id, 'ok', gen_random_uuid(), null);
     end if;
     products_touched := array_append(products_touched, prod.id);
   end loop;

@@ -66,25 +66,64 @@ export async function fetchOpenRequirements(restaurantId: string): Promise<Requi
   }))
 }
 
-/** Open orders plus the most recent closed ones (history is paginated by date). */
-export async function fetchOrders(restaurantId: string): Promise<Order[]> {
-  const { data, error } = await supabase
-    .from('purchase_orders')
-    .select(
-      'id, supplier_id, status, expected_date, notes, placed_at, placed_by, items:purchase_order_items(id, product_id, quantity_ordered, quantity_received, unit_id, note)',
-    )
-    .eq('restaurant_id', restaurantId)
-    .order('placed_at', { ascending: false })
-    .limit(60)
-  if (error) throw error
-  return (data as Record<string, unknown>[]).map((o) => ({
+const ORDER_COLUMNS =
+  'id, supplier_id, status, expected_date, notes, placed_at, placed_by, items:purchase_order_items(id, product_id, quantity_ordered, quantity_received, unit_id, note)'
+
+function normalizeOrder(o: Record<string, unknown>): Order {
+  return {
     ...(o as unknown as Order),
     items: ((o.items as Record<string, unknown>[]) ?? []).map((i) => ({
       ...(i as unknown as OrderItem),
       quantity_ordered: toNumber(i.quantity_ordered) ?? 0,
       quantity_received: toNumber(i.quantity_received) ?? 0,
     })),
-  }))
+  }
+}
+
+/**
+ * ALL open orders (an old pending delivery must never disappear) plus the latest closed ones as
+ * history. A single order is fetched by id, so its page works however old it is.
+ */
+export async function fetchOrders(restaurantId: string): Promise<Order[]> {
+  const [open, history] = await Promise.all([
+    supabase
+      .from('purchase_orders')
+      .select(ORDER_COLUMNS)
+      .eq('restaurant_id', restaurantId)
+      .in('status', ['placed', 'partially_received'])
+      .order('placed_at', { ascending: false })
+      .limit(500),
+    supabase
+      .from('purchase_orders')
+      .select(ORDER_COLUMNS)
+      .eq('restaurant_id', restaurantId)
+      .in('status', ['received', 'closed', 'cancelled'])
+      .order('placed_at', { ascending: false })
+      .limit(40),
+  ])
+  if (open.error) throw open.error
+  if (history.error) throw history.error
+  return [
+    ...(open.data as Record<string, unknown>[]),
+    ...(history.data as Record<string, unknown>[]),
+  ].map(normalizeOrder)
+}
+
+export async function fetchOrder(orderId: string): Promise<Order | null> {
+  const { data, error } = await supabase
+    .from('purchase_orders')
+    .select(ORDER_COLUMNS)
+    .eq('id', orderId)
+    .maybeSingle()
+  if (error) throw error
+  return data ? normalizeOrder(data as Record<string, unknown>) : null
+}
+
+export function useOrder(orderId: string) {
+  return useQuery({
+    queryKey: ['purchasing', 'order', orderId],
+    queryFn: () => fetchOrder(orderId),
+  })
 }
 
 export function useRequirements() {
