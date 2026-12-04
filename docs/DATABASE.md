@@ -266,12 +266,26 @@ private.schedule_cleared_cells (día vaciado → revisión) · private.schedule_
 - Horas trabajadas, totales y descanso < 12 h se calculan en el dispositivo con la zona del
   restaurante (cambios de hora incluidos); es orientativo, no un registro legal de jornada.
 
-## Modelo global previsto (fases 7–8)
+## Fase 7d — estadísticas (`20261209000010_reports.sql`)
+
+Sin tablas nuevas: una función de lectura sobre lo existente.
+
+- `report_overview(restaurante, desde, hasta, categoría?, zona?, proveedor?)` → jsonb. **Security
+  invoker** (cada tabla aplica su RLS al que llama) + exige jefe/admin (`forbidden`) y un rango
+  real de hasta 366 días (`invalid_range`). Fechas locales del restaurante (`timezone`).
+- Secciones: stock (situación actual), checklists y limpieza, mise en place, temperaturas (lecturas
+  vigentes, no corregidas; fuera de rango; sin acción; días sin registros solo en días terminados
+  y equipos con horas de control), mermas (no anuladas, por motivo y lo más registrado),
+  caducidades, pedidos (por fecha de pedido; con retraso), incidencias (mediana hasta resolver) y
+  actividad registrada (conteos sin filtros).
+- Solo cuenta lo registrado: nunca estima ni suma unidades incompatibles. Exportar (CSV con guarda
+  de fórmulas, JSON, imprimir) ocurre en el dispositivo.
+
+## Modelo global previsto (fase 8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **Estadísticas (7d)**: lo que necesiten los informes (preferentemente vistas sobre lo existente).
 - **PWA (8)**: `operation_idempotency`, `notifications`, `notification_preferences`.
 
 ## Pruebas

@@ -148,7 +148,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/reports',
     icon: ChartColumn,
     group: 'management',
-    status: 'planned',
+    status: 'available',
     roles: LEADS,
   },
 ]

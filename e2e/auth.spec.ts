@@ -84,10 +84,10 @@ test('language switches to Italian', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
 })
 
-test('unbuilt modules are labelled as in development, not faked', async ({ page }) => {
-  await mockSupabase(page, admin, { signedIn: true })
+test('statistics are for leads: a cook gets an honest restricted page', async ({ page }) => {
+  await mockSupabase(page, cook, { signedIn: true })
   await page.goto('/reports')
-  await expect(page.getByRole('heading', { name: 'Estadísticas está en desarrollo' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Acceso restringido' })).toBeVisible()
 })
 
 test('unknown routes show 404', async ({ page }) => {

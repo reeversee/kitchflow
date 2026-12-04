@@ -158,6 +158,15 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
   El icono de ajustes abre los **turnos tipo** y qué ven los cocineros (todo el equipo o solo lo suyo).
 - Es una planificación interna del equipo: no es un registro legal de jornada ni sirve para nóminas.
 
+## Estadísticas (jefe de cocina / admin)
+- En *Más → Estadísticas* elige **Hoy**, **Semana**, **Mes** o **Fechas** (hasta un año). Verás
+  stock, tareas, temperaturas, mermas, caducidades, pedidos, incidencias y la actividad registrada.
+- **Filtros** por categoría, zona o proveedor; se aplican a las secciones donde tienen sentido.
+- Lo marcado como *Situación actual* (agotados, caducados aún sin retirar…) no depende del periodo.
+  Toca una fila con flecha para ir a resolverlo.
+- **Exportar**: CSV (se abre en Excel), JSON o **Imprimir** (también sirve para guardar en PDF).
+- Son solo datos registrados en la app, sin estimaciones: si algo no se registra, no aparece.
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

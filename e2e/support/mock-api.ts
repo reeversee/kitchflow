@@ -6,6 +6,7 @@ import { demoLots, handleLots, type LotsState } from './mock-lots'
 import { demoWaste, handleWaste, type WasteState } from './mock-waste'
 import { demoRecipes, handleRecipes, type RecipesState } from './mock-recipes'
 import { demoOps, handleOps, type OpsState } from './mock-operations'
+import { demoReports, handleReports, type ReportsState } from './mock-reports'
 import { COOK_ID, demoSchedules, handleSchedules, type SchedulesState } from './mock-schedules'
 
 /**
@@ -38,6 +39,7 @@ export interface MockState {
   waste?: WasteState
   recipes?: RecipesState
   schedules?: SchedulesState
+  reports?: ReportsState
 }
 
 const b64url = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString('base64url')
@@ -120,6 +122,7 @@ export async function mockSupabase(
   const waste = state.waste ?? demoWaste()
   const recipes = state.recipes ?? demoRecipes()
   const schedules = state.schedules ?? demoSchedules()
+  const reports = state.reports ?? demoReports()
   const lead = state.memberships[0]?.role !== 'cook'
   const stock = {
     take: (productId: string, quantity: number) => {
@@ -150,6 +153,7 @@ export async function mockSupabase(
         headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
       })
 
+    if (await handleReports(route, reports)) return
     if (await handleSchedules(route, schedules, state.user.id, lead)) return
     if (await handleInventory(route, products, favorites)) return
     if (await handlePurchasing(route, purchasing, products)) return
@@ -210,7 +214,7 @@ export async function mockSupabase(
     return json(route, { message: `unmocked ${req.method()} ${path}` }, 501)
   })
 
-  return { calls, products, purchasing, ops, foodSafety, lots, waste, recipes, schedules }
+  return { calls, products, purchasing, ops, foodSafety, lots, waste, recipes, schedules, reports }
 }
 
 export const cook: MockState = {

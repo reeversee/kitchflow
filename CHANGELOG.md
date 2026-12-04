@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.10.0] — 2026-12-09
+### Añadido
+- **Estadísticas** para jefes de cocina y admin (*Más → Estadísticas*): hoy, esta semana, este mes
+  o fechas a elegir (hasta un año), con filtros por categoría, zona y proveedor guardados en la
+  dirección (se pueden recargar o compartir).
+- Secciones: stock (agotados, queda poco, sin revisar), checklists y limpiezas completadas y sin
+  completar, puntos con fallo, elaboraciones hechas/atrasadas, temperaturas (lecturas, fuera de
+  rango, sin acción correctora, por revisar, por equipo y **días sin registros**), mermas por
+  motivo y lo que más se tira, caducidades, pedidos (pendientes, en parte, con retraso, por
+  proveedor), incidencias (abiertas, urgentes, tiempo mediano hasta resolver, por tipo y por
+  equipo) y la actividad registrada en el periodo.
+- Cada cifra con algo que resolver enlaza a su módulo; lo que es *situación actual* se indica.
+- **Exportar** el informe a CSV (Excel), JSON o imprimir/PDF.
+- Solo datos reales registrados en la app: sin estimaciones ni sumas de unidades incompatibles.
+
+### Seguridad e integridad
+- Una única función de lectura que se ejecuta con los permisos del usuario (RLS en cada tabla)
+  y además exige jefe/admin; los cocineros ven la página de acceso restringido.
+- El CSV neutraliza cualquier texto que pudiera ejecutarse como fórmula (guarda compartida con
+  la exportación APPCC).
+
 ## [0.9.0] — 2026-12-08
 ### Añadido
 - **Horarios del personal**: turnos, libres, vacaciones y ausencias por persona y día, con

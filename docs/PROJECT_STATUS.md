@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-08**
+**Última actualización: 2026-12-09**
 
 ## Fase actual
-Fases 0–6 y **7a–7c** completadas (https://kitchflow.pages.dev): base, inventario, proveedores +
-pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades (FEFO) + alérgenos,
-mermas, recetario y **horarios del personal**.
-Siguiente: **fase 7d** — estadísticas; después fase 8 (PWA sin conexión, notificaciones).
+Fases 0–7 completadas (https://kitchflow.pages.dev): base, inventario, proveedores + pedidos,
+organización operativa, temperaturas APPCC + incidencias, caducidades (FEFO) + alérgenos, mermas,
+recetario, horarios del personal y **estadísticas**. Ya no queda ningún módulo "planificado".
+Siguiente: **fase 8** — PWA sin conexión (cola de sincronización idempotente) y notificaciones.
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -53,9 +53,19 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   ml↔l; alérgenos heredados como sugerencia y revisión humana por versión (con aviso si cambian
   los ingredientes); modo cocina con pantalla encendida; compartir e imprimir.
 
-## Últimas pruebas (2026-12-08)
-- Unitarias + base de datos/seguridad (PGlite) 225 ✓ · E2E 195 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003–0009 aplicadas en Supabase (Postgres 17).
+- **Fase 7c — Horarios**: migración `20261208000009_schedules.sql` (ver CHANGELOG 0.9.0).
+- **Fase 7d — Estadísticas**: migración `20261209000010_reports.sql`; función de lectura
+  `report_overview` con permisos del invocador (RLS) + solo jefes/admin; periodos hoy / semana /
+  mes / fechas (≤ 1 año) en la hora del restaurante con límites por instantes (usan índices);
+  filtros por categoría, zona y proveedor en la URL; stock, tareas, APPCC (días sin registros),
+  mermas, caducidades, pedidos, incidencias y actividad; enlaces a cada módulo; exportar CSV
+  (guarda de fórmulas compartida en `src/lib/csv.ts`), JSON e imprimir. Solo datos reales.
+
+## Últimas pruebas (2026-12-09)
+- Unitarias + base de datos/seguridad (PGlite) 233 ✓ · E2E 210 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003–0010 aplicadas en Supabase (Postgres 17).
+- Revisión visual en móvil claro/oscuro de estadísticas (semana, fechas + filtros, página
+  completa): «Esta semana» ocupaba dos líneas en el selector → periodos cortos (Semana, Mes).
 - Revisión visual en móvil claro/oscuro de horarios (semana, mes, equipo, editor, turnos tipo):
   los días del equipo se cortaban en el móvil (sáb/dom fuera de pantalla) y el texto de las
   pastillas quedaba descentrado → tira de 7 días a ancho completo; las etiquetas «Libre» se
@@ -69,6 +79,12 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de estado.
 
 ## Revisiones Codex
+
+**Fase 7d — estadísticas** (2 hallazgos medios; sin fugas entre restaurantes ni escalada; corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Media | Al cambiar filtros, las cifras anteriores seguían en pantalla y se podían exportar con los filtros nuevos en la cabecera | Aviso «Actualizando…» y exportar/imprimir desactivados mientras llegan las cifras nuevas + e2e |
+| 2 | Media | Los límites de fecha convertían cada marca de tiempo: sin uso de índices, un informe de un día recorría todo el historial | Periodo como instantes [inicio, fin) en la zona del restaurante; lotes e incidencias acotados; índices nuevos + prueba de límites con otra zona horaria |
 
 **Fase 7c — horarios** (8 hallazgos: 1 alto, 5 medios, 2 bajos; todos corregidos):
 | # | Sev. | Hallazgo | Corrección |

@@ -1,4 +1,5 @@
 import type { CorrectiveAction, Equipment, TemperatureRecord } from './api'
+import { csvCell as cell } from '@/lib/csv'
 import { localParts } from './slots'
 
 export interface CsvLabels {
@@ -20,15 +21,6 @@ export interface CsvLabels {
   inForce: string
   inRange: string
   outOfRange: string
-}
-
-function cell(value: string | number | null | undefined): string {
-  const s = value === null || value === undefined ? '' : String(value)
-  // Semicolon-separated (Spanish/Italian Excel), quoted when needed; neutralise formulas.
-  // Only complete numeric literals ("-18,5") are exempt; "-1+2" or "\t=cmd" are neutralised.
-  // oxlint-disable-next-line no-control-regex
-  const safe = /^[\s\u0000-\u001f]*[=+\-@]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s) ? `'${s}` : s
-  return /[";\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }
 
 /**

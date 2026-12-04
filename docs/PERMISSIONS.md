@@ -59,7 +59,7 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 | Ver borradores de horario | ✅ | ✅ | ❌ |
 | Ver su horario publicado y sus avisos (RPC `ack_schedule_notices`) | ✅ | ✅ | ✅ |
 | Ver el horario publicado del equipo | ✅ | ✅ | si el restaurante lo permite (por defecto sí) |
-| Estadísticas | ✅ | ✅ | ❌ |
+| Estadísticas e informes exportables (RPC `report_overview`, con invocador: solo cifras que RLS deja ver, más comprobación de rol) | ✅ | ✅ | ❌ |
 | Exportar datos / copias | ✅ | ❌ | ❌ |
 
 Cada módulo nuevo añadirá sus políticas RLS y pruebas por rol que reflejen esta tabla.

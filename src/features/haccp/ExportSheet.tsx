@@ -7,6 +7,7 @@ import { localDate } from '@/features/operations/api'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
 import { supabase } from '@/lib/supabase'
 import { fetchMonth, useEquipment } from './api'
+import { downloadFile } from '@/lib/csv'
 import { buildCsv } from './export'
 
 async function namesFor(ids: (string | null)[]) {
@@ -58,14 +59,11 @@ export function ExportSheet({ open, onClose }: { open: boolean; onClose: () => v
         setEmpty(true)
         return
       }
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `appcc-${restaurant_name.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}-${month}.csv`
-      document.body.append(a)
-      a.click()
-      a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      downloadFile(
+        `appcc-${restaurant_name.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}-${month}.csv`,
+        csv,
+        'text/csv;charset=utf-8',
+      )
     },
   })
 

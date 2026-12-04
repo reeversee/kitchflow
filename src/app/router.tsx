@@ -151,6 +151,9 @@ const ShiftTemplatesPage = lazy(() =>
     default: m.ShiftTemplatesPage,
   })),
 )
+const ReportsPage = lazy(() =>
+  import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
+)
 const ExpiryPage = lazy(() =>
   import('@/features/expiry/ExpiryPage').then((m) => ({ default: m.ExpiryPage })),
 )
@@ -179,6 +182,7 @@ const alg = (el: React.ReactNode) => <ModuleGate module="allergens">{s(el)}</Mod
 const wst = (el: React.ReactNode) => <ModuleGate module="waste">{s(el)}</ModuleGate>
 const rcp = (el: React.ReactNode) => <ModuleGate module="recipes">{s(el)}</ModuleGate>
 const sch = (el: React.ReactNode) => <ModuleGate module="schedules">{s(el)}</ModuleGate>
+const rep = (el: React.ReactNode) => <ModuleGate module="reports">{s(el)}</ModuleGate>
 
 const plannedRoutes: RouteObject[] = MODULES.filter((m) => m.status === 'planned').map((m) => ({
   path: `${m.path.slice(1)}/*`,
@@ -261,6 +265,7 @@ export const router = createBrowserRouter([
           { path: 'recipes/:id/allergens', element: rcp(<RecipeAllergensPage />) },
           { path: 'schedules', element: sch(<SchedulePage />) },
           { path: 'schedules/templates', element: sch(<ShiftTemplatesPage />) },
+          { path: 'reports', element: rep(<ReportsPage />) },
           { path: 'allergens', element: alg(<AllergensPage />) },
           { path: 'allergens/:productId', element: alg(<ProductAllergensPage />) },
           { path: 'incidents', element: inc(<IncidentsPage />) },
