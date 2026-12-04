@@ -204,13 +204,46 @@ restaurants
 - Estadísticas en el dispositivo: solo se suman unidades compatibles (masa → kg, volumen → l,
   el resto por unidad); los registros anulados no cuentan.
 
+## Modelo — fase 7b (`20261207000008_recipes.sql`)
+
+```
+restaurants
+  ├─ recipes             id del cliente, nombre (único entre activas), categoría libre, es base,
+  │                      versión actual (id + número), archivado
+  │    └─ recipe_versions  inmutables: descripción, raciones, rendimiento, tiempos, equipamiento,
+  │         │              conservación, notas, huella, autor; revisión de alérgenos (quién,
+  │         │              cuándo, notas, sugerencia vista = allergen_basis)
+  │         ├─ recipe_ingredients  posición; producto | subreceta | texto; cantidad + unidad; nota
+  │         ├─ recipe_steps        posición, texto, minutos
+  │         └─ recipe_version_allergens  contiene | puede contener | no contiene (pendiente = sin fila)
+  └─ recipe_favorites    por persona (solo sus filas)
+vista recipe_summaries (security_invoker) · función recipe_allergen_graph (una sola instantánea)
+```
+
+- `save_recipe` (jefes/admin): crea la receta o una versión nueva con todo en una transacción;
+  versión optimista (`stale_version`), idempotente por id de versión + huella + autor
+  (`operation_conflict`); productos, subrecetas y unidades del mismo restaurante y activos;
+  bloqueo consultivo por restaurante y comprobación recursiva de ciclos sobre las versiones
+  actuales (`recipe_cycle`); auditado (`recipes.saved`).
+- `review_recipe_allergens` (jefes/admin): solo sobre la versión actual; lo pendiente no se guarda;
+  contador de revisiones optimista (`stale_version`) y recibo por operación (reintento = sin efecto,
+  mismo id con otras respuestas = `operation_conflict`): una petición atrasada nunca pisa una
+  corrección posterior.
+- `recipe_allergen_graph`: versión actual de cada receta con líneas, revisión y sugerencia vista,
+  en una sola consulta (las líneas nunca se mezclan con la revisión de otra versión).
+- Una subreceta revisada cuenta con su revisión solo en los grupos cuyos ingredientes no han
+  cambiado; en los demás gana lo más prudente (revisión o ingredientes).
+- `set_recipe_archived`: archivar/recuperar (al recuperar, el nombre no puede chocar).
+- Los miembros solo leen; las escrituras van por RPC (salvo favoritas propias).
+- La sugerencia de alérgenos y el escalado se calculan en el dispositivo; el escalado redondea a
+  3 decimales y nunca muestra 0 para una cantidad positiva.
+
 ## Modelo global previsto (fases 7–8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **Avanzado (7b–7d)**: `recipes`, `recipe_versions`, `recipe_ingredients` (sin ciclos: comprobación
-  recursiva en RPC), `recipe_steps`, `employee_shifts`.
+- **Avanzado (7c–7d)**: `employee_shifts` y lo que necesiten las estadísticas.
 - **PWA (8)**: `operation_idempotency`, `notifications`, `notification_preferences`.
 
 ## Pruebas

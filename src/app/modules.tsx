@@ -124,7 +124,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/recipes',
     icon: BookOpen,
     group: 'knowledge',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {

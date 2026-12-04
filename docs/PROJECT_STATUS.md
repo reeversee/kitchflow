@@ -1,13 +1,12 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-06**
+**Última actualización: 2026-12-07**
 
 ## Fase actual
-Fases 0–6 y **7a (mermas)** completadas (https://kitchflow.pages.dev): base, inventario,
-proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades (FEFO)
-+ alérgenos y **control de mermas**.
-Siguiente: **fase 7b** — recetario con versiones, escalado, subrecetas sin ciclos y alérgenos
-heredados con revisión humana; después 7c horarios y 7d estadísticas.
+Fases 0–6, **7a (mermas)** y **7b (recetario)** completadas (https://kitchflow.pages.dev): base,
+inventario, proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias,
+caducidades (FEFO) + alérgenos, control de mermas y **recetario**.
+Siguiente: **fase 7c** — horarios del personal; después 7d estadísticas.
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -47,16 +46,36 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   descuento de stock atómico si es exacto; anulación con motivo (nunca se borra) y devolución de
   stock; retiradas de lote con merma incluidas; estadísticas por periodo, motivo y producto sin
   sumar unidades incompatibles; acceso desde la ficha de producto.
+- **Fase 7b — Recetario**: migración `20261207000008_recipes.sql`; fichas con versiones inmutables
+  (versión optimista, reintentos idempotentes), ingredientes de inventario / subreceta / texto,
+  pasos, tiempos, rendimiento, conservación; subrecetas sin ciclos (bloqueo por restaurante +
+  comprobación recursiva); búsqueda, categorías, favoritas, bases; escalado exacto con g↔kg y
+  ml↔l; alérgenos heredados como sugerencia y revisión humana por versión (con aviso si cambian
+  los ingredientes); modo cocina con pantalla encendida; compartir e imprimir.
 
-## Últimas pruebas (2026-12-06)
-- Unitarias + base de datos/seguridad (PGlite) 192 ✓ · E2E 147 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003–0007 aplicadas en Supabase (Postgres 17).
+## Últimas pruebas (2026-12-07)
+- Unitarias + base de datos/seguridad (PGlite) 212 ✓ · E2E 174 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003–0008 aplicadas en Supabase (Postgres 17).
+- Revisión visual en móvil claro/oscuro del recetario (lista, ficha escalada, modo cocina,
+  formulario, revisión de alérgenos): el campo de raciones ocupaba media fila y la columna de
+  cantidades dejaba un hueco grande → corregido.
 - Revisión visual en móvil claro/oscuro de mermas (lista, formulario, anulación): correcta.
 - Revisión visual en móvil claro/oscuro (6b): "Caducidad: Caducidad:" duplicado en la ficha →
   corregido; la opción elegida de alérgenos no se distinguía en oscuro → botones con color e icono
   de estado.
 
 ## Revisiones Codex
+
+**Fase 7b — recetario** (7 hallazgos: 3 altos, 3 medios, 1 bajo; todos corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | Una subreceta con revisión antigua "sin leche" ocultaba en la receta principal que su nata ahora contiene leche | La revisión solo vale en los grupos cuyos ingredientes no cambiaron; en los demás gana lo más prudente + prueba |
+| 2 | Alta | Una revisión de alérgenos atrasada (reintento o dos jefes a la vez) podía pisar una corrección posterior | Contador de revisiones optimista + recibo por operación con huella (`operation_conflict`) + pruebas BD y e2e |
+| 3 | Alta | Líneas, revisiones y resumen se leían en peticiones separadas: podían mezclarse versiones | Función `recipe_allergen_graph`: todo de una sola instantánea + prueba |
+| 4 | Media | El escalado redondeaba antes de convertir: 0,001 kg × 0,1 salía 0 g | Precisión completa hasta mostrar; se redondea solo al formatear + prueba |
+| 5 | Media | Dos reintentos idénticos simultáneos: el segundo daba `stale_version` en vez de repetir el éxito | El recibo se busca después del bloqueo por restaurante |
+| 6 | Media | Raciones "10.000" (formato con miles) se releían como 10 | Campo editable sin separador de miles y lectura estricta + prueba |
+| 7 | Baja | Un miembro dado de baja seguía viendo sus favoritas (ids) | Políticas de favoritas exigen membresía activa + prueba |
 
 **Fase 7a — mermas** (5 hallazgos: 1 alto, 3 medios, 1 bajo; todos corregidos):
 | # | Sev. | Hallazgo | Corrección |
@@ -137,4 +156,6 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
 1. Propietario: probar en el móvil registrar lotes reales, retirar uno con merma, verificar
    alérgenos de algunos productos y anotar mermas reales durante unos días (revisar los motivos).
 2. Propietario: dar de alta los equipos APPCC reales con sus límites y horas de control.
-3. Claude: fase 7b — recetario (versiones, escalado, subrecetas sin ciclos, alérgenos heredados).
+3. Propietario: crear 2–3 recetas reales (una base como subreceta), escalarlas y revisar sus
+   alérgenos; probar el modo cocina en el móvil durante un servicio.
+4. Claude: fase 7c — horarios del personal.

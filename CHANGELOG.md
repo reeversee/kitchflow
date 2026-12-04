@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.8.0] — 2026-12-07
+### Añadido
+- **Recetario**: fichas con nombre, categoría, descripción, raciones base, rendimiento, tiempos de
+  preparación y cocción, ingredientes (producto del inventario, subreceta o texto libre) con
+  cantidad, unidad y nota, pasos con minutos, equipamiento, conservación y observaciones.
+- Búsqueda sin acentos, categorías, favoritas por persona y filtro de elaboraciones base.
+- **Escalado** a cualquier número de raciones (p. ej. 10 → 25) con 3 decimales exactos, sin
+  redondear nunca a cero, y paso automático g ↔ kg y ml ↔ l solo cuando la conversión es exacta.
+- **Versiones**: cada guardado crea una versión nueva e inmutable (quién y cuándo); se pueden
+  consultar las anteriores; si otra persona guardó mientras editabas, se avisa en vez de pisarla.
+- **Subrecetas** sin ciclos: el servidor rechaza cualquier receta que acabe usándose a sí misma.
+- **Alérgenos heredados** de productos y subrecetas como sugerencia; un jefe o admin los revisa por
+  versión; lo no verificado nunca cuenta como "sin alérgeno" y se avisa si los ingredientes
+  cambian después de la revisión.
+- **Modo cocina**: pantalla completa con letra grande, ingredientes y pasos para ir marcando y la
+  pantalla siempre encendida; compartir/copiar como texto e imprimir.
+
 ## [0.7.0] — 2026-12-06
 ### Añadido
 - **Mermas**: registrar lo que se tira (producto del inventario en su unidad, o elaboración con

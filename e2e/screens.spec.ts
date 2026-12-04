@@ -113,6 +113,27 @@ const shots: {
     },
   },
   { name: 'waste-reasons', path: '/waste/reasons', signedIn: true },
+  { name: 'recipes', path: '/recipes', signedIn: true },
+  {
+    name: 'recipe-detail',
+    path: '/recipes/r-lasagna',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('textbox', { name: 'Raciones' }).fill('25')
+    },
+  },
+  {
+    name: 'recipe-cook',
+    path: '/recipes/r-lasagna',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('button', { name: 'Modo cocina' }).click()
+      await p.getByRole('checkbox', { name: /Pechuga de pollo/ }).click()
+      await p.getByRole('checkbox', { name: /Paso 1/ }).click()
+    },
+  },
+  { name: 'recipe-form', path: '/recipes/r-lasagna/edit', signedIn: true },
+  { name: 'recipe-allergens', path: '/recipes/r-bechamel/allergens', signedIn: true },
 ]
 
 const only = process.env.SHOTS?.split(',')

@@ -50,7 +50,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('nav.mainNavigation')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-safe backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-safe backdrop-blur-md lg:hidden print:hidden"
     >
       <ul className="mx-auto flex max-w-lg">
         {tabs.map((tab) => {

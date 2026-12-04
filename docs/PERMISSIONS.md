@@ -50,7 +50,9 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 | Registrar mermas, con descuento de stock si es exacto (RPC `record_waste`) | ✅ | ✅ | ✅ |
 | Anular una merma con motivo y devolver el stock (RPC `void_waste`) | ✅ | ✅ | solo las suyas, el mismo día |
 | Gestionar motivos de merma (RLS `waste_reasons`) | ✅ | ✅ | ❌ (consulta ✅) |
-| Gestionar recetas | ✅ | ✅ | ❌ (consulta ✅) |
+| Consultar recetas, escalar, modo cocina, compartir/imprimir, favoritas propias (RLS `recipe_favorites`) | ✅ | ✅ | ✅ |
+| Crear y editar recetas (nueva versión), archivar/recuperar (RPC `save_recipe`, `set_recipe_archived`) | ✅ | ✅ | ❌ (consulta ✅) |
+| Revisar alérgenos de una receta (RPC `review_recipe_allergens`) | ✅ | ✅ | ❌ (consulta ✅) |
 | Comunicar incidencias | ✅ | ✅ | ✅ |
 | Gestionar incidencias (asignar, prioridad, cualquier estado, cerrar) | ✅ | ✅ | ❌ (si la tiene asignada: en curso / resuelta) |
 | Gestionar y publicar horarios | ✅ | ✅ | ❌ |

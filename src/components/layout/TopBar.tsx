@@ -9,7 +9,7 @@ export function TopBar() {
   const { t } = useTranslation()
   const { context } = useRestaurant()
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-bg/90 pt-safe backdrop-blur-md lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-border bg-bg/90 pt-safe backdrop-blur-md lg:hidden print:hidden">
       <div className="flex h-14 items-center gap-3 px-4">
         <Link to="/" aria-label={t('nav.home')} className="shrink-0">
           <Isotype className="size-8" title="" />

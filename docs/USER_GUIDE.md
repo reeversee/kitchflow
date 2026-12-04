@@ -129,6 +129,21 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
   la cantidad al inventario. No se borra: queda tachado y deja de contar.
 - **Jefe de cocina / admin**: anular cualquier registro y editar los **motivos** (icono de ajustes).
 
+## Recetario
+- En *Más → Recetario* busca por nombre o categoría, o filtra por **Favoritas** (la estrella de
+  cada receta) y **Bases** (elaboraciones que se usan dentro de otras recetas).
+- En la ficha, cambia las **Raciones** con − / + o escribiendo el número: todas las cantidades se
+  recalculan (10 → 25 raciones multiplica por 2,5). **Volver a la base** deja la receta original.
+- **Modo cocina**: letra grande, toca cada ingrediente y cada paso para marcarlo y la pantalla no
+  se apaga mientras está abierto. **Compartir** envía la receta como texto; **Imprimir** la saca en
+  papel sin menús.
+- Los **alérgenos** muestran la revisión del jefe; si nadie ha revisado esa versión, ves lo que
+  indican los ingredientes como sugerencia, y lo no verificado sigue *sin verificar*.
+- **Jefe de cocina / admin**: **Nueva** receta, **Editar** (cada guardado es una versión nueva; las
+  anteriores se ven en *Versiones*), **Archivar** y **Revisar alérgenos** grupo por grupo con la
+  sugerencia de los ingredientes como guía. Si cambian los ingredientes, la receta pide revisar de
+  nuevo.
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

@@ -129,6 +129,20 @@ const WasteFormPage = lazy(() =>
 const WasteReasonsPage = lazy(() =>
   import('@/features/waste/WasteReasonsPage').then((m) => ({ default: m.WasteReasonsPage })),
 )
+const RecipesPage = lazy(() =>
+  import('@/features/recipes/RecipesPage').then((m) => ({ default: m.RecipesPage })),
+)
+const RecipeDetailPage = lazy(() =>
+  import('@/features/recipes/RecipeDetailPage').then((m) => ({ default: m.RecipeDetailPage })),
+)
+const RecipeFormPage = lazy(() =>
+  import('@/features/recipes/RecipeFormPage').then((m) => ({ default: m.RecipeFormPage })),
+)
+const RecipeAllergensPage = lazy(() =>
+  import('@/features/recipes/RecipeAllergensPage').then((m) => ({
+    default: m.RecipeAllergensPage,
+  })),
+)
 const ExpiryPage = lazy(() =>
   import('@/features/expiry/ExpiryPage').then((m) => ({ default: m.ExpiryPage })),
 )
@@ -155,6 +169,7 @@ const inc = (el: React.ReactNode) => <ModuleGate module="incidents">{s(el)}</Mod
 const exp = (el: React.ReactNode) => <ModuleGate module="expiry">{s(el)}</ModuleGate>
 const alg = (el: React.ReactNode) => <ModuleGate module="allergens">{s(el)}</ModuleGate>
 const wst = (el: React.ReactNode) => <ModuleGate module="waste">{s(el)}</ModuleGate>
+const rcp = (el: React.ReactNode) => <ModuleGate module="recipes">{s(el)}</ModuleGate>
 
 const plannedRoutes: RouteObject[] = MODULES.filter((m) => m.status === 'planned').map((m) => ({
   path: `${m.path.slice(1)}/*`,
@@ -230,6 +245,11 @@ export const router = createBrowserRouter([
           { path: 'waste', element: wst(<WastePage />) },
           { path: 'waste/new', element: wst(<WasteFormPage />) },
           { path: 'waste/reasons', element: wst(<WasteReasonsPage />) },
+          { path: 'recipes', element: rcp(<RecipesPage />) },
+          { path: 'recipes/new', element: rcp(<RecipeFormPage />) },
+          { path: 'recipes/:id', element: rcp(<RecipeDetailPage />) },
+          { path: 'recipes/:id/edit', element: rcp(<RecipeFormPage />) },
+          { path: 'recipes/:id/allergens', element: rcp(<RecipeAllergensPage />) },
           { path: 'allergens', element: alg(<AllergensPage />) },
           { path: 'allergens/:productId', element: alg(<ProductAllergensPage />) },
           { path: 'incidents', element: inc(<IncidentsPage />) },
