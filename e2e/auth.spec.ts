@@ -86,8 +86,8 @@ test('language switches to Italian', async ({ page }) => {
 
 test('unbuilt modules are labelled as in development, not faked', async ({ page }) => {
   await mockSupabase(page, cook, { signedIn: true })
-  await page.goto('/haccp')
-  await expect(page.getByRole('heading', { name: 'APPCC está en desarrollo' })).toBeVisible()
+  await page.goto('/recipes')
+  await expect(page.getByRole('heading', { name: 'Recetario está en desarrollo' })).toBeVisible()
 })
 
 test('unknown routes show 404', async ({ page }) => {

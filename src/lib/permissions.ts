@@ -21,6 +21,10 @@ export const PERMISSIONS = {
   'purchasing.propose': ['admin', 'head_chef', 'cook'],
   'purchasing.confirmOrder': ['admin', 'head_chef'],
   'suppliers.manage': ['admin', 'head_chef'],
+  'haccp.configure': ['admin', 'head_chef'],
+  'haccp.review': ['admin', 'head_chef'],
+  'haccp.export': ['admin', 'head_chef'],
+  'incidents.manage': ['admin', 'head_chef'],
   'reports.view': ['admin', 'head_chef'],
 } as const satisfies Record<string, readonly Role[]>
 

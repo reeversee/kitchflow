@@ -100,7 +100,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/haccp',
     icon: Thermometer,
     group: 'foodSafety',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {
@@ -132,7 +132,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/incidents',
     icon: TriangleAlert,
     group: 'management',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {
@@ -168,4 +168,9 @@ export function visibleModules(role: Role, enabled: readonly string[]): ModuleDe
 }
 
 /** Modules grouped under the "Tareas" bottom tab on mobile. */
-export const TASK_MODULES: readonly ModuleKey[] = ['mise_en_place', 'checklists', 'cleaning']
+export const TASK_MODULES: readonly ModuleKey[] = [
+  'haccp',
+  'mise_en_place',
+  'checklists',
+  'cleaning',
+]

@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.5.0] — 2026-12-05
+### Añadido
+- **Temperaturas (APPCC)**: equipos con límites propios y horas de control; controles del día
+  (pendiente, con retraso, no hecho); registro rápido en el móvil con botón de signo para
+  congeladores; fuera de rango exige acción correctora y la revisa el jefe; correcciones como
+  registro nuevo con motivo (el original se conserva); historial por día; exportación CSV mensual.
+- **Incidencias**: comunicar en pocos toques (tipo y prioridad), comentarios, responsable, flujo
+  abierta → en revisión → en curso → resuelta → cerrada con historial; resumen en Inicio.
+- Temperaturas en el resumen de tareas del día.
+
 ## [0.4.0] — 2026-12-04
 ### Añadido
 - **Checklists y limpieza** con un único motor: plantillas con pasos (marcar, número, correcto/

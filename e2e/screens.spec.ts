@@ -57,6 +57,20 @@ const shots: {
   { name: 'template-form', path: '/checklists/templates/new', signedIn: true },
   { name: 'tasks', path: '/tasks', signedIn: true },
   { name: 'supplier-form', path: '/suppliers/new', signedIn: true },
+  { name: 'haccp', path: '/haccp', signedIn: true },
+  {
+    name: 'haccp-record',
+    path: '/haccp',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('button', { name: 'Registrar temperatura: Cámara de carnes' }).click()
+      await p.getByRole('dialog').getByLabel('Temperatura', { exact: true }).fill('6,5')
+    },
+  },
+  { name: 'equipment-form', path: '/haccp/equipment/new', signedIn: true },
+  { name: 'incidents', path: '/incidents', signedIn: true },
+  { name: 'incident', path: '/incidents/inc-1', signedIn: true },
+  { name: 'incident-form', path: '/incidents/new', signedIn: true },
 ]
 
 const only = process.env.SHOTS?.split(',')

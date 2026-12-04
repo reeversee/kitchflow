@@ -123,14 +123,41 @@ restaurants
 - `set_prep_progress`: cualquier miembro registra progreso; bloquear exige motivo; cancelar solo jefes.
 - El responsable asignado debe ser miembro activo del restaurante (trigger).
 
+## Modelo — fase 6a (`20261205000005_food_safety.sql`)
+
+```
+restaurants
+  ├─ haccp_equipment          nombre, tipo, zona, mín/máx (al menos uno), horas de control (≤12)
+  │    └─ temperature_records INMUTABLE: valor, límites copiados, en rango, quién y cuándo;
+  │         │                 correcciones = registro nuevo (corrects_id, motivo), root_id = medida
+  │         └─ corrective_actions  una por medida fuera de rango; pendiente → revisada (jefes)
+  └─ incidents                título, categoría, prioridad, estado, zona/equipo, responsable,
+       └─ incident_events     resolución; historial: creada, comentario, estado, asignada, prioridad
+```
+
+- **Límites por equipo, sin valores universales**: los define el restaurante; cada cambio se audita
+  (`haccp.limits_changed`) y cada registro guarda una copia de los límites vigentes.
+- **Registros inmutables**: los clientes solo leen; escriben las RPC `record_temperature` y
+  `correct_temperature`. Una corrección crea un registro nuevo enlazado (cadena lineal, una por
+  registro) con motivo obligatorio; el original se conserva y se audita (`haccp.record_corrected`).
+- **Fuera de rango ⇒ acción correctora obligatoria**; la revisan admin/jefe
+  (`review_corrective_action`).
+- Idempotencia por `operation_id` + huella (`operation_conflict`), como en inventario.
+- **Incidencias** solo por RPC con id del cliente (reintento seguro): `create_incident`,
+  `comment_incident`, `set_incident_status` (jefes: cualquier transición; responsable: en curso o
+  resuelta; resolver/cerrar exige resolución), `triage_incident` (jefes). Cada operación deja un
+  recibo interno con huella (`incident_operations`, sin acceso de clientes), incluso si no cambia
+  nada: un reintento se aplica una vez y un id reutilizado con otro contenido da `operation_conflict`.
+  Dar de baja a un miembro le quita las incidencias abiertas asignadas (queda en el historial).
+- Horas de control y exportación CSV mensual se calculan en el dispositivo (hora del restaurante).
+
 ## Modelo global previsto (fases 6–8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **Seguridad alimentaria (6)**: `product_lots`, `equipment`, `temperature_records` (correcciones
-  como nuevo registro enlazado, nunca UPDATE silencioso), `corrective_actions`, `allergens`
-  (14 grupos UE, semilla), `incidents`, `incident_comments`.
+- **Seguridad alimentaria (6b)**: `product_lots` (FEFO, consumo preferente vs. caducidad,
+  retiradas), `allergens` (14 grupos UE, semilla) y su estado por producto.
 - **Avanzado (7)**: `recipes`, `recipe_versions`, `recipe_ingredients` (sin ciclos: comprobación
   recursiva en RPC), `recipe_steps`, `waste_records`, `employee_shifts`.
 - **PWA (8)**: `operation_idempotency`, `notifications`, `notification_preferences`.

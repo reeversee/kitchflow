@@ -83,6 +83,23 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
   *Inventario → Categorías, ubicaciones y zonas*.
 - Las tareas de cada día aparecen al abrir la app ese día (hora de Canarias).
 
+## Temperaturas (APPCC)
+- En *Tareas → Temperaturas* cada equipo (cámara, congelador, mesa fría…) muestra sus controles de
+  hoy (*pendiente*, *con retraso*, *no hecho*, *hecho*) y la última lectura.
+- Toca **Anotar**, escribe la temperatura (botón **±** para valores bajo cero) y guarda. Si está
+  fuera de rango, la app pide **qué has hecho** (acción correctora); el jefe la revisa después.
+- ¿Te equivocaste? En la ficha del equipo, **Corregir**: se guarda una lectura nueva con el motivo y
+  la original queda tachada como *Corregida* (nunca se borra).
+- **Jefe de cocina / admin**: crear equipos con sus límites (la app no impone valores: ponlos según
+  vuestro plan APPCC) y horas de control; revisar desviaciones; **Exportar** un mes en CSV.
+- La app ayuda a registrar; no sustituye el plan APPCC ni la asesoría sanitaria.
+
+## Incidencias
+- Desde Inicio, **Comunicar incidencia**: qué pasa, tipo (avería, falta de producto, limpieza…) y
+  prioridad. Todos pueden comentar.
+- **Jefe de cocina / admin**: asignar responsable y prioridad, pasar a revisión/en curso, resolver
+  (explicando cómo) y cerrar. Quien tiene asignada una incidencia puede ponerla en curso o resuelta.
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

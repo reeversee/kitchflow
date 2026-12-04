@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronRight, Settings, UserRound, Users } from 'lucide-react'
 import { NAV_GROUP_ORDER, TASK_MODULES, visibleModules, type ModuleDef } from '@/app/modules'
 import { Badge, PageHeader, Section } from '@/components/ui'
-import { useTodaySummary } from '@/features/operations/summary'
+import { summaryAlert, summaryLine, useTodaySummary } from '@/features/operations/summary'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 
 function HubRow({
@@ -51,27 +51,12 @@ export function TasksHubPage() {
   )
   const summary = useTodaySummary()
   const detailOf = (key: string) => {
-    const s =
-      key === 'mise_en_place'
-        ? summary.prep
-        : key === 'cleaning'
-          ? summary.cleaning
-          : summary.checklists
-    if (summary.loading) return null
-    if (summary.error) return t('tasksHub.unavailableLine')
-    if (s.overdue > 0) return t('tasksHub.overdueLine', { count: s.overdue })
-    if (s.total === 0) return t('tasksHub.nothingLine')
-    if (s.pending === 0) return t('tasksHub.allDoneLine')
-    return t('tasksHub.pendingLine', { count: s.pending })
+    const sm = summary.of(key)
+    return sm ? summaryLine(t, sm) : null
   }
   const alertOf = (key: string) => {
-    const s =
-      key === 'mise_en_place'
-        ? summary.prep
-        : key === 'cleaning'
-          ? summary.cleaning
-          : summary.checklists
-    return s.overdue > 0
+    const sm = summary.of(key)
+    return sm ? summaryAlert(sm) : false
   }
   return (
     <div className="flex flex-col gap-6">

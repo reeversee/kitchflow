@@ -27,7 +27,7 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 2. Nunca sobre sí mismo (no puede degradarse ni darse de baja, evita quedarse sin admin).
 3. Nunca para sí mismo. El código caduca a los 30 min y se invalida tras 5 intentos fallidos.
 
-## Operativa (inventario implementado en fase 3; resto previsto — fases 4 a 8)
+## Operativa (implementado: inventario, pedidos, tareas, temperaturas e incidencias; resto previsto)
 
 | Acción | Admin | Jefe | Cocinero |
 |---|---|---|---|
@@ -40,10 +40,12 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 | Crear elaboraciones, tareas, checklists; asignar | ✅ | ✅ | ❌ |
 | Completar tareas/checklists, registrar elaboraciones | ✅ | ✅ | ✅ |
 | Registrar temperaturas, limpieza, caducidades | ✅ | ✅ | ✅ |
-| Configurar equipos y límites APPCC, revisar medidas correctivas | ✅ | ✅ | ❌ |
+| Configurar equipos y límites APPCC, revisar medidas correctivas (RLS `haccp_equipment`, RPC `review_corrective_action`) | ✅ | ✅ | ❌ |
+| Corregir una temperatura (registro nuevo con motivo; RPC `correct_temperature`) | ✅ | ✅ | solo las suyas |
+| Exportar temperaturas del mes (CSV en el dispositivo) | ✅ | ✅ | ❌ |
 | Gestionar recetas y alérgenos (verificar) | ✅ | ✅ | ❌ (consulta ✅) |
 | Comunicar incidencias | ✅ | ✅ | ✅ |
-| Gestionar incidencias (asignar, resolver) | ✅ | ✅ | ❌ |
+| Gestionar incidencias (asignar, prioridad, cualquier estado, cerrar) | ✅ | ✅ | ❌ (si la tiene asignada: en curso / resuelta) |
 | Gestionar y publicar horarios | ✅ | ✅ | ❌ |
 | Ver su horario | ✅ | ✅ | ✅ |
 | Estadísticas | ✅ | ✅ | ❌ |

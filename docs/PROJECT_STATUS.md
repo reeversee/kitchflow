@@ -1,12 +1,11 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-04**
+**Última actualización: 2026-12-05**
 
 ## Fase actual
-Fases 0–5 completadas y **en producción** (https://kitchflow.pages.dev): base, inventario,
-proveedores + pedidos y **organización operativa** (mise en place, checklists, limpieza).
-Siguiente: **fase 6 — seguridad alimentaria** (caducidades/lotes FEFO, temperaturas APPCC,
-acciones correctoras, alérgenos, incidencias).
+Fases 0–5 y **6a** completadas y **en producción** (https://kitchflow.pages.dev): base, inventario,
+proveedores + pedidos, organización operativa y **temperaturas APPCC + incidencias**.
+Siguiente: **fase 6b** — lotes y caducidades (FEFO, retiradas) y alérgenos (14 grupos UE).
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -30,14 +29,30 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de checklists y limpieza (plantillas → ejecuciones diarias con pasos copiados), generación
   perezosa e idempotente en la fecha local del restaurante, guardado atómico de plantillas por RPC,
   mise en place de hoy/mañana con recurrentes, zonas, resumen del día en Inicio y Tareas.
+- **Fase 6a — Temperaturas e incidencias**: migración `20261205000005_food_safety.sql`; equipos
+  con límites propios (auditados) y horas de control; registros inmutables con copia de límites;
+  correcciones como registro nuevo con motivo; acción correctora obligatoria fuera de rango y
+  revisión por jefes; controles del día en la hora del restaurante; CSV mensual en el dispositivo;
+  incidencias con flujo, responsable, comentarios e historial; operaciones idempotentes.
 
-## Últimas pruebas (2026-12-04)
-- Unitarias 26 ✓ · Base de datos/seguridad (PGlite) 100 ✓ · E2E 84 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003 y 0004 aplicadas en Supabase (Postgres 17).
+## Últimas pruebas (2026-12-05)
+- Unitarias 41 ✓ · Base de datos/seguridad (PGlite) 120 ✓ · E2E 105 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003, 0004 y 0005 aplicadas en Supabase (Postgres 17).
 - Revisión visual en móvil claro/oscuro: el botón flotante de "Revisión rápida" tapaba la columna
   de estados → movido a la cabecera.
 
 ## Revisiones Codex
+
+**Fase 6a — temperaturas e incidencias** (7 hallazgos: 1 alto, 5 medios, 1 bajo; todos corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | Notas como `-1+2` salían como fórmula en el CSV | Solo se respetan números completos; prefijos de fórmula (incl. espacios/control) neutralizados + prueba |
+| 2 | Media | Reintentar triaje/resolución con datos editados daba éxito sin aplicar el cambio | Recibo por operación con huella (`incident_operations`) → `operation_conflict`; id nuevo al editar + prueba |
+| 3 | Media | Operaciones sin cambios no se recordaban; un reintento tardío deshacía trabajo posterior | El recibo se guarda aunque no cambie nada + prueba |
+| 4 | Media | Una hora de control NULL rompía la pantalla de temperaturas | Se descarta al normalizar; el cliente ignora horas mal formadas + pruebas |
+| 5 | Media | Si fallaba la carga de desviaciones no se avisaba | Aviso "No se pudieron cargar" en Temperaturas |
+| 6 | Media | Exportar sin equipos cargados dejaba nombres en blanco | Exportación bloqueada hasta tener equipos; error visible |
+| 7 | Baja | La baja de un miembro le quitaba incidencias sin dejar rastro | Evento "asignada → nadie" en el historial + prueba |
 
 **Fase 5 — organización operativa** (8 hallazgos: 2 altos, 5 medios, 1 bajo; todos corregidos):
 | # | Sev. | Hallazgo | Corrección |
@@ -87,7 +102,7 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
 - Concurrencia real multi-sesión no probada (PGlite usa una conexión); razonada con bloqueos de fila.
 
 ## Siguiente acción
-1. Propietario: probar en el móvil checklists, limpieza y mise en place; crear las plantillas reales
-   (apertura, cierre, limpiezas por zona).
-2. Claude: fase 6 — seguridad alimentaria (caducidades/lotes FEFO, temperaturas APPCC, acciones
-   correctoras, alérgenos, incidencias).
+1. Propietario: dar de alta los equipos reales (cámaras, congeladores, mesas frías) con los límites
+   del plan APPCC y sus horas de control; probar registrar temperaturas e incidencias en el móvil.
+2. Claude: fase 6b — lotes y caducidades (FEFO, consumo preferente vs. caducidad, retiradas) y
+   alérgenos (14 grupos UE; contiene / puede contener / pendiente / verificado).

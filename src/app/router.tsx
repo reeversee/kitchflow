@@ -98,10 +98,33 @@ const MiseEnPlacePage = lazy(() =>
   import('@/features/operations/MiseEnPlacePage').then((m) => ({ default: m.MiseEnPlacePage })),
 )
 
+const HaccpPage = lazy(() =>
+  import('@/features/haccp/HaccpPage').then((m) => ({ default: m.HaccpPage })),
+)
+const EquipmentDetailPage = lazy(() =>
+  import('@/features/haccp/EquipmentDetailPage').then((m) => ({ default: m.EquipmentDetailPage })),
+)
+const EquipmentFormPage = lazy(() =>
+  import('@/features/haccp/EquipmentFormPage').then((m) => ({ default: m.EquipmentFormPage })),
+)
+const IncidentsPage = lazy(() =>
+  import('@/features/incidents/IncidentsPage').then((m) => ({ default: m.IncidentsPage })),
+)
+const IncidentFormPage = lazy(() =>
+  import('@/features/incidents/IncidentFormPage').then((m) => ({ default: m.IncidentFormPage })),
+)
+const IncidentDetailPage = lazy(() =>
+  import('@/features/incidents/IncidentDetailPage').then((m) => ({
+    default: m.IncidentDetailPage,
+  })),
+)
+
 const s = (el: React.ReactNode) => <PageSuspense>{el}</PageSuspense>
 const inv = (el: React.ReactNode) => <ModuleGate module="inventory">{s(el)}</ModuleGate>
 const pur = (el: React.ReactNode) => <ModuleGate module="purchasing">{s(el)}</ModuleGate>
 const sup = (el: React.ReactNode) => <ModuleGate module="suppliers">{s(el)}</ModuleGate>
+const hac = (el: React.ReactNode) => <ModuleGate module="haccp">{s(el)}</ModuleGate>
+const inc = (el: React.ReactNode) => <ModuleGate module="incidents">{s(el)}</ModuleGate>
 
 const plannedRoutes: RouteObject[] = MODULES.filter((m) => m.status === 'planned').map((m) => ({
   path: `${m.path.slice(1)}/*`,
@@ -167,6 +190,13 @@ export const router = createBrowserRouter([
           { path: 'suppliers/new', element: sup(<SupplierFormPage />) },
           { path: 'suppliers/:id', element: sup(<SupplierDetailPage />) },
           { path: 'suppliers/:id/edit', element: sup(<SupplierFormPage />) },
+          { path: 'haccp', element: hac(<HaccpPage />) },
+          { path: 'haccp/equipment/new', element: hac(<EquipmentFormPage />) },
+          { path: 'haccp/equipment/:id', element: hac(<EquipmentDetailPage />) },
+          { path: 'haccp/equipment/:id/edit', element: hac(<EquipmentFormPage />) },
+          { path: 'incidents', element: inc(<IncidentsPage />) },
+          { path: 'incidents/new', element: inc(<IncidentFormPage />) },
+          { path: 'incidents/:id', element: inc(<IncidentDetailPage />) },
           { path: 'more', element: s(<MorePage />) },
           ...plannedRoutes,
           { path: '*', element: <NotFoundPage /> },
