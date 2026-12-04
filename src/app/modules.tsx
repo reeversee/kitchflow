@@ -68,7 +68,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/mise-en-place',
     icon: ChefHat,
     group: 'organisation',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {
@@ -76,7 +76,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/checklists',
     icon: ClipboardCheck,
     group: 'organisation',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {
@@ -84,7 +84,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/cleaning',
     icon: SprayCan,
     group: 'organisation',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {

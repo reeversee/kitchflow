@@ -17,6 +17,7 @@ import { isStandalone } from '@/components/system/InstallHelp'
 import { useProducts } from '@/features/inventory/hooks'
 import { LevelGauge, StatusBadge } from '@/features/inventory/StatusVisuals'
 import { STATUS_PRIORITY } from '@/features/inventory/stock'
+import { TodayTasks } from '@/features/operations/TodayTasks'
 import { useOrders, useRequirements } from '@/features/purchasing/api'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { formatLongDate, hourInZone } from '@/lib/format'
@@ -232,6 +233,8 @@ export function DashboardPage() {
       )}
 
       {moduleEnabled('purchasing') && <PurchasingSummary />}
+
+      <TodayTasks />
 
       {(can('team.invite') || can('restaurant.configure') || !isStandalone()) && (
         <Section title={t('dashboard.nextSteps')}>

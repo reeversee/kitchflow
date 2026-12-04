@@ -51,6 +51,11 @@ const shots: {
     },
   },
   { name: 'supplier', path: '/suppliers/s-norte', signedIn: true },
+  { name: 'checklists', path: '/checklists', signedIn: true },
+  { name: 'run', path: '/checklists/run/run-open', signedIn: true },
+  { name: 'prep', path: '/mise-en-place', signedIn: true },
+  { name: 'template-form', path: '/checklists/templates/new', signedIn: true },
+  { name: 'tasks', path: '/tasks', signedIn: true },
   { name: 'supplier-form', path: '/suppliers/new', signedIn: true },
 ]
 

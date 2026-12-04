@@ -79,6 +79,25 @@ const SupplierFormPage = lazy(() =>
   import('@/features/suppliers/SupplierFormPage').then((m) => ({ default: m.SupplierFormPage })),
 )
 
+const ChecklistsPage = lazy(() =>
+  import('@/features/operations/RunsBoard').then((m) => ({ default: m.ChecklistsPage })),
+)
+const CleaningPage = lazy(() =>
+  import('@/features/operations/RunsBoard').then((m) => ({ default: m.CleaningPage })),
+)
+const RunPage = lazy(() =>
+  import('@/features/operations/RunPage').then((m) => ({ default: m.RunPage })),
+)
+const TemplatesPage = lazy(() =>
+  import('@/features/operations/TemplatesPage').then((m) => ({ default: m.TemplatesPage })),
+)
+const TemplateFormPage = lazy(() =>
+  import('@/features/operations/TemplateFormPage').then((m) => ({ default: m.TemplateFormPage })),
+)
+const MiseEnPlacePage = lazy(() =>
+  import('@/features/operations/MiseEnPlacePage').then((m) => ({ default: m.MiseEnPlacePage })),
+)
+
 const s = (el: React.ReactNode) => <PageSuspense>{el}</PageSuspense>
 const inv = (el: React.ReactNode) => <ModuleGate module="inventory">{s(el)}</ModuleGate>
 const pur = (el: React.ReactNode) => <ModuleGate module="purchasing">{s(el)}</ModuleGate>
@@ -121,6 +140,29 @@ export const router = createBrowserRouter([
           { path: 'purchasing', element: pur(<PurchasingPage />) },
           { path: 'purchasing/prepare/:supplierKey', element: pur(<PreparePage />) },
           { path: 'purchasing/orders/:id', element: pur(<OrderDetailPage />) },
+          {
+            path: 'mise-en-place',
+            element: <ModuleGate module="mise_en_place">{s(<MiseEnPlacePage />)}</ModuleGate>,
+          },
+          {
+            path: 'checklists',
+            element: <ModuleGate module="checklists">{s(<ChecklistsPage />)}</ModuleGate>,
+          },
+          {
+            path: 'checklists/run/:id',
+            element: <ModuleGate module="checklists">{s(<RunPage />)}</ModuleGate>,
+          },
+          { path: 'checklists/templates', element: s(<TemplatesPage />) },
+          { path: 'checklists/templates/new', element: s(<TemplateFormPage />) },
+          { path: 'checklists/templates/:id', element: s(<TemplateFormPage />) },
+          {
+            path: 'cleaning',
+            element: <ModuleGate module="cleaning">{s(<CleaningPage />)}</ModuleGate>,
+          },
+          {
+            path: 'cleaning/run/:id',
+            element: <ModuleGate module="cleaning">{s(<RunPage />)}</ModuleGate>,
+          },
           { path: 'suppliers', element: sup(<SuppliersPage />) },
           { path: 'suppliers/new', element: sup(<SupplierFormPage />) },
           { path: 'suppliers/:id', element: sup(<SupplierDetailPage />) },

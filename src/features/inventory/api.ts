@@ -268,7 +268,7 @@ export async function updateProduct(
   assertUpdated(data)
 }
 
-type CatalogTable = 'product_categories' | 'storage_locations' | 'units'
+type CatalogTable = 'product_categories' | 'storage_locations' | 'units' | 'restaurant_zones'
 
 export async function createCatalogItem(
   table: CatalogTable,

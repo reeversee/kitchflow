@@ -21,13 +21,15 @@ import { ForbiddenPage } from '@/components/system/ForbiddenPage'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { createCatalogItem, inventoryKeys, updateCatalogItem } from './api'
 import { useCatalog } from './hooks'
+import { opsKeys, useZones } from '@/features/operations/api'
 import type { LocationKind, UnitDimension } from './types'
 
-type Tab = 'categories' | 'locations' | 'units'
+type Tab = 'categories' | 'locations' | 'units' | 'zones'
 const TABLE = {
   categories: 'product_categories',
   locations: 'storage_locations',
   units: 'units',
+  zones: 'restaurant_zones',
 } as const
 const KINDS: LocationKind[] = [
   'cold_room',
@@ -63,11 +65,25 @@ export function CatalogPage() {
   const { can } = useRestaurant()
   const { restaurant_id: rid } = useActiveMembership()
   const catalog = useCatalog()
+  const zones = useZones()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [tab, setTab] = useState<Tab>('categories')
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const rowsFor = (which: Tab): Row[] =>
+    (which === 'categories'
+      ? catalog.data?.categories
+      : which === 'locations'
+        ? catalog.data?.locations
+        : which === 'zones'
+          ? zones.data
+          : catalog.data?.units) ?? []
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: inventoryKeys.catalog(rid) })
+    void queryClient.invalidateQueries({ queryKey: opsKeys.zones(rid) })
+  }
 
   const save = useMutation({
     mutationFn: async (d: Draft) => {
@@ -79,12 +95,7 @@ export function CatalogPage() {
             ? { name, symbol: d.symbol.trim() || name.slice(0, 6) }
             : { name }
       if (d.id) return updateCatalogItem(TABLE[tab], d.id, values)
-      const rows =
-        (tab === 'categories'
-          ? catalog.data?.categories
-          : tab === 'locations'
-            ? catalog.data?.locations
-            : catalog.data?.units) ?? []
+      const rows = rowsFor(tab)
       const sort_order = Math.max(0, ...rows.map((r) => r.sort_order)) + 10
       return createCatalogItem(TABLE[tab], rid, {
         ...values,
@@ -98,7 +109,7 @@ export function CatalogPage() {
     onSuccess: () => {
       toast.show(t('inventory.catalogPage.saved'))
       setDraft(null)
-      void queryClient.invalidateQueries({ queryKey: inventoryKeys.catalog(rid) })
+      invalidate()
     },
     onError: (e: { code?: string }) =>
       setError(
@@ -111,7 +122,7 @@ export function CatalogPage() {
       updateCatalogItem(TABLE[tab], id, {
         archived_at: archived ? new Date().toISOString() : null,
       }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: inventoryKeys.catalog(rid) }),
+    onSuccess: () => invalidate(),
     onError: (e: { code?: string }) =>
       toast.show(
         e.code === '23505' ? t('inventory.catalogPage.duplicate') : t('inventory.saveError'),
@@ -121,12 +132,7 @@ export function CatalogPage() {
 
   if (!can('inventory.manageProducts')) return <ForbiddenPage />
 
-  const rows: Row[] =
-    (tab === 'categories'
-      ? catalog.data?.categories
-      : tab === 'locations'
-        ? catalog.data?.locations
-        : catalog.data?.units) ?? []
+  const rows: Row[] = rowsFor(tab)
   const active = rows.filter((r) => !r.archived_at)
   const archived = rows.filter((r) => r.archived_at)
 
@@ -149,7 +155,9 @@ export function CatalogPage() {
       ? t('inventory.catalogPage.newCategory')
       : tab === 'locations'
         ? t('inventory.catalogPage.newLocation')
-        : t('inventory.catalogPage.newUnit')
+        : tab === 'zones'
+          ? t('inventory.catalogPage.newZone')
+          : t('inventory.catalogPage.newUnit')
 
   const subtitle = (r: Row) =>
     tab === 'locations' && r.kind
@@ -188,6 +196,7 @@ export function CatalogPage() {
           { value: 'categories', label: t('inventory.catalogPage.categories') },
           { value: 'locations', label: t('inventory.catalogPage.locations') },
           { value: 'units', label: t('inventory.catalogPage.units') },
+          { value: 'zones', label: t('inventory.catalogPage.zones') },
         ]}
       />
 

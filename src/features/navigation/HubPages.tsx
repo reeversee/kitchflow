@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronRight, Settings, UserRound, Users } from 'lucide-react'
 import { NAV_GROUP_ORDER, TASK_MODULES, visibleModules, type ModuleDef } from '@/app/modules'
 import { Badge, PageHeader, Section } from '@/components/ui'
+import { useTodaySummary } from '@/features/operations/summary'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 
 function HubRow({
@@ -10,11 +11,15 @@ function HubRow({
   icon: Icon,
   label,
   planned,
+  detail,
+  alert,
 }: {
   to: string
   icon: ModuleDef['icon']
   label: string
   planned?: boolean
+  detail?: string | null
+  alert?: boolean
 }) {
   const { t } = useTranslation()
   return (
@@ -23,7 +28,14 @@ function HubRow({
       className="flex min-h-14 items-center gap-3.5 px-4 transition-colors hover:bg-surface-2"
     >
       <Icon className="size-5 text-muted" aria-hidden />
-      <span className="flex-1 font-medium text-fg">{label}</span>
+      <span className="flex min-w-0 flex-1 flex-col py-2">
+        <span className="font-medium text-fg">{label}</span>
+        {detail && (
+          <span className={alert ? 'text-sm font-medium text-danger' : 'text-sm text-muted'}>
+            {detail}
+          </span>
+        )}
+      </span>
       {planned && <Badge>{t('app.comingSoon')}</Badge>}
       <ChevronRight className="size-5 text-subtle" aria-hidden />
     </Link>
@@ -37,6 +49,29 @@ export function TasksHubPage() {
   const items = visibleModules(m.role, m.enabled_modules).filter((x) =>
     (TASK_MODULES as readonly string[]).includes(x.key),
   )
+  const summary = useTodaySummary()
+  const detailOf = (key: string) => {
+    const s =
+      key === 'mise_en_place'
+        ? summary.prep
+        : key === 'cleaning'
+          ? summary.cleaning
+          : summary.checklists
+    if (summary.loading) return null
+    if (s.overdue > 0) return t('tasksHub.overdueLine', { count: s.overdue })
+    if (s.total === 0) return t('tasksHub.nothingLine')
+    if (s.pending === 0) return t('tasksHub.allDoneLine')
+    return t('tasksHub.pendingLine', { count: s.pending })
+  }
+  const alertOf = (key: string) => {
+    const s =
+      key === 'mise_en_place'
+        ? summary.prep
+        : key === 'cleaning'
+          ? summary.cleaning
+          : summary.checklists
+    return s.overdue > 0
+  }
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('nav.tasks')} />
@@ -48,6 +83,8 @@ export function TasksHubPage() {
             icon={x.icon}
             label={t(`nav.${x.key}`)}
             planned={x.status === 'planned'}
+            detail={detailOf(x.key)}
+            alert={alertOf(x.key)}
           />
         ))}
       </Section>
