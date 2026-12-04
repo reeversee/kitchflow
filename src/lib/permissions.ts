@@ -25,6 +25,8 @@ export const PERMISSIONS = {
   'haccp.review': ['admin', 'head_chef'],
   'haccp.export': ['admin', 'head_chef'],
   'incidents.manage': ['admin', 'head_chef'],
+  'expiry.manage': ['admin', 'head_chef'],
+  'allergens.verify': ['admin', 'head_chef'],
   'reports.view': ['admin', 'head_chef'],
 } as const satisfies Record<string, readonly Role[]>
 

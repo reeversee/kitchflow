@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
+  CalendarClock,
   ChefHat,
   ChevronRight,
   ClipboardCheck,
@@ -14,6 +15,7 @@ import { summaryAlert, summaryLine, useTodaySummary, type SummaryKey } from './s
 
 const ROWS: { key: SummaryKey; to: string; icon: LucideIcon }[] = [
   { key: 'haccp', to: '/haccp', icon: Thermometer },
+  { key: 'expiry', to: '/expiry', icon: CalendarClock },
   { key: 'mise_en_place', to: '/mise-en-place', icon: ChefHat },
   { key: 'checklists', to: '/checklists', icon: ClipboardCheck },
   { key: 'cleaning', to: '/cleaning', icon: SprayCan },
@@ -25,9 +27,10 @@ export function TodayTasks() {
   const { moduleEnabled } = useRestaurant()
   const summary = useTodaySummary()
   const rows = ROWS.filter((r) => moduleEnabled(r.key)).filter((r) => {
-    // Temperatures appear only once equipment exists (nothing to say otherwise).
+    // Temperatures and expiry dates appear only once there is something registered.
     const s = summary.of(r.key)
-    return r.key !== 'haccp' || (s && (s.error || s.total > 0 || (s.review ?? 0) > 0))
+    if (r.key !== 'haccp' && r.key !== 'expiry') return true
+    return s && (s.error || s.total > 0 || (s.review ?? 0) > 0)
   })
   if (rows.length === 0 || summary.loading) return null
 

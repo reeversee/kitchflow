@@ -71,6 +71,28 @@ const shots: {
   { name: 'incidents', path: '/incidents', signedIn: true },
   { name: 'incident', path: '/incidents/inc-1', signedIn: true },
   { name: 'incident-form', path: '/incidents/new', signedIn: true },
+  { name: 'expiry', path: '/expiry', signedIn: true },
+  { name: 'lot', path: '/expiry/lot-nata', signedIn: true },
+  {
+    name: 'lot-withdraw',
+    path: '/expiry/lot-nata',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('button', { name: 'Retirar' }).click()
+      await p.getByRole('dialog').getByRole('switch').click()
+    },
+  },
+  { name: 'lot-form', path: '/expiry/new', signedIn: true },
+  { name: 'allergens', path: '/allergens', signedIn: true },
+  { name: 'allergens-filter', path: '/allergens?a=gluten', signedIn: true },
+  {
+    name: 'allergen-edit',
+    path: '/allergens/p-harina',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('button', { name: 'Verificar' }).click()
+    },
+  },
 ]
 
 const only = process.env.SHOTS?.split(',')

@@ -27,7 +27,7 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 2. Nunca sobre sí mismo (no puede degradarse ni darse de baja, evita quedarse sin admin).
 3. Nunca para sí mismo. El código caduca a los 30 min y se invalida tras 5 intentos fallidos.
 
-## Operativa (implementado: inventario, pedidos, tareas, temperaturas e incidencias; resto previsto)
+## Operativa (implementado: inventario, pedidos, tareas, temperaturas, incidencias, caducidades y alérgenos; resto previsto)
 
 | Acción | Admin | Jefe | Cocinero |
 |---|---|---|---|
@@ -43,7 +43,11 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 | Configurar equipos y límites APPCC, revisar medidas correctivas (RLS `haccp_equipment`, RPC `review_corrective_action`) | ✅ | ✅ | ❌ |
 | Corregir una temperatura (registro nuevo con motivo; RPC `correct_temperature`) | ✅ | ✅ | solo las suyas |
 | Exportar temperaturas del mes (CSV en el dispositivo) | ✅ | ✅ | ❌ |
-| Gestionar recetas y alérgenos (verificar) | ✅ | ✅ | ❌ (consulta ✅) |
+| Registrar lotes, abrir envase (fecha igual o más corta), gastado, retirar (con merma si stock exacto) (RPC `create_lot`, `open_lot`, `finish_lot`) | ✅ | ✅ | ✅ |
+| Corregir fecha de un lote (RPC `change_lot_expiry`, con motivo) | ✅ | ✅ | solo adelantarla |
+| Alargar una fecha, cambiar caducidad ↔ consumo preferente, reactivar un lote cerrado (`reopen_lot`) | ✅ | ✅ | ❌ |
+| Verificar alérgenos de un producto (RPC `set_product_allergens`) | ✅ | ✅ | ❌ (consulta ✅) |
+| Gestionar recetas | ✅ | ✅ | ❌ (consulta ✅) |
 | Comunicar incidencias | ✅ | ✅ | ✅ |
 | Gestionar incidencias (asignar, prioridad, cualquier estado, cerrar) | ✅ | ✅ | ❌ (si la tiene asignada: en curso / resuelta) |
 | Gestionar y publicar horarios | ✅ | ✅ | ❌ |

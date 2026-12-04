@@ -24,6 +24,7 @@ import { listMembers } from '@/features/team/api'
 import { useProfileNames } from '@/features/team/useProfileNames'
 import { formatDateTime, formatRelative } from '@/lib/format'
 import { rpcErrorCode } from '@/lib/errors'
+import { useOperationId } from '@/lib/useOperationId'
 import {
   PRIORITIES,
   commentIncident,
@@ -495,19 +496,6 @@ function TriageForm({ incident: inc, onDone }: { incident: Incident; onDone: () 
       </Button>
     </form>
   )
-}
-
-/**
- * Operation id for a form: reused while the content is the same (a retry after a lost response
- * is applied once) and renewed when the user edits it (the server rejects a reused id with
- * different content as operation_conflict).
- */
-function useOperationId() {
-  const op = useRef<{ key: string; id: string } | null>(null)
-  return (key: string) => {
-    if (op.current?.key !== key) op.current = { key, id: crypto.randomUUID() }
-    return op.current.id
-  }
 }
 
 function CommentBox({ incidentId }: { incidentId: string }) {

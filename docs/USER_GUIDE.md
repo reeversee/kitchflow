@@ -100,6 +100,25 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
 - **Jefe de cocina / admin**: asignar responsable y prioridad, pasar a revisión/en curso, resolver
   (explicando cómo) y cerrar. Quien tiene asignada una incidencia puede ponerla en curso o resuelta.
 
+## Caducidades
+- En *Tareas → Caducidades*, **Revisar** muestra lo caducado, lo que caduca hoy y en los próximos
+  2 días; *Todo* lista los lotes por orden de uso (FEFO) y marca **Usar primero**.
+- **Nuevo lote**: elige el producto (o escribe el nombre de la elaboración), el tipo de fecha y la
+  fecha **tal como viene en la etiqueta**. *Caducidad*: no se usa después. *Consumo preferente*:
+  después puede perder calidad. La app nunca se inventa fechas.
+- En la ficha del lote: **Abrir envase** (puedes poner una fecha más corta), **Corregir fecha** con
+  motivo, **Gastado** o **Retirar** con motivo. Si el producto lleva stock exacto, al retirar puedes
+  **descontarlo del inventario como merma** en el mismo paso.
+- **Jefe de cocina / admin**: alargar fechas, cambiar el tipo de fecha y reactivar un lote cerrado.
+
+## Alérgenos
+- En *Más → Alérgenos* cada producto muestra lo que **contiene**, las **trazas** y cuántos grupos
+  faltan por verificar. Filtra por alérgeno para ver qué productos lo contienen.
+- Lo que nadie ha contestado aparece como **Sin verificar**: no significa "sin alérgeno".
+- **Jefe de cocina / admin**: *Verificar* un producto contestando los 14 grupos según la etiqueta o
+  la ficha del proveedor; queda guardado quién y cuándo.
+- La información depende de lo que se registre; ante la duda, consulta la etiqueta original.
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

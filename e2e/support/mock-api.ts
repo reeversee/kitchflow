@@ -2,6 +2,7 @@ import type { Page, Route } from '@playwright/test'
 import { demoProducts, handleInventory, type MockProduct } from './mock-inventory'
 import { demoPurchasing, handlePurchasing, type PurchasingState } from './mock-purchasing'
 import { demoFoodSafety, handleFoodSafety, type FoodSafetyState } from './mock-food-safety'
+import { demoLots, handleLots, type LotsState } from './mock-lots'
 import { demoOps, handleOps, type OpsState } from './mock-operations'
 
 /**
@@ -30,6 +31,7 @@ export interface MockState {
   purchasing?: PurchasingState
   ops?: OpsState
   foodSafety?: FoodSafetyState
+  lots?: LotsState
 }
 
 const b64url = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString('base64url')
@@ -108,6 +110,7 @@ export async function mockSupabase(
   const purchasing = state.purchasing ?? demoPurchasing()
   const ops = state.ops ?? demoOps()
   const foodSafety = state.foodSafety ?? demoFoodSafety()
+  const lots = state.lots ?? demoLots()
 
   if (opts.signedIn) {
     await page.addInitScript((session) => {
@@ -132,6 +135,7 @@ export async function mockSupabase(
     if (await handlePurchasing(route, purchasing, products)) return
     if (await handleOps(route, ops)) return
     if (await handleFoodSafety(route, foodSafety, state.user.id)) return
+    if (await handleLots(route, lots, state.user.id)) return
 
     if (path === '/auth/v1/token') {
       const b = body as { email?: string; password?: string }
@@ -184,7 +188,7 @@ export async function mockSupabase(
     return json(route, { message: `unmocked ${req.method()} ${path}` }, 501)
   })
 
-  return { calls, products, purchasing, ops, foodSafety }
+  return { calls, products, purchasing, ops, foodSafety, lots }
 }
 
 export const cook: MockState = {

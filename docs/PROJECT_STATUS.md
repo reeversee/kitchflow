@@ -3,9 +3,9 @@
 **Última actualización: 2026-12-05**
 
 ## Fase actual
-Fases 0–5 y **6a** completadas y **en producción** (https://kitchflow.pages.dev): base, inventario,
-proveedores + pedidos, organización operativa y **temperaturas APPCC + incidencias**.
-Siguiente: **fase 6b** — lotes y caducidades (FEFO, retiradas) y alérgenos (14 grupos UE).
+Fases 0–6 completadas (https://kitchflow.pages.dev): base, inventario, proveedores + pedidos,
+organización operativa, temperaturas APPCC + incidencias y **caducidades (FEFO) + alérgenos**.
+Siguiente (pendiente de acuerdo del propietario): **fase 7** — recetario, mermas, horarios.
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -34,14 +34,29 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   correcciones como registro nuevo con motivo; acción correctora obligatoria fuera de rango y
   revisión por jefes; controles del día en la hora del restaurante; CSV mensual en el dispositivo;
   incidencias con flujo, responsable, comentarios e historial; operaciones idempotentes.
+- **Fase 6b — Caducidades y alérgenos**: migración `20261205000006_lots_allergens.sql`; lotes de
+  producto o elaboración con caducidad vs. consumo preferente (fechas de la etiqueta, nunca
+  inventadas); revisión (caducado / hoy / 2 días), FEFO y "usar primero"; abrir envase, corregir
+  fecha (alargar solo jefes), gastado, retirar con motivo y merma atómica en inventario; historial
+  por lote; alérgenos de los 14 grupos UE con pendiente ≠ "no contiene", verificación por jefes con
+  quién/cuándo y versión optimista; resumen en Tareas.
 
 ## Últimas pruebas (2026-12-05)
-- Unitarias 41 ✓ · Base de datos/seguridad (PGlite) 120 ✓ · E2E 105 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003, 0004 y 0005 aplicadas en Supabase (Postgres 17).
-- Revisión visual en móvil claro/oscuro: el botón flotante de "Revisión rápida" tapaba la columna
-  de estados → movido a la cabecera.
+- Unitarias + base de datos/seguridad (PGlite) 179 ✓ · E2E 129 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003–0006 aplicadas en Supabase (Postgres 17).
+- Revisión visual en móvil claro/oscuro (6b): "Caducidad: Caducidad:" duplicado en la ficha →
+  corregido; la opción elegida de alérgenos no se distinguía en oscuro → botones con color e icono
+  de estado.
 
 ## Revisiones Codex
+
+**Fase 6b — caducidades y alérgenos** (4 hallazgos: 2 altos, 2 medios; todos corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | Perfil y respuestas de alérgenos se leían en dos peticiones: podía combinarse una versión nueva con respuestas viejas y pisar otra verificación | Una sola consulta con respuestas embebidas (misma instantánea) + prueba |
+| 2 | Alta | Retirar con merma podía descontar 2 g de un lote de 2 kg si cambió la unidad base | Unidad base bloqueada si hay lotes con cantidad; `unit_mismatch` en servidor; la UI solo propone la cantidad en la unidad base + prueba |
+| 3 | Media | Listas sin paginar: con >1000 filas se perdían lotes o respuestas de alérgenos | Lectura por páginas con orden estable (`fetchAll`) + prueba |
+| 4 | Media | Reintento de un alta con datos editados navegaba al lote sin avisar de que la corrección no se guardó | Se conserva el borrador y se avisa con enlace al lote guardado + e2e |
 
 **Fase 6a — temperaturas e incidencias** (7 hallazgos: 1 alto, 5 medios, 1 bajo; todos corregidos):
 | # | Sev. | Hallazgo | Corrección |
@@ -102,7 +117,7 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
 - Concurrencia real multi-sesión no probada (PGlite usa una conexión); razonada con bloqueos de fila.
 
 ## Siguiente acción
-1. Propietario: dar de alta los equipos reales (cámaras, congeladores, mesas frías) con los límites
-   del plan APPCC y sus horas de control; probar registrar temperaturas e incidencias en el móvil.
-2. Claude: fase 6b — lotes y caducidades (FEFO, consumo preferente vs. caducidad, retiradas) y
-   alérgenos (14 grupos UE; contiene / puede contener / pendiente / verificado).
+1. Propietario: probar en el móvil registrar lotes reales (caducidad / consumo preferente), retirar
+   uno con merma y verificar los alérgenos de algunos productos con su etiqueta.
+2. Propietario: dar de alta los equipos APPCC reales con sus límites y horas de control.
+3. Claude (con acuerdo): fase 7 — recetario con versiones y alérgenos derivados, mermas, horarios.

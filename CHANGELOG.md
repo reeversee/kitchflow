@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.6.0] — 2026-12-05
+### Añadido
+- **Caducidades (lotes, FEFO)**: registrar lotes de productos o elaboraciones con la fecha de la
+  etiqueta, distinguiendo *caducidad* (no usar después) y *consumo preferente* (calidad); lista
+  "Revisar" con caducados, hoy y próximos 2 días; aviso "Usar primero" por producto; abrir envase
+  (solo se puede acortar la fecha), corregir fecha con motivo, gastado, retirar con motivo y, si el
+  producto lleva stock exacto, descontarlo como merma en el mismo paso; historial por lote.
+- **Alérgenos**: los 14 grupos de la UE por producto (contiene / puede contener / no contiene);
+  lo no contestado queda *pendiente*, nunca "sin alérgeno"; solo jefes y admin verifican, con
+  quién y cuándo; filtro por alérgeno.
+- Caducidades en el resumen de tareas del día.
+
 ## [0.5.0] — 2026-12-05
 ### Añadido
 - **Temperaturas (APPCC)**: equipos con límites propios y horas de control; controles del día

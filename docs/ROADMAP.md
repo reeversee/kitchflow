@@ -13,7 +13,7 @@ compila, móvil, sin costes).
 | 3 · Inventario | Categorías, ubicaciones, unidades, productos, stock rápido y exacto, movimientos atómicos e idempotentes, revisión rápida, búsqueda, historial, favoritos, dashboard con datos reales | ✅ validado en Supabase real 2026-12-03 |
 | 4 · Proveedores y pedidos | Proveedores, necesidades automáticas/manuales sin duplicados, agrupación, revisión, compartir (portapapeles, Web Share, WhatsApp), recepciones parciales | ✅ 2026-12-04 |
 | 5 · Organización operativa | Motor de tareas recurrentes, mise en place, checklists, limpieza, dashboard operativo con datos reales | ✅ 2026-12-04 |
-| 6 · Seguridad alimentaria | 6a ✅ temperaturas APPCC, acciones correctoras, incidencias · 6b lotes y caducidades (FEFO), alérgenos (14 UE) | 🔄 6a hecha, 6b siguiente |
+| 6 · Seguridad alimentaria | 6a temperaturas APPCC, acciones correctoras, incidencias · 6b lotes y caducidades (FEFO), retiradas con merma, alérgenos (14 UE) verificados | ✅ 2026-12-05 |
 | 7 · Gestión avanzada | Recetario con versiones y escalado, subrecetas sin ciclos, mermas, estadísticas, horarios | |
 | 8 · PWA avanzada | IndexedDB por usuario, cola de sincronización idempotente, conflictos, notificaciones internas, Web Push si es sostenible | |
 | 9 · Producción | Auditorías, exportaciones/importación, copias y restauración probadas, despliegue | |

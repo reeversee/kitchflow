@@ -151,13 +151,42 @@ restaurants
   Dar de baja a un miembro le quita las incidencias abiertas asignadas (queda en el historial).
 - Horas de control y exportación CSV mensual se calculan en el dispositivo (hora del restaurante).
 
-## Modelo global previsto (fases 6–8)
+## Modelo — fase 6b (`20261205000006_lots_allergens.sql`)
+
+```
+restaurants
+  ├─ product_lots               producto del inventario O elaboración (nombre); fecha + tipo
+  │    │                        (use_by = caducidad, best_before = consumo preferente), lote,
+  │    │                        proveedor, recibido/elaborado, abierto, cantidad, ubicación;
+  │    │                        estado activo → gastado | retirado (motivo)
+  │    └─ lot_events            id = id de operación del cliente + huella: creado, abierto,
+  │                             fecha cambiada, gastado, retirado (→ movimiento de merma), reactivado
+  └─ products
+       └─ product_allergen_profiles  verificado por / cuándo / notas / versión
+            └─ product_allergens     (producto, grupo) → contains | may_contain | free
+                                     sin fila = PENDIENTE (nunca "no contiene")
+```
+
+- **La app no inventa vidas útiles**: las fechas las pone una persona. Cualquiera puede acortar una
+  fecha (al abrir o corrigiendo con motivo); alargarla o cambiar el tipo es solo de jefes/admin.
+  Todo cambio deja evento y auditoría (`lots.expiry_changed`).
+- **Retirar con merma**: si el producto lleva stock exacto, `finish_lot` llama a
+  `record_stock_movement` (`waste`) en la misma transacción; si falta stock no se retira nada.
+  La cantidad se interpreta en la unidad base: la unidad base queda bloqueada en cuanto un lote
+  tiene cantidad (`unit_locked`) y una cantidad en otra unidad se rechaza (`unit_mismatch`).
+- Idempotencia: cada operación es un `lot_events` con el id del cliente + huella; reintento = sin
+  efecto, mismo id con otro contenido = `operation_conflict`.
+- **Alérgenos**: `set_product_allergens` (jefes/admin) sustituye todas las respuestas, guarda quién
+  y cuándo, y usa versión optimista (`stale_version`); un reintento del mismo guardado devuelve la
+  versión actual. El cliente lee perfil y respuestas en una sola consulta (misma instantánea).
+- FEFO, "usar primero" y resúmenes se calculan en el dispositivo con la fecha local del restaurante;
+  las listas se leen por páginas (sin perder filas por el límite de 1000 de la API).
+
+## Modelo global previsto (fases 7–8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **Seguridad alimentaria (6b)**: `product_lots` (FEFO, consumo preferente vs. caducidad,
-  retiradas), `allergens` (14 grupos UE, semilla) y su estado por producto.
 - **Avanzado (7)**: `recipes`, `recipe_versions`, `recipe_ingredients` (sin ciclos: comprobación
   recursiva en RPC), `recipe_steps`, `waste_records`, `employee_shifts`.
 - **PWA (8)**: `operation_idempotency`, `notifications`, `notification_preferences`.
