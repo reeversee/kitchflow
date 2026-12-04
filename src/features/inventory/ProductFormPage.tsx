@@ -16,6 +16,14 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { ForbiddenPage } from '@/components/system/ForbiddenPage'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
+import {
+  primaryMap,
+  setPrimarySupplier,
+  supplierKeys,
+  useSupplierLinks,
+  useSuppliers,
+  type Supplier,
+} from '@/features/suppliers/api'
 import { createProduct, fetchProduct, inventoryKeys, updateProduct, type ProductInput } from './api'
 import { useCatalog } from './hooks'
 import { parseQuantityInput } from './stock'
@@ -25,20 +33,41 @@ export function ProductFormPage() {
   const { id } = useParams()
   const { can } = useRestaurant()
   const catalog = useCatalog()
+  const suppliers = useSuppliers()
+  const links = useSupplierLinks()
   const product = useQuery({
     queryKey: ['inventory', 'product', id],
     queryFn: () => fetchProduct(id!),
     enabled: Boolean(id),
   })
   if (!can('inventory.manageProducts')) return <ForbiddenPage />
-  if (catalog.isLoading || (id && product.isLoading)) return <ListSkeleton rows={5} />
+  if (catalog.isLoading || suppliers.isLoading || links.isLoading || (id && product.isLoading))
+    return <ListSkeleton rows={5} />
   if (!catalog.data || (id && !product.data)) return <Alert tone="danger" title="—" />
-  return <ProductForm key={id ?? 'new'} catalog={catalog.data} product={product.data ?? null} />
+  return (
+    <ProductForm
+      key={id ?? 'new'}
+      catalog={catalog.data}
+      product={product.data ?? null}
+      suppliers={(suppliers.data ?? []).filter((s) => !s.archived_at)}
+      primarySupplierId={id ? (primaryMap(links.data).get(id) ?? null) : null}
+    />
+  )
 }
 
 const numText = (n: number | null) => (n === null ? '' : String(n).replace('.', ','))
 
-function ProductForm({ catalog, product }: { catalog: Catalog; product: ProductWithStock | null }) {
+function ProductForm({
+  catalog,
+  product,
+  suppliers,
+  primarySupplierId,
+}: {
+  catalog: Catalog
+  product: ProductWithStock | null
+  suppliers: Supplier[]
+  primarySupplierId: string | null
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const toast = useToast()
@@ -59,6 +88,7 @@ function ProductForm({ catalog, product }: { catalog: Catalog; product: ProductW
   const [categoryId, setCategoryId] = useState(product?.category_id ?? '')
   const [unitId, setUnitId] = useState(product?.base_unit_id ?? defaultUnit?.id ?? '')
   const [locationId, setLocationId] = useState(product?.default_location_id ?? '')
+  const [supplierId, setSupplierId] = useState(primarySupplierId ?? '')
   const [min, setMin] = useState(numText(product?.min_stock ?? null))
   const [target, setTarget] = useState(numText(product?.target_stock ?? null))
   const [purchaseUnitId, setPurchaseUnitId] = useState(product?.purchase_unit_id ?? '')
@@ -77,16 +107,17 @@ function ProductForm({ catalog, product }: { catalog: Catalog; product: ProductW
 
   const save = useMutation({
     mutationFn: async (input: ProductInput) => {
-      if (product) {
-        await updateProduct(product.id, input)
-        return product.id
-      }
-      return createProduct(rid, input)
+      const productId = product ? product.id : await createProduct(rid, input)
+      if (product) await updateProduct(product.id, input)
+      if ((supplierId || null) !== primarySupplierId)
+        await setPrimarySupplier(productId, supplierId || null)
+      return productId
     },
     onSuccess: (productId) => {
       toast.show(product ? t('inventory.form.saved') : t('inventory.form.created'))
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.products(rid) })
       void queryClient.invalidateQueries({ queryKey: ['inventory', 'product', productId] })
+      void queryClient.invalidateQueries({ queryKey: supplierKeys.links(rid) })
       navigate(`/inventory/p/${productId}`, { replace: true })
     },
     onError: (e: { code?: string; message?: string }) => {
@@ -216,6 +247,19 @@ function ProductForm({ catalog, product }: { catalog: Catalog; product: ProductW
           ))}
         </Select>
       </Field>
+
+      {suppliers.length > 0 && (
+        <Field label={t('inventory.form.supplier')} hint={t('inventory.form.supplierHint')}>
+          <Select value={supplierId} onChange={(e) => setSupplierId(e.target.value)}>
+            <option value="">{t('inventory.form.none')}</option>
+            {suppliers.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
 
       {mode === 'exact' && (
         <fieldset className="flex flex-col gap-3">

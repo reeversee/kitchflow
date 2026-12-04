@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Archive, History, Pencil, Star } from 'lucide-react'
+import { ArrowLeft, Archive, History, Pencil, ShoppingCart, Star } from 'lucide-react'
 import {
   Alert,
   Button,
@@ -30,6 +30,8 @@ import {
 } from './api'
 import { useCatalog, useCatalogMaps, useFavorites, useQuickStatusMutation } from './hooks'
 import { StockSheet } from './StockSheet'
+import { AddRequirementSheet } from '@/features/purchasing/RequirementSheets'
+import { primaryMap, useSupplierLinks, useSuppliers } from '@/features/suppliers/api'
 import { StatusBadge } from './StatusVisuals'
 import { formatQuantity, suggestedPurchase } from './stock'
 import type { Movement, StockStatus } from './types'
@@ -52,7 +54,7 @@ export function ProductDetailPage() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const { session } = useAuth()
-  const { can } = useRestaurant()
+  const { can, moduleEnabled } = useRestaurant()
   const membership = useActiveMembership()
   const catalog = useCatalog()
   const maps = useCatalogMaps(catalog.data)
@@ -60,6 +62,11 @@ export function ProductDetailPage() {
   const quick = useQuickStatusMutation()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [archiving, setArchiving] = useState(false)
+  const [addingToList, setAddingToList] = useState(false)
+  const suppliers = useSuppliers()
+  const supplierLinks = useSupplierLinks()
+  const primarySupplierId = primaryMap(supplierLinks.data).get(id)
+  const primarySupplier = suppliers.data?.find((s) => s.id === primarySupplierId)
 
   const product = useQuery({
     queryKey: ['inventory', 'product', id],
@@ -154,6 +161,7 @@ export function ProductDetailPage() {
       t('inventory.detail.location'),
       p.default_location_id ? (maps.locations.get(p.default_location_id)?.name ?? null) : null,
     ],
+    [t('inventory.form.supplier'), primarySupplier?.name ?? null],
     [t('inventory.detail.unit'), unit ? `${unit.name} (${unit.symbol})` : null],
     [t('inventory.detail.min'), p.min_stock !== null ? fmt(p.min_stock) : null],
     [t('inventory.detail.target'), p.target_stock !== null ? fmt(p.target_stock) : null],
@@ -285,6 +293,18 @@ export function ProductDetailPage() {
         </div>
       </Section>
 
+      {moduleEnabled('purchasing') && (
+        <Button
+          variant="soft"
+          size="lg"
+          block
+          icon={<ShoppingCart className="size-5" />}
+          onClick={() => setAddingToList(true)}
+        >
+          {t('purchasing.addTitle')}
+        </Button>
+      )}
+
       <Section title={t('inventory.detail.info')}>
         <dl className="divide-y divide-border">
           {info
@@ -344,6 +364,11 @@ export function ProductDetailPage() {
         </Button>
       )}
 
+      <AddRequirementSheet
+        open={addingToList}
+        onClose={() => setAddingToList(false)}
+        initialProduct={p}
+      />
       <StockSheet
         product={sheetOpen ? p : null}
         onSaved={refreshProduct}

@@ -58,8 +58,31 @@ const CatalogPage = lazy(() =>
   import('@/features/inventory/CatalogPage').then((m) => ({ default: m.CatalogPage })),
 )
 
+const PurchasingPage = lazy(() =>
+  import('@/features/purchasing/PurchasingPage').then((m) => ({ default: m.PurchasingPage })),
+)
+const PreparePage = lazy(() =>
+  import('@/features/purchasing/PreparePage').then((m) => ({ default: m.PreparePage })),
+)
+const OrderDetailPage = lazy(() =>
+  import('@/features/purchasing/OrderDetailPage').then((m) => ({ default: m.OrderDetailPage })),
+)
+const SuppliersPage = lazy(() =>
+  import('@/features/suppliers/SuppliersPage').then((m) => ({ default: m.SuppliersPage })),
+)
+const SupplierDetailPage = lazy(() =>
+  import('@/features/suppliers/SupplierDetailPage').then((m) => ({
+    default: m.SupplierDetailPage,
+  })),
+)
+const SupplierFormPage = lazy(() =>
+  import('@/features/suppliers/SupplierFormPage').then((m) => ({ default: m.SupplierFormPage })),
+)
+
 const s = (el: React.ReactNode) => <PageSuspense>{el}</PageSuspense>
 const inv = (el: React.ReactNode) => <ModuleGate module="inventory">{s(el)}</ModuleGate>
+const pur = (el: React.ReactNode) => <ModuleGate module="purchasing">{s(el)}</ModuleGate>
+const sup = (el: React.ReactNode) => <ModuleGate module="suppliers">{s(el)}</ModuleGate>
 
 const plannedRoutes: RouteObject[] = MODULES.filter((m) => m.status === 'planned').map((m) => ({
   path: `${m.path.slice(1)}/*`,
@@ -95,6 +118,13 @@ export const router = createBrowserRouter([
           { path: 'inventory/catalog', element: inv(<CatalogPage />) },
           { path: 'inventory/p/:id', element: inv(<ProductDetailPage />) },
           { path: 'inventory/p/:id/edit', element: inv(<ProductFormPage />) },
+          { path: 'purchasing', element: pur(<PurchasingPage />) },
+          { path: 'purchasing/prepare/:supplierKey', element: pur(<PreparePage />) },
+          { path: 'purchasing/orders/:id', element: pur(<OrderDetailPage />) },
+          { path: 'suppliers', element: sup(<SuppliersPage />) },
+          { path: 'suppliers/new', element: sup(<SupplierFormPage />) },
+          { path: 'suppliers/:id', element: sup(<SupplierDetailPage />) },
+          { path: 'suppliers/:id/edit', element: sup(<SupplierFormPage />) },
           { path: 'more', element: s(<MorePage />) },
           ...plannedRoutes,
           { path: '*', element: <NotFoundPage /> },

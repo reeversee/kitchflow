@@ -52,7 +52,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/purchasing',
     icon: ShoppingCart,
     group: 'operations',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {
@@ -60,7 +60,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/suppliers',
     icon: Truck,
     group: 'operations',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {

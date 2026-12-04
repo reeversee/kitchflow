@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   Settings,
+  ShoppingCart,
   Smartphone,
   Sparkles,
   Users,
@@ -16,6 +17,7 @@ import { isStandalone } from '@/components/system/InstallHelp'
 import { useProducts } from '@/features/inventory/hooks'
 import { LevelGauge, StatusBadge } from '@/features/inventory/StatusVisuals'
 import { STATUS_PRIORITY } from '@/features/inventory/stock'
+import { useOrders, useRequirements } from '@/features/purchasing/api'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { formatLongDate, hourInZone } from '@/lib/format'
 
@@ -162,6 +164,39 @@ function StockAttention() {
   )
 }
 
+/** One tappable line: what is waiting to be ordered and what is waiting to arrive. */
+function PurchasingSummary() {
+  const { t } = useTranslation()
+  const requirements = useRequirements()
+  const orders = useOrders()
+  if (requirements.isLoading || orders.isLoading || requirements.isError || orders.isError)
+    return null
+  const toOrder = requirements.data?.length ?? 0
+  const toReceive = (orders.data ?? []).filter(
+    (o) => o.status === 'placed' || o.status === 'partially_received',
+  ).length
+  return (
+    <Link
+      to={toOrder === 0 && toReceive > 0 ? '/purchasing?tab=orders' : '/purchasing'}
+      className="-mt-4 flex min-h-16 items-center gap-3.5 rounded-lg border border-border bg-surface px-4 py-3 shadow-xs hover:bg-surface-2"
+    >
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-soft-fg">
+        <ShoppingCart className="size-[1.125rem]" aria-hidden />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">{t('dashboard.shoppingList')}</span>
+        <span className="text-sm text-muted">
+          {toOrder > 0
+            ? t('dashboard.shoppingListCount', { count: toOrder })
+            : t('dashboard.nothingToOrder')}
+          {toReceive > 0 ? ` · ${t('dashboard.ordersPending', { count: toReceive })}` : ''}
+        </span>
+      </span>
+      <ChevronRight className="size-5 text-subtle" aria-hidden />
+    </Link>
+  )
+}
+
 /** Answers "what needs attention right now?" with real data only — never invented metrics. */
 export function DashboardPage() {
   const { t } = useTranslation()
@@ -195,6 +230,8 @@ export function DashboardPage() {
           />
         </Section>
       )}
+
+      {moduleEnabled('purchasing') && <PurchasingSummary />}
 
       {(can('team.invite') || can('restaurant.configure') || !isStandalone()) && (
         <Section title={t('dashboard.nextSteps')}>

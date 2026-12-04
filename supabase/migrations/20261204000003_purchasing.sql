@@ -587,7 +587,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  order_id uuid;
+  v_order_id uuid;
   req public.purchase_requirements;
   n integer := 0;
 begin
@@ -599,17 +599,17 @@ begin
     raise exception 'empty_order' using errcode = '22023';
   end if;
 
-  select id into order_id from public.purchase_orders
+  select id into v_order_id from public.purchase_orders
     where restaurant_id = p_restaurant_id and operation_id = p_operation_id;
-  if order_id is not null then
-    return order_id; -- retry of an order already placed
+  if v_order_id is not null then
+    return v_order_id; -- retry of an order already placed
   end if;
 
   insert into public.purchase_orders
     (restaurant_id, supplier_id, expected_date, notes, operation_id, placed_by)
   values
     (p_restaurant_id, p_supplier_id, p_expected_date, nullif(btrim(p_notes), ''), p_operation_id, auth.uid())
-  returning id into order_id;
+  returning id into v_order_id;
 
   for req in
     select * from public.purchase_requirements
@@ -629,9 +629,9 @@ begin
     insert into public.purchase_order_items
       (restaurant_id, order_id, product_id, requirement_id, quantity_ordered, unit_id, note)
     values
-      (p_restaurant_id, order_id, req.product_id, req.id, req.quantity, req.unit_id, req.note);
+      (p_restaurant_id, v_order_id, req.product_id, req.id, req.quantity, req.unit_id, req.note);
     update public.purchase_requirements
-      set status = 'ordered', order_id = place_order.order_id
+      set status = 'ordered', order_id = v_order_id
       where id = req.id;
     n := n + 1;
   end loop;
@@ -640,9 +640,9 @@ begin
     raise exception 'requirement_not_found' using errcode = 'P0002';
   end if;
 
-  perform private.audit(p_restaurant_id, 'order.placed', 'purchase_order', order_id,
+  perform private.audit(p_restaurant_id, 'order.placed', 'purchase_order', v_order_id,
     jsonb_build_object('items', n, 'supplier_id', p_supplier_id));
-  return order_id;
+  return v_order_id;
 end;
 $$;
 

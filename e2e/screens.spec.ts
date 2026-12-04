@@ -38,6 +38,20 @@ const shots: {
     },
   },
   { name: 'more', path: '/more', signedIn: true },
+  { name: 'purchasing', path: '/purchasing', signedIn: true },
+  { name: 'prepare', path: '/purchasing/prepare/s-norte', signedIn: true },
+  {
+    name: 'order',
+    path: '/purchasing/prepare/s-norte',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('button', { name: 'Marcar como pedido realizado' }).click()
+      await p.getByRole('dialog').getByRole('button', { name: 'Sí, está enviado' }).click()
+      await p.waitForURL(/orders/)
+    },
+  },
+  { name: 'supplier', path: '/suppliers/s-norte', signedIn: true },
+  { name: 'supplier-form', path: '/suppliers/new', signedIn: true },
 ]
 
 const only = process.env.SHOTS?.split(',')
