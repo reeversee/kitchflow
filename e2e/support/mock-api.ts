@@ -6,6 +6,7 @@ import { demoLots, handleLots, type LotsState } from './mock-lots'
 import { demoWaste, handleWaste, type WasteState } from './mock-waste'
 import { demoRecipes, handleRecipes, type RecipesState } from './mock-recipes'
 import { demoOps, handleOps, type OpsState } from './mock-operations'
+import { COOK_ID, demoSchedules, handleSchedules, type SchedulesState } from './mock-schedules'
 
 /**
  * In-memory fake of the Supabase endpoints the UI calls. It mirrors response SHAPES only;
@@ -36,6 +37,7 @@ export interface MockState {
   lots?: LotsState
   waste?: WasteState
   recipes?: RecipesState
+  schedules?: SchedulesState
 }
 
 const b64url = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString('base64url')
@@ -117,6 +119,8 @@ export async function mockSupabase(
   const lots = state.lots ?? demoLots()
   const waste = state.waste ?? demoWaste()
   const recipes = state.recipes ?? demoRecipes()
+  const schedules = state.schedules ?? demoSchedules()
+  const lead = state.memberships[0]?.role !== 'cook'
   const stock = {
     take: (productId: string, quantity: number) => {
       const p = products.find((x) => x.id === productId)
@@ -146,6 +150,7 @@ export async function mockSupabase(
         headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
       })
 
+    if (await handleSchedules(route, schedules, state.user.id, lead)) return
     if (await handleInventory(route, products, favorites)) return
     if (await handlePurchasing(route, purchasing, products)) return
     if (await handleOps(route, ops)) return
@@ -205,7 +210,7 @@ export async function mockSupabase(
     return json(route, { message: `unmocked ${req.method()} ${path}` }, 501)
   })
 
-  return { calls, products, purchasing, ops, foodSafety, lots, waste, recipes }
+  return { calls, products, purchasing, ops, foodSafety, lots, waste, recipes, schedules }
 }
 
 export const cook: MockState = {
@@ -247,7 +252,7 @@ export const admin: MockState = {
     },
     {
       membership_id: 'm3',
-      user_id: 'u3',
+      user_id: COOK_ID,
       display_name: 'Lucía Cocinera',
       email: 'cocinero@demo.test',
       role: 'cook',

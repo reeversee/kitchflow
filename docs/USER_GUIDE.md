@@ -144,6 +144,20 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
   sugerencia de los ingredientes como guía. Si cambian los ingredientes, la receta pide revisar de
   nuevo.
 
+## Horarios
+- En *Más → Horarios*, **Mi horario** muestra tu semana (o el mes con *Mes*) con tus turnos, libres,
+  vacaciones y ausencias, la partida y el total de horas planificadas. «(+1)» indica que sales al
+  día siguiente; un turno partido muestra sus dos tramos.
+- **Equipo** (si el restaurante lo permite) muestra quién trabaja cada día de la semana publicada.
+- Cuando se publica tu semana o cambia un día, verás **Novedades en tu horario** en Inicio y en
+  Horarios; pulsa **Entendido** cuando lo hayas visto.
+- **Jefe de cocina / admin**: en *Equipo* elige el día y toca a una persona para asignar turno (o
+  un *turno tipo*), libre, vacaciones o ausencia; *Aplicar también a* repite lo mismo en otros días.
+  **Copiar semana anterior** rellena una semana vacía y **Publicar semana** la hace visible y avisa
+  a cada persona. El resumen avisa si alguien tiene menos de 12 h de descanso entre turnos.
+  El icono de ajustes abre los **turnos tipo** y qué ven los cocineros (todo el equipo o solo lo suyo).
+- Es una planificación interna del equipo: no es un registro legal de jornada ni sirve para nóminas.
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

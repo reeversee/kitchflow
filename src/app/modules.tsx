@@ -140,7 +140,7 @@ export const MODULES: readonly ModuleDef[] = [
     path: '/schedules',
     icon: CalendarDays,
     group: 'management',
-    status: 'planned',
+    status: 'available',
     roles: ALL,
   },
   {

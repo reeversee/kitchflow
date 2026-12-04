@@ -2,6 +2,28 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.9.0] — 2026-12-08
+### Añadido
+- **Horarios del personal**: turnos, libres, vacaciones y ausencias por persona y día, con
+  descanso, partida/puesto y nota; **turnos partidos** (dos tramos) y turnos que **pasan de
+  medianoche** (p. ej. 22:00–06:00, marcado «+1»).
+- **Mi horario** en vista semanal y mensual, con el total de horas planificadas calculado en tiempo
+  real (zona del restaurante, Atlantic/Canary por defecto; los cambios de hora cuentan: una noche
+  de 22:00 a 06:00 dura 7 h en marzo y 9 h en octubre).
+- **Equipo**: los jefes planifican la semana día a día, aplican un turno a varios días de una vez,
+  usan **turnos tipo**, **copian la semana anterior** y **publican**; resumen semanal por persona
+  con aviso de menos de 12 h de descanso entre turnos (orientativo, también entre semanas).
+- Las semanas sin publicar son borradores solo para jefes; al publicar o cambiar un día publicado,
+  la persona afectada recibe un **aviso** en la app (Inicio y Horarios) hasta que lo marca como visto.
+- Ajuste por restaurante: los cocineros ven el horario publicado de todo el equipo o solo el suyo.
+- Inicio muestra **tu turno de hoy** y las novedades del horario.
+- Aviso permanente: es planificación interna, no un registro legal de jornada ni sirve para nóminas.
+
+### Seguridad e integridad
+- Escrituras solo por RPC (jefes/admin) con control de versión por día: un cambio de otro jefe
+  mientras editabas nunca se pisa (incluso si el día se vació y se volvió a rellenar); copiar
+  semana con recibo por operación; horas en minutos exactos, validadas igual en servidor y app.
+
 ## [0.8.0] — 2026-12-07
 ### Añadido
 - **Recetario**: fichas con nombre, categoría, descripción, raciones base, rendimiento, tiempos de

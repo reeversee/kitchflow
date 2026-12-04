@@ -238,12 +238,40 @@ vista recipe_summaries (security_invoker) · función recipe_allergen_graph (una
 - La sugerencia de alérgenos y el escalado se calculan en el dispositivo; el escalado redondea a
   3 decimales y nunca muestra 0 para una cantidad positiva.
 
+## Modelo — fase 7c (`20261208000009_schedules.sql`)
+
+```
+restaurants
+  ├─ schedule_settings   visibilidad para cocineros: team (por defecto) | own
+  ├─ shift_templates     turnos tipo: nombre, tramos, descanso, orden, archivado
+  ├─ schedule_weeks      (restaurante, lunes): publicada (quién/cuándo), revisión monótona
+  │    └─ schedule_entries  una por persona y día: shift | day_off | vacation | absence; tramos,
+  │                         descanso, turno tipo, partida, nota, revisión
+  └─ schedule_notices    avisos «publicada» / «cambio» por persona (uno sin ver por semana y día)
+private.schedule_cleared_cells (día vaciado → revisión) · private.schedule_copy_receipts
+```
+
+- `private.shift_minutes`: forma válida de un turno (minutos exactos; salida ≤ entrada = día
+  siguiente; el segundo tramo puede empezar tras medianoche; sin solapes; máximo 24 h). Lo usan las
+  restricciones de tablas y RPC; la app replica la misma regla.
+- RLS: los jefes ven todo; el resto, solo semanas publicadas (ni siquiera la fila de un borrador),
+  sus propios días y los del equipo si la visibilidad es `team`; avisos solo los propios.
+- `set_schedule_entry` (jefes/admin, persona activa): ficha del día = revisión de la entrada, o
+  menos la revisión de semana vista si estaba vacío; contrastada con la marca del último vaciado,
+  así un editor atrasado o un reintento tardío nunca resucita ni pisa nada (`stale_version`);
+  la misma petición repetida no hace nada; avisa a la persona si la semana está publicada; auditado.
+- `copy_schedule_week`: solo sobre semana vacía (`week_not_empty`), personas activas, recibo
+  por operación (reintento = mismo resultado; mismo id con otras semanas = `operation_conflict`).
+- `publish_schedule_week` (idempotente, avisa), `set_schedule_visibility`, `ack_schedule_notices`.
+- Horas trabajadas, totales y descanso < 12 h se calculan en el dispositivo con la zona del
+  restaurante (cambios de hora incluidos); es orientativo, no un registro legal de jornada.
+
 ## Modelo global previsto (fases 7–8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **Avanzado (7c–7d)**: `employee_shifts` y lo que necesiten las estadísticas.
+- **Estadísticas (7d)**: lo que necesiten los informes (preferentemente vistas sobre lo existente).
 - **PWA (8)**: `operation_idempotency`, `notifications`, `notification_preferences`.
 
 ## Pruebas

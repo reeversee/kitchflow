@@ -134,6 +134,19 @@ const shots: {
   },
   { name: 'recipe-form', path: '/recipes/r-lasagna/edit', signedIn: true },
   { name: 'recipe-allergens', path: '/recipes/r-bechamel/allergens', signedIn: true },
+  { name: 'schedule', path: '/schedules', signedIn: true },
+  { name: 'schedule-month', path: '/schedules?view=month', signedIn: true },
+  { name: 'schedule-team', path: '/schedules?tab=team', signedIn: true },
+  {
+    name: 'schedule-edit',
+    path: '/schedules?tab=team',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('button', { name: /Lucía Cocinera/ }).click()
+      await p.getByRole('dialog').getByRole('switch', { name: 'Turno partido' }).waitFor()
+    },
+  },
+  { name: 'schedule-templates', path: '/schedules/templates', signedIn: true },
 ]
 
 const only = process.env.SHOTS?.split(',')

@@ -85,9 +85,9 @@ test('language switches to Italian', async ({ page }) => {
 })
 
 test('unbuilt modules are labelled as in development, not faked', async ({ page }) => {
-  await mockSupabase(page, cook, { signedIn: true })
-  await page.goto('/schedules')
-  await expect(page.getByRole('heading', { name: 'Horarios está en desarrollo' })).toBeVisible()
+  await mockSupabase(page, admin, { signedIn: true })
+  await page.goto('/reports')
+  await expect(page.getByRole('heading', { name: 'Estadísticas está en desarrollo' })).toBeVisible()
 })
 
 test('unknown routes show 404', async ({ page }) => {

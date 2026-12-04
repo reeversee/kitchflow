@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-07**
+**Última actualización: 2026-12-08**
 
 ## Fase actual
-Fases 0–6, **7a (mermas)** y **7b (recetario)** completadas (https://kitchflow.pages.dev): base,
-inventario, proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias,
-caducidades (FEFO) + alérgenos, control de mermas y **recetario**.
-Siguiente: **fase 7c** — horarios del personal; después 7d estadísticas.
+Fases 0–6 y **7a–7c** completadas (https://kitchflow.pages.dev): base, inventario, proveedores +
+pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades (FEFO) + alérgenos,
+mermas, recetario y **horarios del personal**.
+Siguiente: **fase 7d** — estadísticas; después fase 8 (PWA sin conexión, notificaciones).
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -53,9 +53,13 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   ml↔l; alérgenos heredados como sugerencia y revisión humana por versión (con aviso si cambian
   los ingredientes); modo cocina con pantalla encendida; compartir e imprimir.
 
-## Últimas pruebas (2026-12-07)
-- Unitarias + base de datos/seguridad (PGlite) 212 ✓ · E2E 174 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003–0008 aplicadas en Supabase (Postgres 17).
+## Últimas pruebas (2026-12-08)
+- Unitarias + base de datos/seguridad (PGlite) 225 ✓ · E2E 195 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003–0009 aplicadas en Supabase (Postgres 17).
+- Revisión visual en móvil claro/oscuro de horarios (semana, mes, equipo, editor, turnos tipo):
+  los días del equipo se cortaban en el móvil (sáb/dom fuera de pantalla) y el texto de las
+  pastillas quedaba descentrado → tira de 7 días a ancho completo; las etiquetas «Libre» se
+  duplicaban con una insignia → solo texto con color y palabra.
 - Revisión visual en móvil claro/oscuro del recetario (lista, ficha escalada, modo cocina,
   formulario, revisión de alérgenos): el campo de raciones ocupaba media fila y la columna de
   cantidades dejaba un hueco grande → corregido.
@@ -65,6 +69,18 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de estado.
 
 ## Revisiones Codex
+
+**Fase 7c — horarios** (8 hallazgos: 1 alto, 5 medios, 2 bajos; todos corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | El editor tomaba la revisión de los datos refrescados mientras estaba abierto: podía pisar el cambio de otro jefe | Fichas de cada día congeladas al abrir; ante `stale_version` se cierra y avisa + e2e |
+| 2 | Media | Vaciar un día reiniciaba su ficha a 0: un reintento tardío resucitaba el turno borrado | Ficha de día vacío = −revisión de semana vista, contrastada con la marca del último vaciado + prueba |
+| 3 | Media | Copiar semana solo recordaba la última operación: un reintento antiguo volvía a copiar | Recibos por operación (`operation_conflict` si cambian las semanas) + prueba |
+| 4 | Media | Un segundo «Copiar semana» en la misma pantalla reutilizaba el id ya usado y no copiaba | El id se renueva tras cada copia confirmada |
+| 5 | Media | Horas con segundos: el servidor contaba 24 h donde la app veía un turno inválido | Solo minutos exactos (tablas y RPC) + prueba |
+| 6 | Media | El aviso de descanso < 12 h no veía el paso de domingo a lunes | Se cargan los días vecinos para el cálculo + resumen solo de la semana |
+| 7 | Baja | Los cocineros veían que existía un borrador (y su actividad) | La fila de semana solo es visible publicada o para jefes + prueba |
+| 8 | Baja | Pastillas de días y turnos tipo de 40 px | Mínimo 44 px |
 
 **Fase 7b — recetario** (7 hallazgos: 3 altos, 3 medios, 1 bajo; todos corregidos):
 | # | Sev. | Hallazgo | Corrección |

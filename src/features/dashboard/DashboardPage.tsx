@@ -19,6 +19,7 @@ import { LevelGauge, StatusBadge } from '@/features/inventory/StatusVisuals'
 import { STATUS_PRIORITY } from '@/features/inventory/stock'
 import { IncidentsSummary } from '@/features/incidents/IncidentsSummary'
 import { TodayTasks } from '@/features/operations/TodayTasks'
+import { TodayShift } from '@/features/schedules/TodayShift'
 import { useOrders, useRequirements } from '@/features/purchasing/api'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { formatLongDate, hourInZone } from '@/lib/format'
@@ -234,6 +235,8 @@ export function DashboardPage() {
       )}
 
       {moduleEnabled('purchasing') && <PurchasingSummary />}
+
+      {moduleEnabled('schedules') && <TodayShift />}
 
       <TodayTasks />
 

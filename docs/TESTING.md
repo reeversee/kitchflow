@@ -49,4 +49,5 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 | 2026-12-05 (fase 6a) | Unit 41 ✓ · DB 120 ✓ · E2E 105 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-05 (fase 6b) | Unit + DB 179 ✓ (21 ficheros) · E2E 129 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-07 (fase 7b) | Unit + DB 212 ✓ (25 ficheros) · E2E 174 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-08 (fase 7c) | Unit + DB 225 ✓ (27 ficheros) · E2E 195 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-06 (fase 7a) | Unit + DB 192 ✓ (23 ficheros) · E2E 147 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |

@@ -55,8 +55,10 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 | Revisar alérgenos de una receta (RPC `review_recipe_allergens`) | ✅ | ✅ | ❌ (consulta ✅) |
 | Comunicar incidencias | ✅ | ✅ | ✅ |
 | Gestionar incidencias (asignar, prioridad, cualquier estado, cerrar) | ✅ | ✅ | ❌ (si la tiene asignada: en curso / resuelta) |
-| Gestionar y publicar horarios | ✅ | ✅ | ❌ |
-| Ver su horario | ✅ | ✅ | ✅ |
+| Gestionar y publicar horarios, turnos tipo y visibilidad (RPC `set_schedule_entry`, `copy_schedule_week`, `publish_schedule_week`, `set_schedule_visibility`; RLS `shift_templates`) | ✅ | ✅ | ❌ |
+| Ver borradores de horario | ✅ | ✅ | ❌ |
+| Ver su horario publicado y sus avisos (RPC `ack_schedule_notices`) | ✅ | ✅ | ✅ |
+| Ver el horario publicado del equipo | ✅ | ✅ | si el restaurante lo permite (por defecto sí) |
 | Estadísticas | ✅ | ✅ | ❌ |
 | Exportar datos / copias | ✅ | ❌ | ❌ |
 
