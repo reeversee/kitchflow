@@ -72,6 +72,10 @@ npx supabase secrets set RATE_LIMIT_PEPPER=pon-aqui-40-caracteres-aleatorios ALL
 3. Abre la app, inicia sesión → verás "Configura tu restaurante".
 
 ## 3. Cloudflare Pages
+**En uso:** proyecto `kitchflow` → <https://kitchflow.pages.dev>, rama `main`, variables `VITE_SUPABASE_URL` y
+`VITE_SUPABASE_ANON_KEY` del proyecto Supabase. Si cambia la dirección, actualizar también el secreto
+`ALLOWED_ORIGINS` de las Edge Functions.
+
 1. <https://dash.cloudflare.com> → regístrate (plan Free) → *Workers & Pages → Create → Pages →
    Connect to Git* → elige el repositorio `kitchflow`.
 2. Configuración de build:

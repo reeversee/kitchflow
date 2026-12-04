@@ -12,6 +12,11 @@ Siguiente: **fase 4 — proveedores y necesidades de compra**.
 anónimo sin acceso a tablas ni RPC; `join` rechaza códigos falsos. La migración de pedidos
 (fase 4) está en `supabase/wip/` hasta que pase sus pruebas.
 
+**App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
+cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
+rutas SPA, CORS de las Edge Functions solo para ese origen y localhost, flujo de invitación
+web → función → BD respondiendo correctamente.
+
 **Primera prueba real (propietario, 2026-12-03):** login con cuenta creada en el panel, alta como
 operador de plataforma, creación del restaurante y siembra automática (12 unidades, 18 categorías,
 6 ubicaciones) y alta de un producto: todo correcto en Postgres 17.
