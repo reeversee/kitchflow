@@ -8,9 +8,9 @@ import { useProfileNames } from '@/features/team/useProfileNames'
 import { cn } from '@/lib/cn'
 import { formatRelative, formatTime } from '@/lib/format'
 import {
-  localDate,
   useEnsureToday,
   useLastCleaning,
+  useLocalToday,
   useRuns,
   useTemplates,
   useZones,
@@ -34,7 +34,7 @@ export function RunsBoard({ mode }: { mode: BoardMode }) {
   const { timezone } = useActiveMembership()
   const { can } = useRestaurant()
   const ensure = useEnsureToday()
-  const today = localDate(timezone)
+  const today = useLocalToday(timezone)
   const runs = useRuns(today)
   const zones = useZones()
   const templates = useTemplates()

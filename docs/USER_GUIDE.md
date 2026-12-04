@@ -70,6 +70,19 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
   de WhatsApp funcione, guarda el número con prefijo (+34…). El proveedor principal de cada producto
   se elige al editar el producto.
 
+## Tareas del día (Tareas en el móvil)
+- **Checklists** (apertura, cierre, cambio de turno…): ábrela y marca cada paso. Los de número (p. ej.
+  temperatura, admite negativos) se guardan con ✓; si algo es *Incorrecto*, la app pide explicar qué
+  ha pasado. Cuando todo lo obligatorio está hecho queda *Completada* con quién y a qué hora.
+- **Limpieza**: igual, con las limpiezas que tocan hoy por zona y cuándo se hizo cada una por última vez.
+- **Mise en place**: elaboraciones de hoy o mañana por zona. Toca una para apuntar cuánto llevas,
+  *Empezar*, *Marcar hecho* o *Bloquear* (con motivo, p. ej. "falta nata").
+- **Jefe de cocina / admin**: *Plantillas* para crear checklists y limpiezas (qué pasos, qué días,
+  hora límite, responsable). Editar una plantilla no cambia lo ya registrado. En mise en place,
+  *Nueva elaboración* para hoy, o eligiendo días para que se repita sola. Las zonas se editan en
+  *Inventario → Categorías, ubicaciones y zonas*.
+- Las tareas de cada día aparecen al abrir la app ese día (hora de Canarias).
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

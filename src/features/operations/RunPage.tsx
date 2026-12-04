@@ -126,8 +126,8 @@ export function RunPage() {
       <ul className="flex flex-col gap-2.5">
         {r.items.map((item) => (
           <ItemRow
-            key={item.id}
-
+            // Remount when someone else saves this step so inputs never show stale values.
+            key={`${item.id}:${item.done_at ?? ''}:${item.value_number ?? ''}:${item.value_text ?? ''}:${item.result ?? ''}`}
             item={item}
             locked={locked}
             doneBy={item.done_by ? (names.data?.get(item.done_by) ?? '') : ''}

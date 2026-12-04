@@ -98,14 +98,36 @@ restaurants
   conversión de dimensión) y escribe el stock mediante las RPC de inventario (movimiento `receipt`;
   productos rápidos pasan a `ok`). Todo en una transacción.
 
-## Modelo global previsto (fases 5–8)
+## Modelo — fase 5 (aplicado: `20261204000004_operations.sql`)
+
+```
+restaurants
+  ├─ restaurant_zones          5 por defecto (cocina caliente, fría, pastelería, lavado, almacén)
+  ├─ checklist_templates       tipo (apertura, cierre, …, limpieza), zona, frecuencia (diaria,
+  │    │                       días de la semana, día del mes, una vez), hora límite, responsable
+  │    └─ checklist_template_items  pasos: marcar | número (°C) | correcto/incorrecto | texto
+  ├─ checklist_runs            una por plantilla y día LOCAL (UNIQUE); título/tipo/zona copiados
+  │    └─ checklist_run_items  COPIA de los pasos + respuesta, quién y cuándo
+  ├─ prep_templates            elaboraciones que se repiten ciertos días
+  └─ prep_tasks                elaboraciones del día: objetivo, hecho, estado, bloqueo
+```
+
+- **Un motor para checklists y limpieza** (`kind = cleaning`).
+- **Historial inmutable frente a cambios de plantilla**: cada ejecución copia los pasos al crearse.
+- **Generación perezosa** con `ensure_today()` al abrir la app (sin cron, coste cero), idempotente
+  por restricción única; fecha local según `restaurants.timezone`. Un mensual "31" se hace el último
+  día de los meses cortos.
+- `set_run_item`: valida según el tipo (número obligatorio, "incorrecto" exige explicación); la
+  ejecución se completa sola cuando todos los pasos obligatorios están hechos y se reabre si se
+  deshace uno. Cocineros: solo el día de hoy; jefes: pueden corregir días anteriores.
+- `set_prep_progress`: cualquier miembro registra progreso; bloquear exige motivo; cancelar solo jefes.
+- El responsable asignado debe ser miembro activo del restaurante (trigger).
+
+## Modelo global previsto (fases 6–8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **Organización (5)**: motor común `task_templates`/`task_instances` (recurrencia con clave única
-  por plantilla+fecha local para no duplicar), `checklist_templates/_items`, `checklist_runs/_items`
-  (copia del texto de la plantilla: editar la plantilla no altera el histórico), `preparation_*`.
 - **Seguridad alimentaria (6)**: `product_lots`, `equipment`, `temperature_records` (correcciones
   como nuevo registro enlazado, nunca UPDATE silencioso), `corrective_actions`, `allergens`
   (14 grupos UE, semilla), `incidents`, `incident_comments`.

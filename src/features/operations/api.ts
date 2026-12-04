@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toNumber } from '@/features/inventory/stock'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
@@ -107,7 +107,7 @@ export interface PrepTask {
 }
 
 export const opsKeys = {
-  today: (rid: string) => ['ops', rid, 'today'] as const,
+  today: (rid: string, date: string) => ['ops', rid, 'today', date] as const,
   zones: (rid: string) => ['ops', rid, 'zones'] as const,
   templates: (rid: string) => ['ops', rid, 'templates'] as const,
   runs: (rid: string, date: string) => ['ops', rid, 'runs', date] as const,
@@ -116,15 +116,39 @@ export const opsKeys = {
   lastCleaning: (rid: string) => ['ops', rid, 'last-cleaning'] as const,
 }
 
-/** Local calendar date (YYYY-MM-DD) in the restaurant's time zone. */
+/**
+ * Local calendar date (YYYY-MM-DD) in the restaurant's time zone, plus whole CALENDAR days
+ * (DST-safe: never adds 24h to an instant, which skips or repeats days around clock changes).
+ */
 export function localDate(timeZone: string, offsetDays = 0, now = new Date()): string {
-  const d = new Date(now.getTime() + offsetDays * 86_400_000)
-  return new Intl.DateTimeFormat('en-CA', {
+  const today = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(d)
+  }).format(now)
+  if (offsetDays === 0) return today
+  const [y, m, d] = today.split('-').map(Number) as [number, number, number]
+  return new Date(Date.UTC(y, m - 1, d + offsetDays)).toISOString().slice(0, 10)
+}
+
+/** Adds calendar days to a YYYY-MM-DD date. */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
+}
+
+/** Restaurant-local date that rolls over at local midnight while the page stays open. */
+export function useLocalToday(timeZone: string): string {
+  const [today, setToday] = useState(() => localDate(timeZone))
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const next = localDate(timeZone)
+      setToday((cur) => (cur === next ? cur : next))
+    }, 60_000)
+    return () => window.clearInterval(id)
+  }, [timeZone])
+  return today
 }
 
 /**
@@ -132,10 +156,11 @@ export function localDate(timeZone: string, offsetDays = 0, now = new Date()): s
  * refreshes the views. Runs once per restaurant and session; cheap when nothing is due.
  */
 export function useEnsureToday() {
-  const { restaurant_id: rid } = useActiveMembership()
+  const { restaurant_id: rid, timezone } = useActiveMembership()
   const queryClient = useQueryClient()
+  const date = useLocalToday(timezone)
   const query = useQuery({
-    queryKey: opsKeys.today(rid),
+    queryKey: opsKeys.today(rid, date),
     staleTime: 30 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('ensure_today', { p_restaurant_id: rid })
@@ -349,61 +374,19 @@ export interface TemplateDraft {
 }
 
 /**
- * Saves a template and its items. Removed items are archived (never deleted), so existing runs,
- * which hold their own copies, are untouched either way.
+ * Saves a template and all its steps atomically (one RPC, one transaction). Ids are generated on
+ * the client so a retried save updates the same rows instead of duplicating them.
  */
-export async function saveTemplate(
-  restaurantId: string,
-  templateId: string | null,
-  draft: TemplateDraft,
-  existing: TemplateItem[],
-) {
+export async function saveTemplate(restaurantId: string, templateId: string, draft: TemplateDraft) {
   const { items, ...fields } = draft
-  let id = templateId
-  if (id) {
-    const { data, error } = await supabase
-      .from('checklist_templates')
-      .update(fields)
-      .eq('id', id)
-      .select('id')
-    if (error) throw error
-    assertRows(data)
-  } else {
-    const { data, error } = await supabase
-      .from('checklist_templates')
-      .insert({ restaurant_id: restaurantId, ...fields })
-      .select('id')
-      .single()
-    if (error) throw error
-    id = (data as { id: string }).id
-  }
-  const keep = new Set(items.filter((i) => i.id).map((i) => i.id))
-  for (const old of existing) {
-    if (!keep.has(old.id)) {
-      const { error } = await supabase
-        .from('checklist_template_items')
-        .update({ archived_at: new Date().toISOString() })
-        .eq('id', old.id)
-      if (error) throw error
-    }
-  }
-  for (const [position, item] of items.entries()) {
-    const values = {
-      position,
-      text: item.text,
-      description: item.description,
-      response_type: item.response_type,
-      unit_label: item.response_type === 'number' ? item.unit_label : null,
-      required: item.required,
-    }
-    const { error } = item.id
-      ? await supabase.from('checklist_template_items').update(values).eq('id', item.id)
-      : await supabase
-          .from('checklist_template_items')
-          .insert({ restaurant_id: restaurantId, template_id: id, ...values })
-    if (error) throw error
-  }
-  return id
+  const { error } = await supabase.rpc('save_checklist_template', {
+    p_restaurant_id: restaurantId,
+    p_template_id: templateId,
+    p_fields: fields,
+    p_items: items,
+  })
+  if (error) throw error
+  return templateId
 }
 
 export async function archiveTemplate(id: string) {

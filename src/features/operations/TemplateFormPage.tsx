@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -107,6 +107,8 @@ function TemplateForm({
     ],
   )
   const [error, setError] = useState<string | null>(null)
+  // Client-generated id: a retried "create" updates the same template (no duplicates).
+  const templateId = useRef(template?.id ?? crypto.randomUUID())
   const [archiving, setArchiving] = useState(false)
   const cleaning = kind === 'cleaning'
   const back = cleaning ? '/checklists/templates?kind=cleaning' : '/checklists/templates'
@@ -122,8 +124,7 @@ function TemplateForm({
     })
 
   const save = useMutation({
-    mutationFn: (draft: TemplateDraft) =>
-      saveTemplate(rid, template?.id ?? null, draft, template?.items ?? []),
+    mutationFn: (draft: TemplateDraft) => saveTemplate(rid, templateId.current, draft),
     onSuccess: () => {
       toast.show(t('templateForm.saved'))
       void queryClient.invalidateQueries({ queryKey: opsKeys.templates(rid) })
@@ -134,7 +135,9 @@ function TemplateForm({
       setError(
         e.message === 'invalid_assignee'
           ? t('operations.errors.invalid_assignee')
-          : t('inventory.saveError'),
+          : e.message === 'need_required_item'
+            ? t('templateForm.needRequired')
+            : t('inventory.saveError'),
       ),
   })
   const archive = useMutation({
@@ -167,8 +170,9 @@ function TemplateForm({
       due_time: dueTime || null,
       assigned_to: assignee || null,
       active,
-      items: cleanItems.map(({ key: _key, ...i }) => ({
+      items: cleanItems.map(({ key, ...i }) => ({
         ...i,
+        id: key,
         text: i.text.trim(),
         description: i.description?.trim() || null,
       })),

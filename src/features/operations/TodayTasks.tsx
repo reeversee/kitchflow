@@ -38,8 +38,9 @@ export function TodayTasks() {
   return (
     <Section title={t('tasksHub.today')}>
       {rows.map(({ key, to, icon: Icon, label, s }) => {
-        const detail =
-          s.overdue > 0
+        const detail = summary.error
+          ? t('tasksHub.unavailableLine')
+          : s.overdue > 0
             ? t('tasksHub.overdueLine', { count: s.overdue })
             : s.total === 0
               ? t('tasksHub.nothingLine')
@@ -55,7 +56,11 @@ export function TodayTasks() {
             <Icon className="size-5 text-muted" aria-hidden />
             <span className="flex-1 font-medium">{label}</span>
             <span
-              className={s.overdue > 0 ? 'text-sm font-semibold text-danger' : 'text-sm text-muted'}
+              className={
+                summary.error || s.overdue > 0
+                  ? 'text-sm font-semibold text-danger'
+                  : 'text-sm text-muted'
+              }
             >
               {detail}
             </span>

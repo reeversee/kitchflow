@@ -25,12 +25,13 @@ import { useProfileNames } from '@/features/team/useProfileNames'
 import { cn } from '@/lib/cn'
 import { rpcErrorCode } from '@/lib/errors'
 import {
+  addDays,
   createPrep,
-  localDate,
   opsKeys,
   setPrepProgress,
   useEnsureToday,
   usePrepTasks,
+  useLocalToday,
   useRefreshToday,
   useZones,
   type PrepStatus,
@@ -60,7 +61,8 @@ export function MiseEnPlacePage() {
   const { can } = useRestaurant()
   const ensure = useEnsureToday()
   const [day, setDay] = useState<'today' | 'tomorrow'>('today')
-  const date = localDate(timezone, day === 'today' ? 0 : 1)
+  const today = useLocalToday(timezone)
+  const date = day === 'today' ? today : addDays(today, 1)
   const tasks = usePrepTasks(date)
   const zones = useZones()
   const catalog = useCatalog()
@@ -123,7 +125,7 @@ export function MiseEnPlacePage() {
 
       {ensure.isLoading || tasks.isLoading ? (
         <ListSkeleton rows={4} />
-      ) : tasks.isError ? (
+      ) : tasks.isError || ensure.isError ? (
         <Alert tone="danger" title={t('states.errorTitle')} />
       ) : groups.length === 0 ? (
         <EmptyState

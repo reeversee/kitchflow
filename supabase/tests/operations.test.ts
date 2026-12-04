@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createTestDb, expectPgError, type TestDb } from './helpers/db'
 
@@ -349,5 +350,94 @@ describe('mise en place', () => {
       db.user(cookB.userId).query(`select public.set_prep_progress($1, 'done')`, [t!.id]),
       'not_found',
     )
+  })
+})
+
+function saveTemplate(
+  restaurantId: string,
+  userId: string,
+  id: string,
+  fields: Record<string, unknown>,
+  items: Record<string, unknown>[],
+): ReturnType<ReturnType<typeof db.user>['query']> {
+  return db
+    .user(userId)
+    .query('select public.save_checklist_template($1, $2, $3, $4)', [
+      restaurantId,
+      id,
+      JSON.stringify(fields),
+      JSON.stringify(items),
+    ])
+}
+
+// Regression tests for the independent Codex review of phase 5.
+describe('review hardening', () => {
+  it('saves a template and its steps atomically and idempotently (client-generated ids)', async () => {
+    const id = randomUUID()
+    const s1 = randomUUID()
+    const fields = { name: 'Cambio de turno', kind: 'shift_change', frequency: 'daily' }
+    await saveTemplate(a.restaurantId, chefA.userId, id, fields, [
+      { id: s1, text: 'Pasar novedades', response_type: 'check', required: true },
+    ])
+    // Retry of the same request (lost response) does not duplicate anything.
+    await saveTemplate(a.restaurantId, chefA.userId, id, fields, [
+      { id: s1, text: 'Pasar novedades', response_type: 'check', required: true },
+    ])
+    const [count] = await db.admin<{ t: number; i: number }>(
+      `select (select count(*)::int from public.checklist_templates where id = $1) as t,
+              (select count(*)::int from public.checklist_template_items where template_id = $1 and archived_at is null) as i`,
+      [id],
+    )
+    expect(count).toEqual({ t: 1, i: 1 })
+    await expectPgError(
+      saveTemplate(a.restaurantId, cookA.userId, randomUUID(), fields, [
+        { id: randomUUID(), text: 'x' },
+      ]),
+      'forbidden',
+    )
+    await expectPgError(
+      saveTemplate(a.restaurantId, chefA.userId, randomUUID(), fields, [
+        { id: randomUUID(), text: 'x', required: false },
+      ]),
+      'need_required_item',
+    )
+    await expectPgError(
+      saveTemplate(a.restaurantId, chefA.userId, randomUUID(), fields, [
+        { id: s1, text: 'robado' },
+      ]),
+      'not_found',
+    )
+  })
+
+  it('repairs a run that was created without steps', async () => {
+    const t = await template({ name: 'Sin pasos aún' })
+    await ensure(cookA.userId)
+    const [run] = await runOf(t)
+    expect(await runItems(run!.id)).toHaveLength(0)
+    await saveTemplate(
+      a.restaurantId,
+      chefA.userId,
+      t,
+      { name: 'Sin pasos aún', kind: 'opening', frequency: 'daily' },
+      [{ id: randomUUID(), text: 'Paso añadido', required: true }],
+    )
+    await ensure(cookA.userId)
+    expect((await runItems(run!.id)).map((i) => i.text)).toEqual(['Paso añadido'])
+  })
+
+  it('removing an assigned employee never breaks daily generation', async () => {
+    const leaver = await db.addMember(a.restaurantId, 'ops-leaver@test.local', 'cook')
+    await db
+      .user(chefA.userId)
+      .query(
+        `insert into public.prep_templates (restaurant_id, name, weekdays, assigned_to) values ($1, 'Caldo', '{1,2,3,4,5,6,7}', $2)`,
+        [a.restaurantId, leaver.userId],
+      )
+    await db.user(a.ownerId).query('select public.remove_member($1)', [leaver.membershipId])
+    await ensure(cookA.userId)
+    const [task] = await db.admin<{ assigned_to: string | null }>(
+      `select assigned_to from public.prep_tasks where name = 'Caldo'`,
+    )
+    expect(task!.assigned_to).toBeNull()
   })
 })

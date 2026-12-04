@@ -58,6 +58,7 @@ export function TasksHubPage() {
           ? summary.cleaning
           : summary.checklists
     if (summary.loading) return null
+    if (summary.error) return t('tasksHub.unavailableLine')
     if (s.overdue > 0) return t('tasksHub.overdueLine', { count: s.overdue })
     if (s.total === 0) return t('tasksHub.nothingLine')
     if (s.pending === 0) return t('tasksHub.allDoneLine')

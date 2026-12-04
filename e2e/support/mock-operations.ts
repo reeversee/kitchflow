@@ -174,22 +174,23 @@ export async function handleOps(route: Route, s: OpsState): Promise<boolean> {
       true
     )
   }
-  if (path === '/rest/v1/checklist_templates') {
-    if (method === 'POST') {
-      const id = `t-new-${s.templates.length}`
-      s.templates.push({ id, items: [], archived_at: null, ...body })
-      return (json(route, single ? { id } : [{ id }], 201), true)
+  if (path === '/rest/v1/checklist_templates') return (json(route, s.templates), true)
+  if (path === '/rest/v1/rpc/save_checklist_template') {
+    const items = (body?.p_items ?? []) as { id: string; required: boolean }[]
+    if (items.length === 0)
+      return (json(route, { code: '22023', message: 'need_items' }, 400), true)
+    if (!items.some((i) => i.required))
+      return (json(route, { code: '22023', message: 'need_required_item' }, 400), true)
+    const tpl = {
+      id: body?.p_template_id,
+      archived_at: null,
+      ...(body?.p_fields as object),
+      items: items.map((i) => ({ archived_at: null, ...i })),
     }
-    if (method === 'PATCH') return (json(route, [{ id: idEq }]), true)
-    return (json(route, s.templates), true)
-  }
-  if (path === '/rest/v1/checklist_template_items') {
-    if (method === 'POST') {
-      const tpl = s.templates.find((x) => x.id === body?.template_id)
-      if (tpl)
-        (tpl.items as unknown[]).push({ id: `ti-${Math.random()}`, archived_at: null, ...body })
-    }
-    return (json(route, null, 201), true)
+    const at = s.templates.findIndex((x) => x.id === tpl.id)
+    if (at >= 0) s.templates[at] = tpl
+    else s.templates.push(tpl)
+    return (json(route, body?.p_template_id), true)
   }
   if (path === '/rest/v1/rpc/set_run_item') {
     const run = s.runs.find((r) => r.items.some((i) => i.id === body?.p_item_id))!

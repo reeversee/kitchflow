@@ -399,6 +399,7 @@ const it: Messages = {
     archive: 'Archivia modello',
     archived: 'Modello archiviato',
     needItems: 'Aggiungi almeno un passaggio.',
+    needRequired: 'Almeno un passaggio deve essere obbligatorio.',
     needDays: 'Scegli almeno un giorno.',
     nameRequired: 'Scrivi un nome.',
     historyHint: 'Le modifiche valgono dalla prossima volta. Lo storico non cambia.',
@@ -459,6 +460,7 @@ const it: Messages = {
     allDoneLine: 'Tutto fatto',
     nothingLine: 'Niente per oggi',
     overdueLine: 'Scadute: {{count}}',
+    unavailableLine: 'Impossibile caricare',
   },
   units: {
     unit_one: 'pezzo',

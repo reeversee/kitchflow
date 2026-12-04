@@ -3,9 +3,10 @@
 **Última actualización: 2026-12-04**
 
 ## Fase actual
-Fases 0–4 completadas y **en producción** (https://kitchflow.pages.dev): base, inventario y
-**proveedores + pedidos**. Siguiente: **fase 5 — organización operativa** (mise en place, checklists,
-limpieza).
+Fases 0–5 completadas y **en producción** (https://kitchflow.pages.dev): base, inventario,
+proveedores + pedidos y **organización operativa** (mise en place, checklists, limpieza).
+Siguiente: **fase 6 — seguridad alimentaria** (caducidades/lotes FEFO, temperaturas APPCC,
+acciones correctoras, alérgenos, incidencias).
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -24,14 +25,31 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   exacto (recuento, entrada, salida, merma, traslado) con vista previa; revisión rápida por zona
   con progreso; ficha con stock por ubicación e historial; alta/edición/archivado; catálogo de
   categorías, ubicaciones y unidades; favoritos; dashboard con datos reales; módulo desactivable.
+- **Fase 4 — Proveedores y pedidos**: migración `20261204000003_purchasing.sql` (ver CHANGELOG 0.3.0).
+- **Fase 5 — Organización operativa**: migración `20261204000004_operations.sql`; un único motor
+  de checklists y limpieza (plantillas → ejecuciones diarias con pasos copiados), generación
+  perezosa e idempotente en la fecha local del restaurante, guardado atómico de plantillas por RPC,
+  mise en place de hoy/mañana con recurrentes, zonas, resumen del día en Inicio y Tareas.
 
 ## Últimas pruebas (2026-12-04)
-- Unitarias 25 ✓ · Base de datos/seguridad (PGlite) 88 ✓ · E2E 69 ✓ (3 perfiles) · build ✓.
-- Migración 0003 aplicada sin errores en Supabase (Postgres 17).
+- Unitarias 26 ✓ · Base de datos/seguridad (PGlite) 100 ✓ · E2E 84 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003 y 0004 aplicadas en Supabase (Postgres 17).
 - Revisión visual en móvil claro/oscuro: el botón flotante de "Revisión rápida" tapaba la columna
   de estados → movido a la cabecera.
 
 ## Revisiones Codex
+
+**Fase 5 — organización operativa** (8 hallazgos: 2 altos, 5 medios, 1 bajo; todos corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | Guardar plantilla en varios pasos podía generar ejecuciones con 0 pasos | RPC atómica `save_checklist_template` con ids de cliente (reintento idempotente); `ensure_today` repara ejecuciones vacías + pruebas |
+| 2 | Alta | Dar de baja al responsable de una elaboración recurrente bloqueaba toda la generación | `active_assignee` + trigger que limpia asignaciones al eliminar la membresía + prueba |
+| 3 | Media | "Mañana" erróneo en cambios de hora | Aritmética de calendario sobre la fecha local + prueba unitaria |
+| 4 | Media | La generación quedaba en caché al pasar la medianoche | Fecha local en la clave + `useLocalToday` (comprueba cada minuto) |
+| 5 | Media | Respuestas refrescadas dejaban valores antiguos en los campos | La fila se remonta cuando cambia la respuesta guardada |
+| 6 | Media | Actualizar pasos podía afectar 0 filas y anunciar éxito | Cubierto por la RPC (comprueba propiedad y rol) |
+| 7 | Media | Un error de carga se mostraba como "nada pendiente" | Estado "No se pudo cargar" en Inicio/Tareas; aviso en mise en place |
+| 8 | Baja | Plantillas solo con pasos opcionales quedaban abiertas | Se exige al menos un paso obligatorio (`need_required_item`) |
 
 **Fase 4 — pedidos** (9 hallazgos, todos corregidos con pruebas de regresión donde aplica):
 | # | Sev. | Hallazgo | Corrección |
@@ -61,15 +79,15 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
 
 ## Pendiente
 - Probar en real el alta de un empleado por invitación y el reseteo con código (Edge Functions).
-- Impeccable: revisión final de diseño (finish reviewer) y `DESIGN.md` — tras la fase 4.
-- Fase 4: proveedores, necesidades de compra automáticas sin duplicados, compartir pedido
-  (portapapeles, Web Share, WhatsApp), recepciones que actualizan inventario.
+- Impeccable: revisión final de diseño (finish reviewer) y `DESIGN.md`.
+- Propietario: rotar la clave secreta de Supabase que se pegó en el chat (Settings → API Keys).
 
 ## Problemas conocidos
 - E2E de iPhone usan Chromium con perfil de iPhone (no WebKit); prueba en iPhone real pendiente.
 - Concurrencia real multi-sesión no probada (PGlite usa una conexión); razonada con bloqueos de fila.
 
 ## Siguiente acción
-1. Propietario: arreglar el token de GitHub (2 comandos en `docs/DEPLOYMENT.md` §1) y crear el
-   proyecto Supabase de pruebas.
-2. Claude: push, validación en Supabase real, fase 4.
+1. Propietario: probar en el móvil checklists, limpieza y mise en place; crear las plantillas reales
+   (apertura, cierre, limpiezas por zona).
+2. Claude: fase 6 — seguridad alimentaria (caducidades/lotes FEFO, temperaturas APPCC, acciones
+   correctoras, alérgenos, incidencias).

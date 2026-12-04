@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.4.0] — 2026-12-04
+### Añadido
+- **Checklists y limpieza** con un único motor: plantillas con pasos (marcar, número, correcto/
+  incorrecto con explicación, texto), frecuencia diaria/semanal/mensual/única, hora límite, zona y
+  responsable; ejecuciones del día con quién y cuándo; historial que no cambia al editar plantillas.
+- **Mise en place**: elaboraciones de hoy y mañana por zona, cantidad objetivo y hecha, bloqueo con
+  motivo, elaboraciones recurrentes por días de la semana.
+- Zonas configurables; resumen de tareas del día en Inicio y en la pestaña Tareas.
+
 ## [0.3.0] — 2026-12-04
 ### Añadido
 - **Proveedores**: directorio con llamada, WhatsApp, correo, web y app del proveedor de un toque;

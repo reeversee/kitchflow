@@ -1,5 +1,5 @@
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
-import { localDate, useEnsureToday, usePrepTasks, useRuns } from './api'
+import { useEnsureToday, useLocalToday, usePrepTasks, useRuns } from './api'
 import { isOverdue, runProgress } from './RunsBoard'
 
 export interface ModuleSummary {
@@ -12,7 +12,7 @@ export interface ModuleSummary {
 export function useTodaySummary() {
   const { timezone } = useActiveMembership()
   const ensure = useEnsureToday()
-  const today = localDate(timezone)
+  const today = useLocalToday(timezone)
   const runs = useRuns(today)
   const prep = usePrepTasks(today)
   const summarize = (cleaning: boolean): ModuleSummary => {
@@ -28,6 +28,13 @@ export function useTodaySummary() {
   const activePrep = (prep.data ?? []).filter((p) => p.status !== 'cancelled')
   return {
     loading: ensure.isLoading || runs.isLoading || prep.isLoading,
+    // Never show "nothing pending" when the data could not be loaded.
+    error: ensure.isError || runs.isError || prep.isError,
+    retry: () => {
+      void ensure.refetch()
+      void runs.refetch()
+      void prep.refetch()
+    },
     checklists: summarize(false),
     cleaning: summarize(true),
     prep: {

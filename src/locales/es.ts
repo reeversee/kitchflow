@@ -400,6 +400,7 @@ const es = {
     archive: 'Archivar plantilla',
     archived: 'Plantilla archivada',
     needItems: 'Añade al menos un paso.',
+    needRequired: 'Al menos un paso debe ser obligatorio.',
     needDays: 'Elige al menos un día.',
     nameRequired: 'Escribe un nombre.',
     historyHint: 'Los cambios se aplican desde la próxima vez. El historial no cambia.',
@@ -459,6 +460,7 @@ const es = {
     allDoneLine: 'Todo hecho',
     nothingLine: 'Nada para hoy',
     overdueLine: 'Vencidas: {{count}}',
+    unavailableLine: 'No se pudo cargar',
   },
   units: {
     unit_one: 'unidad',
