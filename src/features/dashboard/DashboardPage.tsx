@@ -13,7 +13,7 @@ import {
   Users,
 } from 'lucide-react'
 import { EmptyState, Section, Skeleton } from '@/components/ui'
-import { isStandalone } from '@/components/system/InstallHelp'
+import { isStandalone } from '@/lib/platform'
 import { useProducts } from '@/features/inventory/hooks'
 import { LevelGauge, StatusBadge } from '@/features/inventory/StatusVisuals'
 import { STATUS_PRIORITY } from '@/features/inventory/stock'

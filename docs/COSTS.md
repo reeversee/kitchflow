@@ -57,7 +57,8 @@ Fuente: <https://docs.github.com/en/billing/managing-billing-for-github-actions/
 
 - GitHub Free incluye **12 USD/mes de cómputo** de Actions para repos privados ≈ 2.000 minutos en
   runner Linux de 2 núcleos (cálculo propio con 0,006 USD/min).
-- CI de KitchFlow: ~3–5 min por push (Linux) → cientos de pushes al mes caben.
+- CI de KitchFlow: ~3–5 min por push (Linux) más ~3–4 min del trabajo de compatibilidad
+  (WebKit + Firefox, en paralelo) → ~8 min de cómputo por push; cientos de pushes al mes caben.
 - **Sin método de pago, al agotarse la cuota simplemente se bloquea** (no se cobra). No añadir
   método de pago.
 - Artefactos: 500 MB; el CI solo sube informes de fallo con retención de 3 días.

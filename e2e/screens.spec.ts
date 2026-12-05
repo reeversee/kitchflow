@@ -206,6 +206,27 @@ const shots: {
     },
   },
   {
+    name: 'profile-about',
+    path: '/profile',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByText('Datos en este dispositivo').scrollIntoViewIfNeeded()
+      await p.mouse.wheel(0, 300)
+    },
+  },
+  {
+    name: 'unsupported',
+    path: '/',
+    signedIn: true,
+    action: async (p) => {
+      await p.addInitScript(() => {
+        delete (Array.prototype as { toSorted?: unknown }).toSorted
+      })
+      await p.reload()
+      await p.getByRole('alert').waitFor()
+    },
+  },
+  {
     name: 'reports-filters',
     path: '/reports?period=custom&from=2026-11-01&to=2026-11-30&cat=c-meat',
     signedIn: true,

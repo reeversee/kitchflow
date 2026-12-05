@@ -1,13 +1,23 @@
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
   // Changes with every build: the offline cache of an older version is never read by a newer one.
-  define: { KITCHFLOW_BUILD_ID: JSON.stringify(Date.now().toString(36)) },
+  define: {
+    KITCHFLOW_BUILD_ID: JSON.stringify(Date.now().toString(36)),
+    KITCHFLOW_VERSION: JSON.stringify(
+      (
+        JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+          version: string
+        }
+      ).version,
+    ),
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -24,7 +34,7 @@ export default defineConfig({
         id: '/',
         name: 'KitchFlow',
         short_name: 'KitchFlow',
-        description: 'Kitchen management, simplified.',
+        description: 'Gestión de cocina profesional: inventario, pedidos, tareas y APPCC.',
         lang: 'es',
         start_url: '/',
         scope: '/',
@@ -33,6 +43,10 @@ export default defineConfig({
         background_color: '#101014',
         theme_color: '#101014',
         categories: ['productivity', 'business', 'food'],
+        // Opening the app again focuses the window already open (keeping whatever was on
+        // screen, e.g. a half-filled form) instead of starting another.
+        launch_handler: { client_mode: ['focus-existing', 'auto'] },
+        prefer_related_applications: false,
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

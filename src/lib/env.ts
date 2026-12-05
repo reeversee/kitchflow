@@ -6,5 +6,5 @@ export const env = {
   supabaseUrl: url?.trim() ?? '',
   supabaseAnonKey: anonKey?.trim() ?? '',
   isConfigured: Boolean(url?.trim() && anonKey?.trim()),
-  appVersion: import.meta.env.VITE_APP_VERSION ?? '0.1.0',
+  appVersion: KITCHFLOW_VERSION,
 } as const

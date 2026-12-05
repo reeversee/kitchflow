@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from 'react-router'
 import { ToastProvider } from '@/components/ui/Toast'
+import { UpdateProvider } from '@/components/system/AppUpdates'
 import { ConnectionStatus } from '@/components/system/ConnectionStatus'
 import { UpdatePrompt } from '@/components/system/UpdatePrompt'
 import { AuthProvider } from '@/features/auth/AuthProvider'
@@ -16,9 +17,11 @@ export function App() {
         <OfflineProvider>
           <RestaurantProvider>
             <ToastProvider>
-              <ConnectionStatus />
-              <RouterProvider router={router} />
-              <UpdatePrompt />
+              <UpdateProvider>
+                <ConnectionStatus />
+                <RouterProvider router={router} />
+                <UpdatePrompt />
+              </UpdateProvider>
             </ToastProvider>
           </RestaurantProvider>
         </OfflineProvider>

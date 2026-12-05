@@ -260,20 +260,59 @@ const es = {
   install: {
     title: 'Instala KitchFlow',
     body: 'Ábrela como una app, a pantalla completa y con acceso directo.',
-    iosSteps: 'En iPhone/iPad (Safari): pulsa Compartir y luego “Añadir a pantalla de inicio”.',
-    androidSteps: 'En Android (Chrome): menú ⋮ y “Instalar aplicación”.',
-    desktopSteps: 'En ordenador (Chrome/Edge): icono de instalar en la barra de direcciones.',
+    steps: {
+      'in-app':
+        'Estás dentro de otra app (WhatsApp, Instagram…), que no permite instalar. Abre este enlace en Safari (iPhone) o Chrome (Android): menú ⋯ y “Abrir en el navegador”.',
+      'ios-safari': 'Pulsa Compartir (cuadrado con flecha) y luego “Añadir a pantalla de inicio”.',
+      'ios-other':
+        'Pulsa Compartir en la barra de direcciones y luego “Añadir a pantalla de inicio”. Si no aparece, abre este enlace en Safari.',
+      'android-chrome': 'Menú ⋮ y “Instalar aplicación” (o “Añadir a pantalla de inicio”).',
+      'android-samsung': 'Menú ≡ y “Añadir página a” → “Pantalla de inicio”.',
+      'android-firefox': 'Menú ⋮ y “Instalar”.',
+      'mac-safari': 'En el menú Archivo, “Añadir al Dock” (macOS Sonoma o posterior).',
+      'desktop-firefox':
+        'Firefox no instala apps web en el ordenador. Usa Chrome o Edge para instalarla, o guárdala en marcadores.',
+      'desktop-chromium': 'Pulsa el icono de instalar en la barra de direcciones.',
+    },
+    iosStorage:
+      'Instalada, conserva los datos sin conexión. En Safari sin instalar, el iPhone puede borrarlos si no la abres en 7 días.',
     installNow: 'Instalar ahora',
     installed: 'Ya estás usando la app instalada.',
+    justInstalled: 'Instalada. Ábrela desde su icono.',
+  },
+  about: {
+    title: 'Acerca de la app',
+    version: 'Versión {{version}}',
+    builtOn: 'Publicada el {{date}}',
+    updateReady: 'Hay una versión nueva lista para instalar.',
+    check: 'Buscar actualizaciones',
+    upToDate: 'Ya tienes la última versión.',
+    checkOffline: 'Sin conexión: se comprobará al volver.',
+    checkUnsupported: 'Este navegador no permite buscar actualizaciones; recarga la página.',
+    checkFailed: 'No se pudo comprobar ahora. Inténtalo de nuevo en un momento.',
+    storageTitle: 'Datos en este dispositivo',
+    storage: {
+      protected: 'Protegidos: el navegador no los borrará por falta de espacio.',
+      evictable: 'El navegador podría borrarlos si falta espacio (también los cambios sin enviar).',
+      unknown: 'Este navegador no indica si los conserva. Instalar la app ayuda.',
+    },
+    protect: 'Proteger',
+    protectDenied: 'El navegador no lo ha permitido. Instalar la app suele ayudar.',
   },
   pwa: {
     updateAvailable: 'Hay una nueva versión disponible.',
+    updateWaiting: 'Guardando… se actualizará cuando termine.',
     updateNow: 'Actualizar',
     later: 'Más tarde',
     offline: 'Sin conexión. Ves los últimos datos guardados en este dispositivo.',
     backOnline: 'Conexión recuperada',
   },
   states: {
+    newVersionTitle: 'No se pudo abrir esta pantalla',
+    newVersionBody:
+      'Puede que se haya publicado una versión nueva o que la conexión falle. Vuelve a intentarlo.',
+    screenOfflineTitle: 'Esta pantalla no está guardada en el dispositivo',
+    screenOfflineBody: 'Ábrela una vez con conexión y después estará disponible sin conexión.',
     notFoundTitle: 'Esta página no existe',
     notFoundBody: 'Puede que el enlace esté mal o que la página se haya movido.',
     goHome: 'Ir al inicio',

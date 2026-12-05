@@ -52,11 +52,24 @@ where not exists (select 1 from public.restaurant_memberships m where m.user_id 
 Revisar la lista y borrar desde *Authentication → Users*.
 
 ## Problemas de instalación PWA
-- **iPhone**: solo Safari puede instalar (Compartir → Añadir a pantalla de inicio). Si no aparece
-  el icono correcto, borrar el acceso y volver a añadirlo.
-- **Android**: Chrome → ⋮ → Instalar aplicación. Si no aparece, comprobar que la web carga por HTTPS.
-- **No se actualiza**: abrir la app, esperar el aviso "Hay una nueva versión" → Actualizar; en
-  último caso cerrar todas las pestañas/instancias y abrir de nuevo.
+Navegadores y versiones mínimas: `docs/COMPATIBILITY.md`.
+- **«Tu navegador es demasiado antiguo»**: actualizar iOS (16.4+) o el navegador. No hay forma de
+  saltarlo: la app no funcionaría bien.
+- **No aparece la opción de instalar**: casi siempre es un navegador dentro de otra app (WhatsApp,
+  Instagram). Abrir el enlace en Safari/Chrome. Perfil → *Instalar la app* indica los pasos del
+  navegador en uso.
+- **iPhone**: Compartir → *Añadir a pantalla de inicio* (Safari; o Chrome/Edge con iOS 16.4+). Si
+  el icono sale mal, borrar el acceso y volver a añadirlo.
+- **Android**: Chrome → ⋮ → *Instalar aplicación*. Si no aparece, comprobar que la web carga por
+  HTTPS y que no está ya instalada.
+- **No se actualiza**: Perfil → *Acerca de la app* → *Buscar actualizaciones* → *Actualizar*. En
+  último caso cerrar todas las ventanas de la app y abrirla de nuevo.
+- **«No se pudo abrir esta pantalla»**: se publicó una versión mientras la app estaba abierta, o
+  falla la conexión. *Reintentar* (o Perfil → *Buscar actualizaciones* → *Actualizar*).
+- **«Esta pantalla no está guardada en el dispositivo»**: sin conexión y esa pantalla nunca se abrió
+  en ese teléfono (o la app aún no estaba instalada del todo). Abrirla una vez con conexión.
+- **Datos borrados sin conexión**: el navegador puede liberar espacio. Perfil → *Datos en este
+  dispositivo* → *Proteger*; instalar la app ayuda.
 
 ## Recuperar el servicio tras una incidencia
 1. ¿Proyecto Supabase pausado? Panel → reactivar (ocurre tras 7 días sin uso).

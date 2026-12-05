@@ -1,13 +1,13 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-11**
+**Última actualización: 2026-12-05**
 
 ## Fase actual
-Fases 0–7, **8a** y **8b** completadas (https://kitchflow.pages.dev): base, inventario,
+Fases 0–8 completadas (https://kitchflow.pages.dev): base, inventario,
 proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades
-(FEFO) + alérgenos, mermas, recetario, horarios, estadísticas, centro de notificaciones y
-**trabajo sin conexión**.
-Siguiente: **fase 8c** — instalación, actualizaciones y compatibilidad.
+(FEFO) + alérgenos, mermas, recetario, horarios, estadísticas, centro de notificaciones, trabajo sin
+conexión e **instalación, actualizaciones y compatibilidad**.
+Siguiente: **fase 9** — preparación de producción.
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -75,10 +75,27 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   solo con la sesión de la misma persona; referencia de concurrencia (versión de stock, revisión
   por fila) y recibos por operación en servidor; marcas «Pendiente de enviar» / «Conflicto» /
   «No enviado», barra global y página `/sync`; aviso al cerrar sesión con cambios sin enviar.
+- **Fase 8c — Instalación, actualizaciones y compatibilidad** (sin migración): instrucciones de
+  instalación según el navegador (Safari/Chrome en iPhone, Chrome/Samsung/Firefox en Android,
+  escritorio, aviso dentro de Instagram/WhatsApp); actualizaciones controladas (se descargan solas,
+  se aplican cuando la persona quiere y nunca durante un guardado, también desde otra pestaña;
+  búsqueda cada hora y al volver a la app; «Más tarde» = 4 h); Perfil → *Acerca de la app* con
+  versión, fecha, «Buscar actualizaciones» y protección de los datos del dispositivo; mensaje claro
+  en navegadores demasiado antiguos (`public/compat.js`); pantalla no guardada sin conexión con
+  mensaje propio; `launch_handler` *focus-existing*; pruebas en WebKit real (`npm run test:compat`)
+  y Firefox en CI; `docs/COMPATIBILITY.md`, guía de instalación, solución de problemas y
+  publicación/vuelta atrás.
 
-## Últimas pruebas (2026-12-11)
-- Unitarias + base de datos/seguridad (PGlite) 279 ✓ · E2E 249 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003–0012 aplicadas en Supabase (Postgres 17).
+## Últimas pruebas (2026-12-05)
+- Unitarias + base de datos/seguridad (PGlite) 285 ✓ · E2E Chromium 261 ✓ (3 perfiles) ·
+  **WebKit (motor de Safari) 40 ✓** (2 omitidas: Playwright no simula la API tras el Service
+  Worker fuera de Chromium) · build ✓.
+- La prueba completa encontró que, en la primera visita, «Buscar actualizaciones» tomaba la
+  instalación inicial como versión nueva (esperaba hasta 30 s) → corregido.
+- Firefox de Playwright: Windows bloquea su ejecutable en este equipo → se prueba solo en CI.
+- Migraciones 0003–0012 aplicadas en Supabase (Postgres 17); la fase 8c no tiene migración.
+- Revisión visual en móvil claro/oscuro de Perfil → *Acerca de la app* y del mensaje de navegador
+  antiguo: el mensaje salía en claro con el móvil en oscuro → ahora sigue el tema del sistema.
 - Las pruebas de BD van con 2 procesos a la vez: con más, el equipo agotaba la memoria
   comprometida de Windows (cada PGlite reserva mucha memoria WebAssembly).
 - Capturas en móvil claro/oscuro de inventario sin conexión, cambios pendientes y conflicto:
@@ -100,6 +117,14 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de estado.
 
 ## Revisiones Codex
+
+**Fase 8c — instalación y actualizaciones** (4 hallazgos: 2 altos, 2 medios; corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | Aplicar la actualización en una pestaña recargaba las demás aunque estuvieran guardando | Cada pestaña recarga solo cuando no tiene guardados en curso (`onNeedReload` + espera) |
+| 2 | Alta | Recargar sola al fallar la carga de una pantalla podía cortar un guardado o entrar en bucle | Sin recarga automática: pantalla de error con «Recargar» desactivado mientras se guarda |
+| 3 | Media | `navigate-existing` al abrir un enlace podía descartar un formulario a medias | `focus-existing` (enfoca la ventana abierta sin navegar) |
+| 4 | Media | Un fallo al buscar actualizaciones se mostraba como «Ya tienes la última versión» | Resultado `failed` con su propio mensaje |
 
 **Fase 8b — sin conexión** (9 hallazgos: 5 altos, 4 medios; sin escalada entre restaurantes; corregidos):
 | # | Sev. | Hallazgo | Corrección |
@@ -234,11 +259,14 @@ Segunda pasada sobre las correcciones (9 hallazgos más: 4 altos, 5 medios; corr
 - Probar en real el alta de un empleado por invitación y el reseteo con código (Edge Functions).
 - Impeccable: revisión final de diseño (finish reviewer) y `DESIGN.md`.
 - Propietario: rotar la clave secreta de Supabase que se pegó en el chat (Settings → API Keys).
+- Propietario: instalar la app en un iPhone y un Android reales (Perfil → *Instalar la app*) y
+  comprobar que al publicar una versión nueva aparece el aviso de actualización.
 - Propietario: probar sin conexión en el móvil real (modo avión): marcar stock, pasos y una
   temperatura, volver a conectar y ver que se envían.
 
 ## Problemas conocidos
-- E2E de iPhone usan Chromium con perfil de iPhone (no WebKit); prueba en iPhone real pendiente.
+- WebKit en Playwright no es Safari de iOS: la prueba en iPhone real sigue pendiente.
+- iOS: sin aviso de instalación nativo ni Background Sync (ver `docs/COMPATIBILITY.md`).
 - Concurrencia real multi-sesión no probada (PGlite usa una conexión); razonada con bloqueos de fila.
 
 ## Siguiente acción
@@ -248,4 +276,5 @@ Segunda pasada sobre las correcciones (9 hallazgos más: 4 altos, 5 medios; corr
 3. Propietario: crear 2–3 recetas reales (una base como subreceta), escalarlas y revisar sus
    alérgenos; probar el modo cocina en el móvil durante un servicio.
 4. Propietario: probar en modo avión los cambios rápidos y su envío al volver la conexión.
-5. Claude: fase 8c — instalación, actualizaciones y compatibilidad.
+5. Propietario: instalar la app en el móvil y comprobar el aviso de versión nueva.
+6. Claude: fase 9 — preparación de producción.

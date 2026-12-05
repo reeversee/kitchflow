@@ -8,14 +8,15 @@ test.describe('inventory', () => {
     const pill = page.getByRole('button', { name: /Cebolla: Suficiente/ })
     await pill.click()
     await expect(page.getByRole('button', { name: /Cebolla: Queda poco/ })).toBeVisible()
-    expect(products.find((p) => p.id === 'p-cebolla')?.quick_status).toBe('low')
+    // The pill changes at once (optimistic); the write reaches the server just after.
+    await expect.poll(() => products.find((p) => p.id === 'p-cebolla')?.quick_status).toBe('low')
 
     await page.getByRole('button', { name: 'Deshacer' }).click()
     await expect(page.getByRole('button', { name: /Cebolla: Suficiente/ })).toBeVisible()
-    const rpcCalls = calls.filter((c) => c.path === '/rest/v1/rpc/set_quick_status')
-    expect(rpcCalls).toHaveLength(2)
+    const rpcCalls = () => calls.filter((c) => c.path === '/rest/v1/rpc/set_quick_status')
+    await expect.poll(() => rpcCalls().length).toBe(2)
     // Every write carries a unique operation id (idempotency).
-    const ops = rpcCalls.map((c) => (c.body as { p_operation_id: string }).p_operation_id)
+    const ops = rpcCalls().map((c) => (c.body as { p_operation_id: string }).p_operation_id)
     expect(new Set(ops).size).toBe(2)
   })
 

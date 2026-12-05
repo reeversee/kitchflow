@@ -12,6 +12,7 @@ import {
   SegmentedControl,
 } from '@/components/ui'
 import { useToast } from '@/components/ui/Toast'
+import { AboutApp } from '@/components/system/AboutApp'
 import { InstallHelp } from '@/components/system/InstallHelp'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useOffline } from '@/features/offline/OfflineProvider'
@@ -114,6 +115,10 @@ export function ProfilePage() {
         <div id="install" className="p-4">
           <InstallHelp />
         </div>
+      </Section>
+
+      <Section title={t('about.title')}>
+        <AboutApp />
       </Section>
 
       <Section title={t('profile.joinAnother')} description={t('profile.joinAnotherHint')}>

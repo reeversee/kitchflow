@@ -95,7 +95,7 @@ están marcadas **[Propietario]**.
   `#D81B60` (4,95:1 con texto blanco); el texto fucsia en claro usa `#C2185B` y en oscuro `#F472B6`.
   Éxito/aviso oscurecidos para pasar 4,5:1 sobre sus fondos suaves.
 
-### 2026-12-10 · Notificaciones internas, sin cron ni Web Push (por ahora)
+### 2026-12-05 · Notificaciones internas, sin cron ni Web Push (por ahora)
 - Los **eventos** (lectura fuera de rango, incidencia nueva/asignada/resuelta, tarea asignada,
   cambio de horario) se guardan con disparadores en la misma transacción. Las **situaciones**
   (agotados, stock bajo, por pedir, pedidos con retraso, caducidades, tareas vencidas, mis
@@ -108,7 +108,7 @@ están marcadas **[Propietario]**.
   y en iPhone solo funciona con la PWA instalada (iOS 16.4+); la especificación pide no prometer
   entregas que no se pueden garantizar. Se reevaluará cuando el uso real lo pida.
 
-### 2026-12-11 · Sin conexión: cola local con referencia de concurrencia (no «gana el último»)
+### 2026-12-05 · Sin conexión: cola local con referencia de concurrencia (no «gana el último»)
 - Solo se encolan las acciones rápidas del servicio (estado de stock, pasos de checklist,
   elaboraciones, temperaturas, mermas). Recuentos exactos, correcciones y fichas exigen conexión:
   aplicarlos tarde sobre un valor que ha cambiado daría datos falsos.
@@ -128,3 +128,17 @@ están marcadas **[Propietario]**.
   APPCC importa cuándo se midió; `created_at` del servidor delata cualquier retraso.
 - Sin Background Sync del Service Worker: no existe en iPhone. El envío ocurre con la app abierta
   (al volver la conexión o a primer plano).
+
+### 2026-12-05 · Instalación, actualizaciones y compatibilidad (fase 8c)
+- Actualizaciones siempre a elección de la persona (aviso + Perfil), nunca automáticas en mitad
+  del servicio, y bloqueadas mientras se guarda algo. Los cambios sin enviar viven en IndexedDB y
+  sobreviven a la recarga.
+- Mínimos: iOS 16.4, Chrome/Edge 111, Firefox 128, Samsung 22 (los fija Tailwind 4 y el JS que
+  usamos). Por debajo, aviso claro en vez de app rota; no se añaden polyfills (más peso para todos
+  por una minoría que puede actualizar gratis).
+- Instrucciones por navegador detectado por *user agent* solo para la ayuda de instalación, nunca
+  para activar o desactivar funciones (eso se comprueba con la capacidad real).
+- Sin imágenes de arranque específicas de iOS (~20 tamaños que mantener): la propia app pinta su
+  pantalla de carga al instante.
+- WebKit real en las pruebas (y Firefox en CI). Firefox no puede ejecutarse en el PC del
+  propietario (Windows lo bloquea); no se toca esa protección.

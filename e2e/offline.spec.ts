@@ -166,7 +166,11 @@ test.describe('working without connection', () => {
     expect(ops.prep[0]).toMatchObject({ status: 'pending', quantity_done: 0 })
   })
 
-  test('signing out with unsent changes warns first', async ({ page, context }) => {
+  test('signing out with unsent changes warns first', async ({ page, context, browserName }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'needs the service worker (mocking through it: Chromium only)',
+    )
     await mockSupabase(page, cook, { signedIn: true })
     await page.goto('/inventory')
     // A returning user: the app (all its screens) is served by the service worker.
@@ -199,7 +203,12 @@ test.describe('working without connection', () => {
   test('opening the app without connection shows the last data saved on the device', async ({
     page,
     context,
+    browserName,
   }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'needs the service worker (mocking through it: Chromium only)',
+    )
     await mockSupabase(page, cook, { signedIn: true })
     await page.goto('/inventory')
     await expect(page.getByRole('button', { name: /Cebolla: Suficiente/ })).toBeVisible()

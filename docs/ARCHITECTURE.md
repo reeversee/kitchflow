@@ -49,8 +49,21 @@
 
 ### PWA
 - `vite-plugin-pwa` (Workbox `generateSW`), `registerType: 'prompt'`: la nueva versión espera a
-  que el usuario pulse "Actualizar" (no se pierden formularios a medias). Comprobación de
-  actualización cada hora mientras la app está abierta.
+  que el usuario pulse "Actualizar" (no se pierden formularios a medias). `UpdateProvider`
+  (`src/components/system/AppUpdates.tsx`) comprueba cada hora y al volver a primer plano (máx.
+  cada 15 min); «Más tarde» pospone 4 h; no se aplica mientras hay una mutación en curso, y cada
+  pestaña abierta solo recarga cuando terminan sus propios guardados (`onNeedReload`). Perfil →
+  *Acerca de* muestra versión (`package.json`, fijada en el build) y permite buscar y aplicar.
+- Tras un despliegue, una pantalla de la versión anterior puede no encontrar su código. No se
+  recarga sola (podría cortar un guardado o entrar en bucle con mala conexión): la página de error
+  lo explica («no se pudo abrir» / «no guardada sin conexión») y *Reintentar* espera a que no haya
+  guardados en curso.
+- `public/compat.js` (antes que la app) muestra un aviso si el navegador es demasiado antiguo y
+  evita arrancar una app rota (ver `docs/COMPATIBILITY.md`).
+- Instalación: instrucciones por navegador (`src/lib/platform.ts`), aviso nativo donde existe
+  (`beforeinstallprompt`), detección de modo instalado y `appinstalled`. Manifest con
+  `launch_handler` (reabrir enfoca la ventana existente). Almacenamiento persistente pedido
+  automáticamente si está instalada (salvo Firefox, que pregunta) o desde Perfil.
 - Precache del "app shell" (JS/CSS/HTML/iconos/fuente latina). Las respuestas de la API **no** se
   cachean en el Service Worker: los datos sin conexión van en IndexedDB por usuario (ver abajo)
   para poder borrarse al cerrar sesión.

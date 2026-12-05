@@ -4,7 +4,9 @@
 npm run check        # typecheck + lint + formato + unit + db + build (antes de cada commit)
 npm run test:unit    # Vitest + Testing Library (jsdom)
 npm run test:db      # migraciones + RLS sobre PGlite (sin Docker)
-npm run test:e2e     # Playwright: build --mode e2e + preview + API simulada
+npm run test:e2e     # Playwright: build --mode e2e + preview + API simulada (Chromium)
+npm run test:compat  # las pruebas clave en WebKit (Safari) y Firefox reales (Firefox solo en CI)
+COMPAT=1 npx playwright test --project=webkit --workers=1   # en el PC del propietario: varios WebKit a la vez agotan la memoria
 SCREENS=1 npx playwright test screens --project=mobile --project=desktop   # capturas de diseño
 ```
 
@@ -16,6 +18,7 @@ SCREENS=1 npx playwright test screens --project=mobile --project=desktop   # cap
 | Base de datos / seguridad | `supabase/tests/*.test.ts` | aplica **todas** las migraciones sobre PGlite con un shim de Supabase (roles `anon`/`authenticated`/`service_role`, `auth.uid()` desde claims, privilegios por defecto de Supabase). Aislamiento entre restaurantes, escalada de privilegios, escrituras directas bloqueadas, invitaciones (uso único, caducadas, revocadas, multiuso, reutilización, fuerza bruta), bajas, reseteos (autoridad, revalidación, dos fases, códigos concurrentes) |
 | Validación Edge | `supabase/tests/validation.test.ts` | normalización de códigos, correo, contraseña, payloads |
 | End-to-end | `e2e/*.spec.ts` | bienvenida → login → dashboard; credenciales erróneas; alta por invitación (enlace con `#código`); código inválido; admin crea invitación; usuario sin restaurante; cambio a italiano; módulo en desarrollo honesto; 404. En **Pixel 7, iPhone 14 (motor Chromium) y escritorio 1440 px** |
+| Compatibilidad | `e2e/compat.spec.ts` + `npm run test:compat` | navegador demasiado antiguo (mensaje en vez de app rota), versión y búsqueda de actualizaciones, pantalla no guardada sin conexión, instrucciones dentro de Instagram/WhatsApp; acceso, inventario, tareas, APPCC y sin conexión en **WebKit real** (y Firefox en CI). Ver `docs/COMPATIBILITY.md` |
 
 ### Por qué PGlite
 Decisión del propietario: sin Docker. PGlite es Postgres real compilado a WASM; las políticas RLS,
@@ -46,11 +49,12 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 | 2026-12-03 (fase 3) | Unit 21 ✓ · DB 63 ✓ · E2E 51 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-04 (fase 4) | Unit 25 ✓ · DB 88 ✓ · E2E 69 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-04 (fase 5) | Unit 26 ✓ · DB 100 ✓ · E2E 84 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
-| 2026-12-05 (fase 6a) | Unit 41 ✓ · DB 120 ✓ · E2E 105 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
-| 2026-12-05 (fase 6b) | Unit + DB 179 ✓ (21 ficheros) · E2E 129 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
-| 2026-12-07 (fase 7b) | Unit + DB 212 ✓ (25 ficheros) · E2E 174 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
-| 2026-12-08 (fase 7c) | Unit + DB 225 ✓ (27 ficheros) · E2E 195 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
-| 2026-12-09 (fase 7d) | Unit + DB 233 ✓ (29 ficheros) · E2E 210 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
-| 2026-12-11 (fase 8b) | Unit + DB 279 ✓ (34 ficheros; BD con 2 procesos) · E2E 249 ✓ (3 perfiles, incl. sin conexión con `setOffline`) · build ✓ · lint/format/typecheck ✓ |
-| 2026-12-10 (fase 8a) | Unit + DB 248 ✓ (31 ficheros; BD con 4 procesos a la vez para no agotar memoria) · E2E 222 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
-| 2026-12-06 (fase 7a) | Unit + DB 192 ✓ (23 ficheros) · E2E 147 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-04 (fase 6a) | Unit 41 ✓ · DB 120 ✓ · E2E 105 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-04 (fase 6b) | Unit + DB 179 ✓ (21 ficheros) · E2E 129 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-04 (fase 7a) | Unit + DB 192 ✓ (23 ficheros) · E2E 147 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-04 (fase 7b) | Unit + DB 212 ✓ (25 ficheros) · E2E 174 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-04 (fase 7c) | Unit + DB 225 ✓ (27 ficheros) · E2E 195 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-04 (fase 7d) | Unit + DB 233 ✓ (29 ficheros) · E2E 210 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-05 (fase 8a) | Unit + DB 248 ✓ (31 ficheros; BD con 4 procesos a la vez para no agotar memoria) · E2E 222 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-05 (fase 8b) | Unit + DB 279 ✓ (34 ficheros; BD con 2 procesos) · E2E 249 ✓ (3 perfiles, incl. sin conexión con `setOffline`) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-05 (fase 8c) | Unit + DB 285 ✓ (36 ficheros) · E2E Chromium 261 ✓ (3 perfiles) · **WebKit 40 ✓** (2 omitidas: necesitan Service Worker) · Firefox solo en CI · build ✓ · lint/format/typecheck ✓ |

@@ -96,10 +96,20 @@ Rellena con los valores del proyecto de **pruebas** y `npm run dev`.
 1. `npm run check` en local (o CI verde en GitHub).
 2. Migraciones nuevas → aplicar en **pruebas** → probar → **copia de seguridad de prod**
    (`docs/BACKUP.md`) → aplicar en **prod**.
-3. Merge a `main` → Cloudflare despliega. Los usuarios ven "Hay una nueva versión".
+3. Subir la versión en `package.json` y `CHANGELOG.md` (se muestra en Perfil → *Acerca de*).
+4. Merge a `main` → Cloudflare despliega. Las apps abiertas lo detectan en menos de una hora (o
+   al volver a primer plano) y muestran "Hay una nueva versión"; nadie se actualiza sin pulsar.
+5. CI: `check`, `e2e` (Chromium) y `compat` (WebKit + Firefox) deben quedar en verde.
 
 ## Rollback
-- Frontend: Cloudflare → proyecto → *Deployments* → despliegue anterior → *Rollback*.
+- Frontend: Cloudflare → proyecto → *Deployments* → despliegue anterior → *Rollback*. Para las apps
+  ya actualizadas, la versión anterior llega como una actualización más (aviso → *Actualizar*). Una
+  pantalla abierta de la versión retirada que no encuentre su código muestra «No se pudo abrir
+  esta pantalla» → *Reintentar*.
+- Los cambios pendientes de enviar sobreviven a actualizaciones y rollbacks (están en IndexedDB y
+  se envían por las mismas funciones del servidor). Si un rollback de base de datos cambia la firma
+  de esas funciones, darán error visible en «Cambios en este dispositivo», nunca se aplican a
+  medias.
 - Base de datos: las migraciones son aditivas; para revertir, migración nueva que deshaga el
   cambio. Si hubo pérdida de datos: restaurar la última copia (`docs/BACKUP.md`) en pruebas,
   verificar y después en producción.

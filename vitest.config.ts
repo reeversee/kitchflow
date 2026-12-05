@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config'
 const alias = { '@': fileURLToPath(new URL('./src', import.meta.url)) }
 
 export default defineConfig({
-  define: { KITCHFLOW_BUILD_ID: JSON.stringify('test') },
+  define: { KITCHFLOW_BUILD_ID: JSON.stringify('test'), KITCHFLOW_VERSION: '"0.0.0-test"' },
   test: {
     projects: [
       {

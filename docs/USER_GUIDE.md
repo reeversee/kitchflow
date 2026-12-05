@@ -4,8 +4,25 @@ Guía breve para el equipo. Se ampliará con cada módulo.
 
 ## Instalar la app en el móvil
 - **iPhone/iPad**: abre el enlace en **Safari** → botón Compartir → *Añadir a pantalla de inicio*.
-- **Android**: abre el enlace en **Chrome** → menú ⋮ → *Instalar aplicación*.
-- **Ordenador**: Chrome o Edge → icono de instalar en la barra de direcciones.
+  (Con iOS 16.4 o posterior también funciona desde Chrome o Edge, en su botón Compartir.)
+- **Android**: abre el enlace en **Chrome** → menú ⋮ → *Instalar aplicación*. Samsung Internet:
+  menú ≡ → *Añadir página a* → *Pantalla de inicio*.
+- **Ordenador**: Chrome o Edge → icono de instalar en la barra de direcciones. Mac con Safari:
+  *Archivo → Añadir al Dock*.
+- Si abriste el enlace desde **WhatsApp o Instagram**, primero ábrelo en Safari o Chrome (menú ⋯
+  → *Abrir en el navegador*): dentro de esas apps no se puede instalar.
+- En **Perfil → Instalar la app** tienes los pasos para tu navegador.
+- Instalada es mejor: se abre a pantalla completa y el teléfono conserva los datos sin conexión.
+- Necesitas iOS 16.4 o posterior, o Chrome/Edge/Firefox actualizados. Si el navegador es demasiado
+  antiguo, la app te lo dice al abrirla.
+
+## Actualizaciones
+- Cuando hay una versión nueva aparece **«Hay una nueva versión disponible»**. Pulsa *Actualizar*
+  cuando te venga bien (nunca se actualiza sola en mitad del servicio). *Más tarde* lo vuelve a
+  recordar en unas horas.
+- Si estabas guardando algo, espera a que termine: el botón se activa solo.
+- Los cambios pendientes de enviar no se pierden al actualizar.
+- En **Perfil → Acerca de la app** ves tu versión y puedes *Buscar actualizaciones*.
 
 ## Entrar por primera vez (empleado)
 1. Tu administrador te da un **código de invitación** (o un enlace que ya lo incluye).

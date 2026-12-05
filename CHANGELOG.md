@@ -2,7 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
-## [0.12.0] — 2026-12-11
+## [0.13.0] — 2026-12-05
+### Añadido
+- **Instalación paso a paso para tu navegador**: Safari y Chrome en iPhone, Chrome, Samsung y
+  Firefox en Android, Safari en Mac, Chrome/Edge en ordenador. Si abres el enlace dentro de
+  WhatsApp o Instagram, te dice que lo abras en Safari o Chrome. Confirma cuando queda instalada.
+- **Perfil → Acerca de la app**: versión, fecha de publicación, *Buscar actualizaciones* y estado
+  de los datos del dispositivo, con *Proteger* para que el navegador no los borre.
+- Aviso claro si el navegador es demasiado antiguo (iOS anterior a 16.4, Chrome/Edge < 111,
+  Firefox < 128) en lugar de una pantalla rota.
+- Pruebas automáticas en el motor real de Safari (WebKit) y en Firefox.
+
+### Cambiado
+- Las actualizaciones se buscan también al volver a la app; *Más tarde* vuelve a avisar a las 4 h
+  y nunca se actualiza mientras se está guardando algo.
+- Al actualizar, cada ventana abierta espera a terminar sus guardados antes de recargarse.
+- Si se publica una versión con la app abierta y una pantalla no puede abrirse, lo explica y deja
+  reintentar; sin conexión, una pantalla que no estaba guardada lo dice claramente.
+- Reabrir la app instalada vuelve a la ventana que ya estaba abierta, sin perder lo que había en
+  pantalla.
+
+## [0.12.0] — 2026-12-05
 ### Añadido
 - **Trabajar sin conexión**: la app guarda en el teléfono una copia de lo que ya habías abierto
   (inventario, tareas, checklists, mise en place, recetas, temperaturas, mermas, caducidades,
@@ -30,7 +50,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
   futura) y la hora real de llegada; el historial y el CSV APPCC muestran «anotada más tarde».
 - Datos del dispositivo separados por persona; se borran al cerrar sesión y caducan a los 7 días.
 
-## [0.11.0] — 2026-12-10
+## [0.11.0] — 2026-12-05
 ### Añadido
 - **Centro de notificaciones**: campana con el número de avisos sin leer (arriba en el móvil, en
   el menú lateral en ordenador) y lista por días (*Hoy*, *Ayer*, *Anteriores*) con la etiqueta
@@ -53,7 +73,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ### Rendimiento
 - El stock por producto se calcula sin sumar antes los saldos de todos los restaurantes.
 
-## [0.10.0] — 2026-12-09
+## [0.10.0] — 2026-12-04
 ### Añadido
 - **Estadísticas** para jefes de cocina y admin (*Más → Estadísticas*): hoy, esta semana, este mes
   o fechas a elegir (hasta un año), con filtros por categoría, zona y proveedor guardados en la
@@ -74,7 +94,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - El CSV neutraliza cualquier texto que pudiera ejecutarse como fórmula (guarda compartida con
   la exportación APPCC).
 
-## [0.9.0] — 2026-12-08
+## [0.9.0] — 2026-12-04
 ### Añadido
 - **Horarios del personal**: turnos, libres, vacaciones y ausencias por persona y día, con
   descanso, partida/puesto y nota; **turnos partidos** (dos tramos) y turnos que **pasan de
@@ -96,7 +116,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
   mientras editabas nunca se pisa (incluso si el día se vació y se volvió a rellenar); copiar
   semana con recibo por operación; horas en minutos exactos, validadas igual en servidor y app.
 
-## [0.8.0] — 2026-12-07
+## [0.8.0] — 2026-12-04
 ### Añadido
 - **Recetario**: fichas con nombre, categoría, descripción, raciones base, rendimiento, tiempos de
   preparación y cocción, ingredientes (producto del inventario, subreceta o texto libre) con
@@ -113,7 +133,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - **Modo cocina**: pantalla completa con letra grande, ingredientes y pasos para ir marcando y la
   pantalla siempre encendida; compartir/copiar como texto e imprimir.
 
-## [0.7.0] — 2026-12-06
+## [0.7.0] — 2026-12-04
 ### Añadido
 - **Mermas**: registrar lo que se tira (producto del inventario en su unidad, o elaboración con
   cualquier unidad), motivo, fecha (hasta 30 días atrás), ubicación, lote opcional y observaciones
@@ -126,7 +146,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
   en el registro.
 - "Registrar merma" desde la ficha de producto.
 
-## [0.6.0] — 2026-12-05
+## [0.6.0] — 2026-12-04
 ### Añadido
 - **Caducidades (lotes, FEFO)**: registrar lotes de productos o elaboraciones con la fecha de la
   etiqueta, distinguiendo *caducidad* (no usar después) y *consumo preferente* (calidad); lista
@@ -138,7 +158,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
   quién y cuándo; filtro por alérgeno.
 - Caducidades en el resumen de tareas del día.
 
-## [0.5.0] — 2026-12-05
+## [0.5.0] — 2026-12-04
 ### Añadido
 - **Temperaturas (APPCC)**: equipos con límites propios y horas de control; controles del día
   (pendiente, con retraso, no hecho); registro rápido en el móvil con botón de signo para
