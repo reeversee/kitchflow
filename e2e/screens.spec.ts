@@ -151,6 +151,61 @@ const shots: {
   { name: 'notifications', path: '/notifications', signedIn: true },
   { name: 'notification-settings', path: '/notifications/settings', signedIn: true },
   {
+    name: 'offline-inventory',
+    path: '/inventory',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByRole('button', { name: /Cebolla: Suficiente/ }).waitFor()
+      await p.context().setOffline(true)
+      await p.getByRole('button', { name: /Cebolla: Suficiente/ }).click()
+      await p.getByText('Guardado en este dispositivo').waitFor()
+    },
+  },
+  {
+    name: 'sync-pending',
+    path: '/inventory',
+    signedIn: true,
+    action: async (p) => {
+      // Returning user: every screen is served by the service worker, also offline.
+      await p.evaluate(async () => {
+        await navigator.serviceWorker.ready
+      })
+      await p.reload()
+      await p.getByRole('button', { name: /Cebolla: Suficiente/ }).waitFor()
+      await p.context().setOffline(true)
+      await p.getByRole('button', { name: /Cebolla: Suficiente/ }).click()
+      await p.getByRole('button', { name: /Solomillo: Queda poco/ }).click()
+      await p.getByRole('status').filter({ hasText: 'pendientes de enviar' }).click()
+      await p.getByRole('heading', { name: 'Pendientes de enviar' }).waitFor()
+    },
+  },
+  {
+    name: 'sync-conflict',
+    path: '/inventory',
+    signedIn: true,
+    action: async (p) => {
+      await p.route('**/rest/v1/rpc/set_quick_status', (route) =>
+        route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify({
+            product_id: 'p-cebolla',
+            status: 'out',
+            quantity: 0,
+            stock_version: 3,
+            replayed: false,
+            conflict: true,
+          }),
+        }),
+      )
+      await p.getByRole('button', { name: /Cebolla: Suficiente/ }).waitFor()
+      await p.context().setOffline(true)
+      await p.getByRole('button', { name: /Cebolla: Suficiente/ }).click()
+      await p.context().setOffline(false)
+      await p.getByRole('status').filter({ hasText: 'revisión' }).click()
+      await p.getByRole('heading', { name: 'Necesitan tu revisión' }).waitFor()
+    },
+  },
+  {
     name: 'reports-filters',
     path: '/reports?period=custom&from=2026-11-01&to=2026-11-30&cat=c-meat',
     signedIn: true,

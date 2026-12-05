@@ -164,6 +164,9 @@ const NotificationSettingsPage = lazy(() =>
     default: m.NotificationSettingsPage,
   })),
 )
+const SyncPage = lazy(() =>
+  import('@/features/offline/SyncPage').then((m) => ({ default: m.SyncPage })),
+)
 const ExpiryPage = lazy(() =>
   import('@/features/expiry/ExpiryPage').then((m) => ({ default: m.ExpiryPage })),
 )
@@ -283,6 +286,7 @@ export const router = createBrowserRouter([
           { path: 'incidents/:id', element: inc(<IncidentDetailPage />) },
           { path: 'notifications', element: s(<NotificationsPage />) },
           { path: 'notifications/settings', element: s(<NotificationSettingsPage />) },
+          { path: 'sync', element: s(<SyncPage />) },
           { path: 'more', element: s(<MorePage />) },
           ...plannedRoutes,
           { path: '*', element: <NotFoundPage /> },

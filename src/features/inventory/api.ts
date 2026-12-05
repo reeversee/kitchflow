@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase'
+import { asUser, supabase } from '@/lib/supabase'
 import { toNumber } from './stock'
 import type {
   Balance,
@@ -198,13 +198,18 @@ export async function setQuickStatus(input: {
   status: StockStatus
   operationId: string
   expectedVersion?: number
+  /** Offline delivery: the token of the person who made the change. */
+  accessToken?: string
 }): Promise<StockResult> {
-  const { data, error } = await supabase.rpc('set_quick_status', {
-    p_product_id: input.productId,
-    p_status: input.status,
-    p_operation_id: input.operationId,
-    p_expected_version: input.expectedVersion ?? null,
-  })
+  const { data, error } = await asUser(
+    supabase.rpc('set_quick_status', {
+      p_product_id: input.productId,
+      p_status: input.status,
+      p_operation_id: input.operationId,
+      p_expected_version: input.expectedVersion ?? null,
+    }),
+    input.accessToken,
+  )
   if (error) throw error
   return normalizeResult(data)
 }

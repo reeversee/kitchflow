@@ -4,13 +4,16 @@ import { useTranslation } from 'react-i18next'
 import { CheckCircle2, TriangleAlert } from 'lucide-react'
 import { Alert, Button, Field, Input, Sheet, Textarea } from '@/components/ui'
 import { useToast } from '@/components/ui/Toast'
+import { useOffline } from '@/features/offline/OfflineProvider'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
 import { rpcErrorCode } from '@/lib/errors'
+import { sig } from '@/features/offline/logic'
 import {
   correctTemperature,
   haccpKeys,
   recordTemperature,
   type Equipment,
+  type RecordResult,
   type TemperatureRecord,
 } from './api'
 import { formatRange, formatTemp, isInRange, parseTemperature } from './slots'
@@ -130,6 +133,7 @@ function RecordForm({ target, onDone }: { target: Target; onDone: () => void }) 
   const queryClient = useQueryClient()
   const { restaurant_id: rid } = useActiveMembership()
   const errorMessage = useHaccpError()
+  const offline = useOffline()
   const eq = target.equipment
   const correcting = target.mode === 'correct'
   const min = correcting ? target.record.min_temp : eq.min_temp
@@ -144,40 +148,62 @@ function RecordForm({ target, onDone }: { target: Target; onDone: () => void }) 
   const [error, setError] = useState<string | null>(null)
   // Same content → same operation id (a retry after a lost response is applied once);
   // different content → a new id (never "operation_conflict" because the user fixed a typo).
-  const op = useRef<{ key: string; id: string } | null>(null)
+  // The time is taken with the id: a reading queued without connection keeps when it was taken.
+  const op = useRef<{ key: string; id: string; at: string } | null>(null)
 
   const value = parseTemperature(raw)
   const inRange = value === null ? null : isInRange(value, min, max)
   const needsAction = inRange === false && !(correcting && target.hasAction)
 
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<RecordResult | { queued: true; in_range: boolean }> => {
       if (value === null) throw new Error('invalid_value')
       if (needsAction && action.trim().length < 3) throw new Error('action_required')
       if (correcting && reason.trim().length < 3) throw new Error('reason_required')
       const key = JSON.stringify([value, action.trim(), notes.trim(), reason.trim()])
-      if (op.current?.key !== key) op.current = { key, id: crypto.randomUUID() }
-      return correcting
-        ? correctTemperature({
-            recordId: target.record.id,
-            value,
-            reason: reason.trim(),
-            operationId: op.current.id,
-            action: needsAction ? action.trim() : null,
-          })
-        : recordTemperature({
-            equipmentId: eq.id,
-            value,
-            operationId: op.current.id,
-            notes: notes.trim() || null,
-            action: needsAction ? action.trim() : null,
-          })
+      if (op.current?.key !== key)
+        op.current = { key, id: crypto.randomUUID(), at: new Date().toISOString() }
+      const { id, at } = op.current
+      // Corrections need the server (they replace a stored reading); new readings can wait.
+      if (correcting)
+        return correctTemperature({
+          recordId: target.record.id,
+          value,
+          reason: reason.trim(),
+          operationId: id,
+          action: needsAction ? action.trim() : null,
+        })
+      const input = {
+        equipmentId: eq.id,
+        value,
+        notes: notes.trim() || null,
+        action: needsAction ? action.trim() : null,
+      }
+      const done = await offline.write(
+        {
+          id,
+          restaurantId: rid,
+          kind: 'temperature',
+          entity: `temperature:${id}`,
+          label: eq.name,
+          detail: formatTemp(value, i18n.language),
+          link: '/haccp',
+          payload: { ...input, measuredAt: at },
+          sig: sig(value),
+          baseSig: sig(null),
+          keys: [haccpKeys.all(rid)],
+        },
+        // Online the server stamps the time itself, as before.
+        (operationId) => recordTemperature({ ...input, operationId }),
+      )
+      return done.queued ? { queued: true, in_range: inRange !== false } : done.value
     },
     onSuccess: (res) => {
-      void queryClient.invalidateQueries({ queryKey: haccpKeys.all(rid) })
+      const saved = 'queued' in res ? t('offline.queued') : t('app.saved')
+      if (!('queued' in res)) void queryClient.invalidateQueries({ queryKey: haccpKeys.all(rid) })
       toast.show(
-        res.in_range ? t('app.saved') : `${t('app.saved')} · ${t('haccp.outOfRange')}`,
-        res.in_range ? undefined : { tone: 'error' },
+        res.in_range ? saved : `${saved} · ${t('haccp.outOfRange')}`,
+        res.in_range ? ('queued' in res ? { tone: 'info' } : undefined) : { tone: 'error' },
       )
       onDone()
     },

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { toNumber } from '@/features/inventory/stock'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
 import { fetchAll } from '@/lib/pages'
-import { supabase } from '@/lib/supabase'
+import { asUser, supabase } from '@/lib/supabase'
 
 export type WasteKind = 'product' | 'preparation'
 export type ReasonCode =
@@ -113,22 +113,31 @@ export interface WasteDraft {
   takeFromStock: boolean
 }
 
-export async function recordWaste(restaurantId: string, id: string, d: WasteDraft) {
-  const { data, error } = await supabase.rpc('record_waste', {
-    p_restaurant_id: restaurantId,
-    p_id: id,
-    p_kind: d.kind,
-    p_product_id: d.productId,
-    p_item_name: d.itemName,
-    p_quantity: d.quantity,
-    p_unit_id: d.unitId,
-    p_reason_id: d.reasonId,
-    p_location_id: d.locationId,
-    p_occurred_on: d.occurredOn,
-    p_notes: d.notes,
-    p_lot_id: d.lotId,
-    p_take_from_stock: d.takeFromStock,
-  })
+export async function recordWaste(
+  restaurantId: string,
+  id: string,
+  d: WasteDraft,
+  /** Offline delivery: the token of the person who recorded it. */
+  accessToken?: string,
+) {
+  const { data, error } = await asUser(
+    supabase.rpc('record_waste', {
+      p_restaurant_id: restaurantId,
+      p_id: id,
+      p_kind: d.kind,
+      p_product_id: d.productId,
+      p_item_name: d.itemName,
+      p_quantity: d.quantity,
+      p_unit_id: d.unitId,
+      p_reason_id: d.reasonId,
+      p_location_id: d.locationId,
+      p_occurred_on: d.occurredOn,
+      p_notes: d.notes,
+      p_lot_id: d.lotId,
+      p_take_from_stock: d.takeFromStock,
+    }),
+    accessToken,
+  )
   if (error) throw error
   return data as string
 }

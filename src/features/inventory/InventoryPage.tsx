@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boxes, ClipboardCheck, Plus, Search, Settings2, Star, X } from 'lucide-react'
 import { Alert, Button, Chip, EmptyState, IconButton, ListSkeleton } from '@/components/ui'
+import { NotCachedOffline, notCachedOffline, SyncMark } from '@/features/offline/SyncStatus'
 import { useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { cn } from '@/lib/cn'
 import {
@@ -209,6 +210,8 @@ export function InventoryPage() {
 
       {products.isLoading || catalog.isLoading ? (
         <ListSkeleton rows={6} />
+      ) : notCachedOffline(products) ? (
+        <NotCachedOffline />
       ) : products.isError ? (
         <Alert tone="danger" title={t('states.errorTitle')}>
           <Button variant="ghost" size="sm" onClick={() => void products.refetch()}>
@@ -390,6 +393,7 @@ function ProductRow({
           <span className="truncate">{product.name}</span>
         </span>
         {subtitle && <span className="truncate text-sm text-muted">{subtitle}</span>}
+        <SyncMark state={product.sync} className="mt-1 self-start" />
       </Link>
       {product.tracking_mode === 'quick' ? (
         <StatusPill

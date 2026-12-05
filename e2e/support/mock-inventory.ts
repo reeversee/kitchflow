@@ -13,6 +13,8 @@ export interface MockProduct {
   quick_status: 'ok' | 'low' | 'out' | 'unknown'
   quantity: number
   counted: boolean
+  /** stock_version on the "server" (default 1). */
+  version?: number
 }
 
 export const UNITS = [
@@ -146,13 +148,15 @@ function row(p: MockProduct) {
     purchase_factor: null,
     notes: null,
     quick_status: p.quick_status,
-    stock_version: 1,
+    stock_version: p.version ?? 1,
     last_reviewed_at: null,
     last_reviewed_by: null,
     archived_at: null,
     updated_at: new Date().toISOString(),
   }
 }
+
+const appliedOps = new Set<string>()
 
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
@@ -233,17 +237,23 @@ export async function handleInventory(
   if (path === '/rest/v1/profiles') return (json(route, []), true)
   if (path === '/rest/v1/rpc/set_quick_status') {
     const p = products.find((x) => x.id === body?.p_product_id)!
-    p.quick_status = body?.p_status as MockProduct['quick_status']
-    return (
+    const result = (extra: Record<string, unknown>) =>
       json(route, {
         product_id: p.id,
         status: statusOf(p),
         quantity: 0,
-        stock_version: 2,
-        replayed: false,
-      }),
-      true
-    )
+        stock_version: p.version ?? 1,
+        ...extra,
+      })
+    // Same operation again (lost response): the first result, nothing applied twice.
+    if (appliedOps.has(String(body?.p_operation_id))) return (result({ replayed: true }), true)
+    const expected = body?.p_expected_version
+    if (expected !== null && expected !== undefined && expected !== (p.version ?? 1))
+      return (result({ replayed: false, conflict: true }), true)
+    appliedOps.add(String(body?.p_operation_id))
+    p.quick_status = body?.p_status as MockProduct['quick_status']
+    p.version = (p.version ?? 1) + 1
+    return (result({ replayed: false }), true)
   }
   if (path === '/rest/v1/rpc/record_stock_movement') {
     const p = products.find((x) => x.id === body?.p_product_id)!

@@ -52,8 +52,40 @@
   que el usuario pulse "Actualizar" (no se pierden formularios a medias). Comprobación de
   actualización cada hora mientras la app está abierta.
 - Precache del "app shell" (JS/CSS/HTML/iconos/fuente latina). Las respuestas de la API **no** se
-  cachean en el Service Worker: el modo offline de datos irá en IndexedDB por usuario/restaurante
+  cachean en el Service Worker: los datos sin conexión van en IndexedDB por usuario (ver abajo)
   para poder borrarse al cerrar sesión.
+
+### Sin conexión (`src/features/offline`)
+- **Base local por usuario** (Dexie, `kitchflow-u-<userId>`): tabla `cache` (copia
+  deshidratada de TanStack Query, solo raíces útiles en cocina: inventario, tareas, recetas,
+  APPCC, mermas, caducidades, alérgenos, horarios, contexto) y tabla `outbox` (cambios sin enviar).
+- **Arranque**: `OfflineProvider` (entre Auth y Restaurant) abre la base y rehidrata la caché
+  antes de pintar la app (con tiempo máximo), así que sin conexión se ve lo último cargado. La
+  copia se guarda 2 s después de cada carga y al pasar a segundo plano; caduca a los 7 días y se
+  descarta si cambia la versión de la app (`KITCHFLOW_BUILD_ID`). `gcTime` 24 h.
+- **Escrituras** (`useOffline().write`): primero online con el mismo id de operación; si no hay
+  conexión, si ya hay un cambio esperando para lo mismo o si la conexión falla a mitad, va a la
+  cola. Si la conexión falla a mitad, el cambio se encola con el mismo id y como «quizá enviado»
+  (el servidor lo reconoce si llegó). Un cambio nuevo sobre lo mismo sustituye al que espera
+  **conservando la referencia original** (versión/revisión que vio la persona); volver al estado
+  inicial antes de enviar lo elimina, pero solo si nunca se intentó enviar.
+  Las mutaciones usan `networkMode: 'always'` (las que no admiten cola fallan al momento).
+- **Envío**: en orden, uno a la vez por usuario (`navigator.locks` entre pestañas), al volver la
+  conexión, al volver a primer plano, tras refrescar la sesión y cada 15 s si hay algo esperando.
+  Antes de cada cambio se comprueba que la sesión sigue siendo de la misma persona y la petición
+  sale con su token (`asUser`). Cambios de más de 21 días no se envían (solo descartar). Cada envío se
+  «reclama» en una transacción (pasa a «enviando», cuenta el intento) y su resultado solo se
+  aplica si la fila sigue en la misma revisión local (`rev`): una edición o un descarte hechos
+  mientras viajaba nunca se pierden ni se confirman por error. Lo que quedó «enviando» (pestaña
+  cerrada) vuelve a la cola al empezar la siguiente pasada, dentro del bloqueo.
+  Error de red/JWT → reintento con espera creciente (2 s … 5 min); `stale_version`/conflicto →
+  «Conflicto» (la persona decide: aplicar sin referencia o descartar); otro error → «No enviado»
+  con motivo traducido. Al llegar se invalidan las consultas afectadas.
+- **Pantalla**: la caché guarda siempre los valores del servidor; lo pendiente se superpone al
+  mostrar (inventario, pasos de checklist, elaboraciones) con la marca «Pendiente de enviar»;
+  barra global bajo la cabecera y página `/sync` para revisar, reintentar, aplicar o descartar.
+- Solo con conexión: recuentos exactos de stock, correcciones de temperatura, crear/editar
+  fichas y todo lo administrativo.
 - Manifest con iconos normales y maskable, `apple-touch-icon`, `viewport-fit=cover` y safe areas.
 
 ### Rendimiento

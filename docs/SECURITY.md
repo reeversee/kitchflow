@@ -12,7 +12,7 @@ los riesgos aceptados y cómo revisar cambios.
 | Jefe de cocina | Intentar actos administrativos o tomar cuentas | Sin permisos de admin; reseteo solo de cocineros **exclusivos de su restaurante** |
 | Admin de un restaurante | Intentar afectar a otro restaurante o a cuentas compartidas | Reseteo bloqueado para cuentas con acceso a otros restaurantes u operadores (`reset_requires_operator`) |
 | Empleado dado de baja | Seguir accediendo | Membresía `removed` ⇒ RLS deniega al instante; códigos de reseteo invalidados |
-| Dispositivo compartido | Ver datos del usuario anterior | Cierre de sesión vacía caché de consultas y preferencias por usuario (fase 8: IndexedDB por usuario) |
+| Dispositivo compartido | Ver datos del usuario anterior | Cierre de sesión vacía la caché en memoria, las preferencias y la base local de esa persona (IndexedDB `kitchflow-u-<id>`); si la sesión termina sin cerrar sesión (acceso revocado) se borran las copias de lectura de todos |
 
 ## Controles implementados (fase 2)
 - **RLS en todas las tablas** con políticas explícitas; las tablas sensibles no tienen ninguna
@@ -43,6 +43,35 @@ los riesgos aceptados y cómo revisar cambios.
 - **Cabeceras** (`public/_headers`): CSP estricta (`script-src 'self'`, `connect-src` solo
   Supabase), `frame-ancestors 'none'`, HSTS, nosniff, Referrer-Policy, Permissions-Policy.
 
+## Sin conexión (fase 8b)
+- **Una base local por persona** (`kitchflow-u-<userId>`): copia de lectura de las consultas y
+  cola de cambios. Nada se comparte entre personas del mismo dispositivo. La copia caduca a los
+  7 días y no la lee una versión nueva de la app.
+- **Cerrar sesión** borra la base de esa persona (avisando antes si hay cambios sin enviar). Si la
+  sesión termina sola (p. ej. baja o reseteo), se borran las copias de lectura de todos y la cola
+  queda para cuando esa misma persona vuelva a entrar.
+- **La cola solo se envía con la sesión viva de su dueño** (`getSession()` debe devolver el mismo
+  usuario); al abrir sin conexión con el token caducado, la sesión guardada solo sirve para saber
+  quién usa el dispositivo y mostrar su copia: no da acceso a nada en el servidor.
+- **El servidor decide**: los cambios llegan por las mismas RPC que online (permisos, restaurante
+  del recurso, día cerrado, lista cancelada…) y son idempotentes por id de operación; llevan la
+  referencia de lo que vio la persona (versión de stock; `revision` del paso o de la elaboración,
+  que solo sube por trigger y nunca vuelve atrás aunque el estado sí) y el servidor responde
+  `stale_version`/conflicto si otro lo cambió: nunca se pisa en silencio. Pasos y elaboraciones
+  guardan un recibo por operación (`private.operation_receipts`, sin acceso de clientes, 30 días):
+  un reintento tras una respuesta perdida no hace nada aunque alguien lo haya cambiado después, y
+  un id reutilizado con otro contenido o por otra persona se rechaza (`operation_conflict`).
+- **Cada envío lleva el token de su dueño** (cabecera `Authorization` fijada con `asUser`), no la
+  sesión que tenga el cliente en ese instante: un cambio de cuenta a mitad de cola no puede
+  enviar cambios de una persona como otra.
+- **Caducidad**: la app no envía cambios de más de 21 días (solo se pueden descartar); los recibos
+  del servidor duran 60, así que un reintento nunca llega cuando el servidor ya lo olvidó.
+- **Cerrar sesión** borra primero la caché y la base local (máximo 3 s) y después la sesión; no
+  depende de la red.
+- **Lecturas de temperatura tardías**: se guarda la hora de la medición del dispositivo (máximo
+  24 h atrás, nunca futura; 5 min de margen de reloj) y `created_at` sigue siendo la hora del
+  servidor, así que un registro tardío siempre se distingue en auditoría.
+
 ## Revisión independiente
 - 2026-12-03 · Codex (solo lectura) revisó migración, Edge Functions y cliente. 8 hallazgos:
   7 corregidos con pruebas de regresión (reseteo entre restaurantes, revalidación al canjear,
@@ -61,6 +90,10 @@ los riesgos aceptados y cómo revisar cambios.
    Si se sospecha compromiso, dar de baja la membresía (efecto inmediato) y reactivar después.
 4. **Rate limiting basado en IP** puede compartir límite entre empleados tras la misma IP del
    restaurante: límites holgados (20 fallos/15 min) para no bloquear uso legítimo.
+5. **Hora de medición declarada por el dispositivo** (lecturas sin conexión): alguien podría
+   anotar una lectura con hasta 24 h de retraso como si fuera de su hora. Mitigación: `created_at`
+   del servidor queda junto a `measured_at` (la diferencia es visible) y no se aceptan horas
+   futuras ni de más de un día.
 
 ## Lista de comprobación para cada cambio
 - [ ] ¿Tabla nueva? RLS activado, revocar privilegios por defecto, políticas explícitas, pruebas por rol y entre restaurantes.

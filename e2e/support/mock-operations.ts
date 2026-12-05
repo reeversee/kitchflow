@@ -51,6 +51,7 @@ const item = (
   issue_note: null,
   done_by: null,
   done_at: null,
+  revision: 0,
   ...extra,
 })
 
@@ -115,6 +116,7 @@ export function demoOps(): OpsState {
         notes: null,
         completed_by: null,
         completed_at: null,
+        revision: 0,
       },
     ],
   }
@@ -202,7 +204,10 @@ export async function handleOps(route: Route, s: OpsState): Promise<boolean> {
       !body?.p_issue_note
     )
       return (json(route, { code: '22023', message: 'issue_note_required' }, 400), true)
+    if (typeof body?.p_expected_revision === 'number' && body.p_expected_revision !== it.revision)
+      return (json(route, { code: '40001', message: 'stale_version' }, 409), true)
     Object.assign(it, {
+      revision: Number(it.revision ?? 0) + 1,
       done: body?.p_done,
       value_number: body?.p_value_number,
       result: body?.p_result,
@@ -211,7 +216,10 @@ export async function handleOps(route: Route, s: OpsState): Promise<boolean> {
       done_by: body?.p_done ? 'u-me' : null,
     })
     const remaining = recompute(run)
-    return (json(route, { remaining, status: run.status }), true)
+    return (
+      json(route, { remaining, status: run.status, replayed: false, revision: it.revision }),
+      true
+    )
   }
   if (path === '/rest/v1/rpc/cancel_run') return (json(route, null), true)
   if (path === '/rest/v1/prep_tasks') {
@@ -221,6 +229,7 @@ export async function handleOps(route: Route, s: OpsState): Promise<boolean> {
         quantity_done: 0,
         status: 'pending',
         template_id: null,
+        revision: 0,
         ...body,
       })
       return (json(route, null, 201), true)
@@ -236,10 +245,19 @@ export async function handleOps(route: Route, s: OpsState): Promise<boolean> {
   if (path === '/rest/v1/prep_templates') return (json(route, null, 201), true)
   if (path === '/rest/v1/rpc/set_prep_progress') {
     const p = s.prep.find((x) => x.id === body?.p_task_id)!
-    Object.assign(p, { status: body?.p_status, block_reason: body?.p_block_reason ?? null })
+    if (
+      typeof body?.p_expected_revision === 'number' &&
+      body.p_expected_revision !== (p.revision ?? 0)
+    )
+      return (json(route, { code: '40001', message: 'stale_version' }, 409), true)
+    Object.assign(p, {
+      revision: Number(p.revision ?? 0) + 1,
+      status: body?.p_status,
+      block_reason: body?.p_block_reason ?? null,
+    })
     if (body?.p_quantity_done !== null && body?.p_quantity_done !== undefined)
       p.quantity_done = body.p_quantity_done
-    return (json(route, null), true)
+    return (json(route, p.revision), true)
   }
   return false
 }

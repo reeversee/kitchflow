@@ -17,10 +17,31 @@ export interface CsvLabels {
   action: string
   reviewedBy: string
   reviewNote: string
+  recordedLate: string
   superseded: string
   inForce: string
   inRange: string
   outOfRange: string
+}
+
+/** More than this between taking a reading and the server receiving it counts as "late". */
+const LATE_MS = 5 * 60_000
+
+/**
+ * When a reading reached the server long after it was taken (e.g. recorded without connection):
+ * local "YYYY-MM-DD HH:MM" of the arrival, or '' if it was on time. Never hidden in the records.
+ */
+export function recordedLate(
+  r: Pick<TemperatureRecord, 'measured_at' | 'created_at'>,
+  timeZone: string,
+): string {
+  if (!r.created_at) return ''
+  const arrived = new Date(r.created_at)
+  if (arrived.getTime() - new Date(r.measured_at).getTime() <= LATE_MS) return ''
+  const p = localParts(arrived, timeZone)
+  const hh = String(Math.floor(p.minutes / 60)).padStart(2, '0')
+  const mm = String(p.minutes % 60).padStart(2, '0')
+  return `${p.date} ${hh}:${mm}`
 }
 
 /**
@@ -61,6 +82,7 @@ export function buildCsv(input: {
       const action = actionByRoot.get(r.root_id)
       const hh = String(Math.floor(at.minutes / 60)).padStart(2, '0')
       const mm = String(at.minutes % 60).padStart(2, '0')
+      const late = recordedLate(r, input.timeZone)
       return [
         at.date,
         `${hh}:${mm}`,
@@ -76,6 +98,7 @@ export function buildCsv(input: {
         action?.action,
         action?.status === 'reviewed' ? who(action.reviewed_by) : '',
         action?.review_note,
+        late,
       ]
         .map(cell)
         .join(';')
@@ -96,6 +119,7 @@ export function buildCsv(input: {
     l.action,
     l.reviewedBy,
     l.reviewNote,
+    l.recordedLate,
   ]
     .map(cell)
     .join(';')

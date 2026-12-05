@@ -19,6 +19,17 @@ export const supabase = createClient(
   },
 )
 
+/**
+ * Sends a request with a specific person's access token instead of whatever session the client
+ * holds at that moment (offline deliveries: a queued change must never go out as someone else).
+ */
+export function asUser<Q extends { setHeader(name: string, value: string): Q }>(
+  query: Q,
+  accessToken: string | undefined,
+): Q {
+  return accessToken ? query.setHeader('Authorization', `Bearer ${accessToken}`) : query
+}
+
 /** Calls an Edge Function anonymously (join / reset-password). */
 export async function callEdge<T>(name: string, body: Record<string, unknown>): Promise<T> {
   const res = await fetch(`${env.supabaseUrl}/functions/v1/${name}`, {

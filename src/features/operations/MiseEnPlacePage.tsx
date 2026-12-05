@@ -22,6 +22,15 @@ import { formatQuantity, parseQuantityInput } from '@/features/inventory/stock'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { listMembers } from '@/features/team/api'
 import { useProfileNames } from '@/features/team/useProfileNames'
+import { sig, type OutboxOp } from '@/features/offline/logic'
+import { useOffline, useQueued } from '@/features/offline/OfflineProvider'
+import {
+  NotCachedOffline,
+  notCachedOffline,
+  SyncMark,
+  syncStateOf,
+  type SyncState,
+} from '@/features/offline/SyncStatus'
 import { cn } from '@/lib/cn'
 import { rpcErrorCode } from '@/lib/errors'
 import {
@@ -55,6 +64,23 @@ const STATUS_ORDER: Record<PrepStatus, number> = {
   cancelled: 4,
 }
 
+type ShownTask = PrepTask & { sync?: SyncState }
+
+/** Progress recorded on this device but not yet on the server is shown, marked as pending. */
+function overlay(task: PrepTask, op: OutboxOp<'prep_progress'> | undefined): ShownTask {
+  const state = syncStateOf(op)
+  if (!op || !state) return task
+  if (state !== 'pending') return { ...task, sync: state }
+  const p = op.payload
+  return {
+    ...task,
+    status: p.status,
+    quantity_done: p.quantityDone ?? task.quantity_done,
+    block_reason: p.blockReason,
+    sync: state,
+  }
+}
+
 export function MiseEnPlacePage() {
   const { t, i18n } = useTranslation()
   const { timezone } = useActiveMembership()
@@ -63,19 +89,26 @@ export function MiseEnPlacePage() {
   const [day, setDay] = useState<'today' | 'tomorrow'>('today')
   const today = useLocalToday(timezone)
   const date = day === 'today' ? today : addDays(today, 1)
-  const tasks = usePrepTasks(date)
+  const prep = usePrepTasks(date)
+  const { restaurant_id: rid } = useActiveMembership()
+  const queued = useQueued('prep_progress', rid)
+  const shown = useMemo(
+    () => prep.data?.map((x) => overlay(x, queued.get(`prep:${x.id}`))),
+    [prep.data, queued],
+  )
   const zones = useZones()
   const catalog = useCatalog()
   const maps = useCatalogMaps(catalog.data)
-  const [open, setOpen] = useState<PrepTask | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const open = shown?.find((x) => x.id === openId) ?? null
   const [creating, setCreating] = useState(false)
   const lead = can('purchasing.confirmOrder')
-  const names = useProfileNames((tasks.data ?? []).map((x) => x.assigned_to))
+  const names = useProfileNames((shown ?? []).map((x) => x.assigned_to))
 
   const groups = useMemo(() => {
     const zoneOrder = new Map((zones.data ?? []).map((z) => [z.id, z]))
-    const by = new Map<string, PrepTask[]>()
-    for (const task of tasks.data ?? []) {
+    const by = new Map<string, ShownTask[]>()
+    for (const task of shown ?? []) {
       if (task.status === 'cancelled') continue
       const k = task.zone_id ?? ''
       by.set(k, [...(by.get(k) ?? []), task])
@@ -92,7 +125,7 @@ export function MiseEnPlacePage() {
         ),
       }))
       .toSorted((a, b) => a.order - b.order)
-  }, [tasks.data, zones.data, t])
+  }, [shown, zones.data, t])
 
   const qty = (n: number | null, unitId: string | null) =>
     formatQuantity(n, unitId ? maps.units.get(unitId) : undefined, i18n.language)
@@ -123,9 +156,11 @@ export function MiseEnPlacePage() {
         ]}
       />
 
-      {ensure.isLoading || tasks.isLoading ? (
+      {ensure.isLoading || prep.isLoading ? (
         <ListSkeleton rows={4} />
-      ) : tasks.isError || ensure.isError ? (
+      ) : notCachedOffline(prep) ? (
+        <NotCachedOffline />
+      ) : prep.isError || (ensure.isError && !shown) ? (
         <Alert tone="danger" title={t('states.errorTitle')} />
       ) : groups.length === 0 ? (
         <EmptyState
@@ -148,7 +183,7 @@ export function MiseEnPlacePage() {
                   <li key={task.id}>
                     <button
                       type="button"
-                      onClick={() => setOpen(task)}
+                      onClick={() => setOpenId(task.id)}
                       className="flex min-h-16 w-full flex-col gap-1.5 px-4 py-3 text-left hover:bg-surface-2"
                     >
                       <span className="flex w-full items-center justify-between gap-3">
@@ -169,9 +204,12 @@ export function MiseEnPlacePage() {
                             />
                           )}
                         </span>
-                        <Badge tone={STATUS_TONE[task.status]}>
-                          {t(`prep.status.${task.status}`)}
-                        </Badge>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <SyncMark state={task.sync} />
+                          <Badge tone={STATUS_TONE[task.status]}>
+                            {t(`prep.status.${task.status}`)}
+                          </Badge>
+                        </span>
                       </span>
                       <span className="flex w-full items-center justify-between gap-3 text-sm text-muted">
                         <span className="truncate">
@@ -211,7 +249,7 @@ export function MiseEnPlacePage() {
           </section>
         ))
       )}
-      <PrepSheet task={open} onClose={() => setOpen(null)} />
+      <PrepSheet task={open} onClose={() => setOpenId(null)} />
       {lead && <NewPrepSheet open={creating} date={date} onClose={() => setCreating(false)} />}
     </div>
   )
@@ -225,7 +263,8 @@ function usePrepError() {
     if (
       code === 'block_reason_required' ||
       code === 'task_cancelled' ||
-      code === 'invalid_assignee'
+      code === 'invalid_assignee' ||
+      code === 'stale_version'
     )
       return t(`operations.errors.${code}`)
     if (code === 'invalid_quantity') return t('inventory.movement.invalidQuantity')
@@ -233,7 +272,7 @@ function usePrepError() {
   }
 }
 
-function PrepSheet({ task, onClose }: { task: PrepTask | null; onClose: () => void }) {
+function PrepSheet({ task, onClose }: { task: ShownTask | null; onClose: () => void }) {
   const { t } = useTranslation()
   return (
     <Sheet
@@ -247,7 +286,7 @@ function PrepSheet({ task, onClose }: { task: PrepTask | null; onClose: () => vo
   )
 }
 
-function PrepForm({ task, onDone }: { task: PrepTask; onDone: () => void }) {
+function PrepForm({ task, onDone }: { task: ShownTask; onDone: () => void }) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -256,6 +295,7 @@ function PrepForm({ task, onDone }: { task: PrepTask; onDone: () => void }) {
   const catalog = useCatalog()
   const maps = useCatalogMaps(catalog.data)
   const errorMessage = usePrepError()
+  const offline = useOffline()
   const unit = task.unit_id ? maps.units.get(task.unit_id) : undefined
   const [raw, setRaw] = useState(
     task.quantity_done ? String(task.quantity_done).replace('.', ',') : '',
@@ -263,25 +303,74 @@ function PrepForm({ task, onDone }: { task: PrepTask; onDone: () => void }) {
   const [blocking, setBlocking] = useState(task.status === 'blocked')
   const [reason, setReason] = useState(task.block_reason ?? '')
   const [error, setError] = useState<string | null>(null)
+  // Reference for a change made without connection: the task as the server had it when the
+  // person opened the form (a refresh in the background must not move it).
+  const [server] = useState(
+    () =>
+      queryClient
+        .getQueryData<PrepTask[]>(opsKeys.prep(rid, task.task_date))
+        ?.find((x) => x.id === task.id) ?? task,
+  )
 
   const save = useMutation({
-    mutationFn: (status: PrepStatus) => {
+    mutationFn: async (status: PrepStatus) => {
       const q = raw.trim() ? parseQuantityInput(raw, true) : null
       if (raw.trim() && q === null)
         throw Object.assign(new Error('invalid_quantity'), { message: 'invalid_quantity' })
-      return setPrepProgress({
-        taskId: task.id,
-        status,
-        quantityDone: q,
-        blockReason: status === 'blocked' ? reason : null,
-      })
+      const quantity = q ?? server.quantity_done
+      const blockReason = status === 'blocked' ? reason.trim() || null : null
+      const done = await offline.write(
+        {
+          restaurantId: rid,
+          kind: 'prep_progress',
+          entity: `prep:${task.id}`,
+          label: task.name,
+          detail:
+            task.quantity_target !== null ? formatQuantity(quantity, unit, i18n.language) : null,
+          link: '/mise-en-place',
+          payload: {
+            taskId: task.id,
+            status,
+            quantityDone: quantity,
+            blockReason,
+            expectedRevision: server.revision,
+          },
+          sig: sig(status, quantity, blockReason),
+          baseSig: sig(server.status, server.quantity_done, server.block_reason),
+          keys: [['ops', rid, 'prep']],
+        },
+        // Exactly the same request online and queued (one operation id = one content).
+        (operationId) =>
+          setPrepProgress({
+            operationId,
+            taskId: task.id,
+            status,
+            quantityDone: quantity,
+            blockReason,
+            expectedRevision: server.revision,
+          }),
+      )
+      return done.queued
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['ops', rid, 'prep'] })
-      toast.show(t('app.saved'))
+    onSuccess: (queued) => {
+      if (queued) {
+        toast.show(t('offline.queued'), { tone: 'info' })
+      } else {
+        void queryClient.invalidateQueries({ queryKey: ['ops', rid, 'prep'] })
+        toast.show(t('app.saved'))
+      }
       onDone()
     },
-    onError: (e) => setError(errorMessage(e)),
+    onError: (e) => {
+      if (rpcErrorCode(e) === 'stale_version') {
+        // Someone else changed it while the form was open: show the current state instead.
+        void queryClient.invalidateQueries({ queryKey: ['ops', rid, 'prep'] })
+        toast.show(errorMessage(e), { tone: 'error' })
+        onDone()
+        return
+      }
+      setError(errorMessage(e))
+    },
   })
 
   return (
@@ -437,7 +526,16 @@ function NewPrepForm({ date, onDone }: { date: string; onDone: () => void }) {
       void queryClient.invalidateQueries({ queryKey: opsKeys.prep(rid, date) })
       onDone()
     },
-    onError: (e) => setError(errorMessage(e)),
+    onError: (e) => {
+      if (rpcErrorCode(e) === 'stale_version') {
+        // Someone else changed it while the form was open: show the current state instead.
+        void queryClient.invalidateQueries({ queryKey: ['ops', rid, 'prep'] })
+        toast.show(errorMessage(e), { tone: 'error' })
+        onDone()
+        return
+      }
+      setError(errorMessage(e))
+    },
   })
 
   return (

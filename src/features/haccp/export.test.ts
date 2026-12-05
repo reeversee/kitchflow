@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { CorrectiveAction, Equipment, TemperatureRecord } from './api'
-import { buildCsv, type CsvLabels } from './export'
+import { buildCsv, type CsvLabels, recordedLate } from './export'
 
 const labels: CsvLabels = {
+  recordedLate: 'Anotada más tarde',
   date: 'Fecha',
   time: 'Hora',
   equipment: 'Equipo',
@@ -126,6 +127,22 @@ describe('buildCsv', () => {
     expect(csvLine('\t=cmd')).toContain(";'\t=cmd;")
     expect(csvLine('+34 600')).toContain(";'+34 600;")
     expect(csvLine('-18,5')).toContain(';-18,5;')
+  })
+
+  it('shows when a reading reached the server late (taken without connection)', () => {
+    expect(
+      recordedLate(
+        { measured_at: '2026-12-04T09:05:00Z', created_at: '2026-12-04T09:06:00Z' },
+        'Atlantic/Canary',
+      ),
+    ).toBe('')
+    expect(
+      recordedLate(
+        { measured_at: '2026-12-04T09:05:00Z', created_at: '2026-12-04T11:40:00Z' },
+        'Atlantic/Canary',
+      ),
+    ).toBe('2026-12-04 11:40')
+    expect(lines[0]!.endsWith(';Anotada más tarde')).toBe(true)
   })
 
   it('uses local dates and times', () => {

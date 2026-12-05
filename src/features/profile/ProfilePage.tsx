@@ -2,10 +2,19 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LogOut } from 'lucide-react'
-import { Button, Field, Input, PageHeader, Section, SegmentedControl } from '@/components/ui'
+import {
+  Button,
+  ConfirmDialog,
+  Field,
+  Input,
+  PageHeader,
+  Section,
+  SegmentedControl,
+} from '@/components/ui'
 import { useToast } from '@/components/ui/Toast'
 import { InstallHelp } from '@/components/system/InstallHelp'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { useOffline } from '@/features/offline/OfflineProvider'
 import { RedeemInvitationForm } from '@/features/restaurant/RedeemInvitationForm'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { changeLocale, type Locale } from '@/lib/i18n'
@@ -15,6 +24,9 @@ import { readThemePreference, setThemePreference, type ThemePreference } from '@
 export function ProfilePage() {
   const { t, i18n } = useTranslation()
   const { session, signOut } = useAuth()
+  // Everything this device still has to send (also for other restaurants): lost on sign-out.
+  const unsent = useOffline().ops.length
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
   const { context } = useRestaurant()
   const membership = useActiveMembership()
   const toast = useToast()
@@ -118,12 +130,21 @@ export function ProfilePage() {
           <Button
             variant="danger"
             icon={<LogOut className="size-[1.125rem]" />}
-            onClick={() => void signOut()}
+            onClick={() => (unsent > 0 ? setConfirmSignOut(true) : void signOut())}
           >
             {t('auth.signOut')}
           </Button>
         </div>
       </Section>
+      <ConfirmDialog
+        open={confirmSignOut}
+        title={t('auth.signOut')}
+        body={t('offline.signOutPending', { count: unsent })}
+        confirmLabel={t('offline.signOutAnyway')}
+        destructive
+        onConfirm={() => void signOut()}
+        onClose={() => setConfirmSignOut(false)}
+      />
     </div>
   )
 }

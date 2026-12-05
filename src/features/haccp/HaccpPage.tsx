@@ -22,6 +22,7 @@ import {
   Sheet,
   type Tone,
 } from '@/components/ui'
+import { QueuedNote } from '@/features/offline/SyncStatus'
 import { useToast } from '@/components/ui/Toast'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { useProfileNames } from '@/features/team/useProfileNames'
@@ -39,6 +40,7 @@ import {
   type TemperatureRecord,
 } from './api'
 import { ExportSheet } from './ExportSheet'
+import { recordedLate } from './export'
 import { RecordSheet } from './RecordSheet'
 import {
   computeSlots,
@@ -116,6 +118,7 @@ export function HaccpPage() {
           )}
         </div>
       </header>
+      <QueuedNote kind="temperature" />
 
       {can('haccp.review') && pending.isError && (
         <Alert tone="danger" title={t('haccp.deviations')}>
@@ -211,7 +214,12 @@ function EquipmentCard({
               ? `${t('haccp.lastReading', {
                   value: formatTemp(last.value, i18n.language),
                   when: formatRelative(last.measured_at),
-                })}${lastOut ? ` · ${t('haccp.outOfRange')}` : ''}`
+                })}${
+                  // Taken without connection and sent later: always visible.
+                  recordedLate(last, timezone)
+                    ? ` · ${t('haccp.recordedLate', { time: formatTime(last.created_at, timezone) })}`
+                    : ''
+                }${lastOut ? ` · ${t('haccp.outOfRange')}` : ''}`
               : t('haccp.noReadings')}
           </span>
         </Link>
@@ -253,7 +261,11 @@ function EquipmentCard({
                 <span aria-hidden>
                   {s.time}
                   {s.state === 'done' && s.record
-                    ? ` · ${formatTemp(s.record.value, i18n.language)} · ${formatTime(s.record.measured_at, timezone)}`
+                    ? ` · ${formatTemp(s.record.value, i18n.language)} · ${formatTime(s.record.measured_at, timezone)}${
+                        recordedLate(s.record, timezone)
+                          ? ` · ${t('haccp.recordedLate', { time: formatTime(s.record.created_at, timezone) })}`
+                          : ''
+                      }`
                     : ` · ${t(`haccp.slot.${s.state}`)}`}
                 </span>
               </Badge>

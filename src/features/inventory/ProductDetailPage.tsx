@@ -28,7 +28,14 @@ import {
   setFavorite,
   updateProduct,
 } from './api'
-import { useCatalog, useCatalogMaps, useFavorites, useQuickStatusMutation } from './hooks'
+import {
+  useCatalog,
+  useCatalogMaps,
+  useFavorites,
+  useQuickStatusMutation,
+  useStockOverlay,
+} from './hooks'
+import { SyncMark } from '@/features/offline/SyncStatus'
 import { StockSheet } from './StockSheet'
 import { AddRequirementSheet } from '@/features/purchasing/RequirementSheets'
 import { primaryMap, useSupplierLinks, useSuppliers } from '@/features/suppliers/api'
@@ -60,6 +67,7 @@ export function ProductDetailPage() {
   const maps = useCatalogMaps(catalog.data)
   const favorites = useFavorites()
   const quick = useQuickStatusMutation()
+  const overlay = useStockOverlay()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [addingToList, setAddingToList] = useState(false)
@@ -139,7 +147,7 @@ export function ProductDetailPage() {
     )
   }
   if (product.isError) return <Alert tone="danger" title={t('states.errorTitle')} />
-  const p = product.data
+  const p = product.data ? overlay(product.data) : undefined
   if (!p || p.archived_at) {
     return <StatePage icon={<Archive />} title={t('inventory.detail.notFound')} body="" />
   }
@@ -231,6 +239,7 @@ export function ProductDetailPage() {
               status={p.status}
               className={p.tracking_mode === 'quick' ? 'h-9 px-3.5 text-sm' : ''}
             />
+            <SyncMark state={p.sync} />
           </div>
 
           {p.tracking_mode === 'quick' ? (

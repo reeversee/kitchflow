@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toNumber } from '@/features/inventory/stock'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
-import { supabase } from '@/lib/supabase'
+import { asUser, supabase } from '@/lib/supabase'
 
 export type ChecklistKind =
   | 'opening'
@@ -69,6 +69,8 @@ export interface RunItem {
   issue_note: string | null
   done_by: string | null
   done_at: string | null
+  /** Bumped by the server on every change of the answer (offline concurrency reference). */
+  revision: number
 }
 
 export interface Run {
@@ -104,6 +106,8 @@ export interface PrepTask {
   notes: string | null
   completed_by: string | null
   completed_at: string | null
+  /** Bumped by the server on every change of the progress (offline concurrency reference). */
+  revision: number
 }
 
 export const opsKeys = {
@@ -195,7 +199,7 @@ export function useZones() {
 }
 
 const RUN_COLUMNS =
-  'id, template_id, run_date, title, kind, zone_id, due_at, assigned_to, status, completed_at, completed_by, items:checklist_run_items(id, position, text, description, response_type, unit_label, required, done, value_number, value_text, result, issue_note, done_by, done_at)'
+  'id, template_id, run_date, title, kind, zone_id, due_at, assigned_to, status, completed_at, completed_by, items:checklist_run_items(id, position, text, description, response_type, unit_label, required, done, value_number, value_text, result, issue_note, done_by, done_at, revision)'
 
 function normalizeRun(r: Record<string, unknown>): Run {
   return {
@@ -292,7 +296,7 @@ export function usePrepTasks(date: string) {
       const { data, error } = await supabase
         .from('prep_tasks')
         .select(
-          'id, template_id, task_date, name, description, quantity_target, quantity_done, unit_id, zone_id, shift, priority, assigned_to, status, block_reason, notes, completed_by, completed_at',
+          'id, template_id, task_date, name, description, quantity_target, quantity_done, unit_id, zone_id, shift, priority, assigned_to, status, block_reason, notes, completed_by, completed_at, revision',
         )
         .eq('restaurant_id', rid)
         .eq('task_date', date)
@@ -314,17 +318,27 @@ export async function setRunItem(input: {
   valueText?: string | null
   result?: 'ok' | 'fail' | null
   issueNote?: string | null
+  /** Idempotency key: a repeated delivery is acknowledged, never applied twice. */
+  operationId?: string
+  /** Offline delivery: the item must still be at the revision the person saw. */
+  expectedRevision?: number | null
+  accessToken?: string
 }) {
-  const { data, error } = await supabase.rpc('set_run_item', {
-    p_item_id: input.itemId,
-    p_done: input.done,
-    p_value_number: input.valueNumber ?? null,
-    p_value_text: input.valueText ?? null,
-    p_result: input.result ?? null,
-    p_issue_note: input.issueNote ?? null,
-  })
+  const { data, error } = await asUser(
+    supabase.rpc('set_run_item', {
+      p_item_id: input.itemId,
+      p_done: input.done,
+      p_value_number: input.valueNumber ?? null,
+      p_value_text: input.valueText ?? null,
+      p_result: input.result ?? null,
+      p_issue_note: input.issueNote ?? null,
+      p_operation_id: input.operationId ?? null,
+      p_expected_revision: input.expectedRevision ?? null,
+    }),
+    input.accessToken,
+  )
   if (error) throw error
-  return data as { remaining: number; status: Run['status'] }
+  return data as { remaining: number; status: Run['status']; replayed: boolean; revision: number }
 }
 
 export async function cancelRun(runId: string) {
@@ -337,14 +351,26 @@ export async function setPrepProgress(input: {
   status: PrepStatus
   quantityDone?: number | null
   blockReason?: string | null
-}) {
-  const { error } = await supabase.rpc('set_prep_progress', {
-    p_task_id: input.taskId,
-    p_status: input.status,
-    p_quantity_done: input.quantityDone ?? null,
-    p_block_reason: input.blockReason ?? null,
-  })
+  /** Idempotency key: a repeated delivery is acknowledged, never applied twice. */
+  operationId?: string
+  /** Offline delivery: the task must still be at the revision the person saw. */
+  expectedRevision?: number | null
+  accessToken?: string
+}): Promise<number> {
+  const { data, error } = await asUser(
+    supabase.rpc('set_prep_progress', {
+      p_task_id: input.taskId,
+      p_status: input.status,
+      p_quantity_done: input.quantityDone ?? null,
+      p_block_reason: input.blockReason ?? null,
+      p_operation_id: input.operationId ?? null,
+      p_expected_revision: input.expectedRevision ?? null,
+    }),
+    input.accessToken,
+  )
   if (error) throw error
+  /** The task's revision after the change. */
+  return Number(data)
 }
 
 function assertRows(rows: unknown[] | null) {

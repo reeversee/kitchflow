@@ -107,3 +107,24 @@ están marcadas **[Propietario]**.
 - Web Push queda fuera de momento: exige claves VAPID en una Edge Function, envío desde el servidor
   y en iPhone solo funciona con la PWA instalada (iOS 16.4+); la especificación pide no prometer
   entregas que no se pueden garantizar. Se reevaluará cuando el uso real lo pida.
+
+### 2026-12-11 · Sin conexión: cola local con referencia de concurrencia (no «gana el último»)
+- Solo se encolan las acciones rápidas del servicio (estado de stock, pasos de checklist,
+  elaboraciones, temperaturas, mermas). Recuentos exactos, correcciones y fichas exigen conexión:
+  aplicarlos tarde sobre un valor que ha cambiado daría datos falsos.
+- Cada cambio guarda lo que vio la persona (versión de stock; `revision` del paso de checklist o
+  de la elaboración). El servidor lo compara y, si otro lo cambió, responde conflicto; la persona
+  decide (aplicar sin referencia o descartar). Repetir un cambio ya aplicado es inocuo (recibo por
+  id de operación).
+- Se descartó comparar `done_at` o estado/cantidad: no detecta A → B → A (otro desmarca lo que
+  marcaste y tu reintento lo volvería a marcar). Una revisión por fila que solo sube sí.
+- Recibos 60 días y envío solo de cambios de ≤ 21 días: el margen garantiza que un reintento
+  nunca llega cuando el servidor ya olvidó la operación.
+- Límite aceptado: si editas un cambio que quizá ya llegó al servidor, el nuevo conserva la
+  referencia antigua y puede salir como conflicto falso. Es seguro (decides tú).
+- La caché local guarda siempre lo que dijo el servidor; lo pendiente se dibuja encima con su
+  marca. Así una recarga nunca convierte un cambio local en «dato del servidor».
+- Las lecturas de temperatura conservan la hora del dispositivo (≤ 24 h, nunca futura) porque en
+  APPCC importa cuándo se midió; `created_at` del servidor delata cualquier retraso.
+- Sin Background Sync del Service Worker: no existe en iPhone. El envío ocurre con la app abierta
+  (al volver la conexión o a primer plano).

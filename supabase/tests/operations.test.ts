@@ -235,7 +235,7 @@ describe('daily runs', () => {
       result: 'fail',
       note: 'Mancha de aceite',
     })
-    expect(last!.r).toEqual({ remaining: 0, status: 'completed' }) // the optional item does not block
+    expect(last!.r).toMatchObject({ remaining: 0, status: 'completed' }) // the optional item does not block
 
     const [reopened] = await setItem(cookA.userId, check!.id, false)
     expect(reopened!.r.status).toBe('open')

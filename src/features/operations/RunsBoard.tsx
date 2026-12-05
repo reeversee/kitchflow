@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2, ClipboardCheck, ListChecks, Plus, SprayCan } from 'lucide-react'
 import { Alert, Badge, EmptyState, ListSkeleton } from '@/components/ui'
+import { NotCachedOffline, notCachedOffline } from '@/features/offline/SyncStatus'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { useProfileNames } from '@/features/team/useProfileNames'
 import { cn } from '@/lib/cn'
@@ -140,7 +141,9 @@ export function RunsBoard({ mode }: { mode: BoardMode }) {
 
       {ensure.isLoading || runs.isLoading ? (
         <ListSkeleton rows={3} />
-      ) : runs.isError || ensure.isError ? (
+      ) : notCachedOffline(runs) ? (
+        <NotCachedOffline />
+      ) : runs.isError || (ensure.isError && !runs.data) ? (
         <Alert tone="danger" title={t('states.errorTitle')} />
       ) : list.length === 0 ? (
         <EmptyState

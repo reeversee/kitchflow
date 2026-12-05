@@ -1,14 +1,13 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-10**
+**Última actualización: 2026-12-11**
 
 ## Fase actual
-Fases 0–7 y **8a** completadas (https://kitchflow.pages.dev): base, inventario, proveedores +
-pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades (FEFO) + alérgenos,
-mermas, recetario, horarios, estadísticas y **centro de notificaciones**.
-Siguiente: **fase 8b** — sin conexión: lecturas en IndexedDB por usuario/restaurante y cola de
-escrituras idempotente (stock rápido, tareas, temperaturas, elaboraciones, mermas) con estados y
-conflictos visibles; después 8c (instalación, actualizaciones, compatibilidad).
+Fases 0–7, **8a** y **8b** completadas (https://kitchflow.pages.dev): base, inventario,
+proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades
+(FEFO) + alérgenos, mermas, recetario, horarios, estadísticas, centro de notificaciones y
+**trabajo sin conexión**.
+Siguiente: **fase 8c** — instalación, actualizaciones y compatibilidad.
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -69,12 +68,21 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   una por tipo y día, sin duplicados; RLS solo propias y solo si el rol/módulo actual lo permite;
   preferencias por tipo; campana con contador, centro por días y preferencias. Sin Web Push (ver
   DECISIONS).
+- **Fase 8b — Sin conexión**: migración `20261211000012_offline_sync.sql`; copia de lectura por
+  persona en IndexedDB (Dexie, `kitchflow-u-<id>`, 7 días, se borra al cerrar sesión); cola local
+  de cambios rápidos (estado de stock, pasos de checklist/limpieza, elaboraciones, temperaturas con
+  la hora de medición, mermas) con id de operación, reintentos con espera creciente, envío en orden
+  solo con la sesión de la misma persona; referencia de concurrencia (versión de stock, revisión
+  por fila) y recibos por operación en servidor; marcas «Pendiente de enviar» / «Conflicto» /
+  «No enviado», barra global y página `/sync`; aviso al cerrar sesión con cambios sin enviar.
 
-## Últimas pruebas (2026-12-10)
-- Unitarias + base de datos/seguridad (PGlite) 248 ✓ · E2E 222 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003–0011 aplicadas en Supabase (Postgres 17).
-- Las pruebas de BD van con 4 procesos a la vez: con uno por núcleo el equipo agotaba la memoria
+## Últimas pruebas (2026-12-11)
+- Unitarias + base de datos/seguridad (PGlite) 279 ✓ · E2E 249 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003–0012 aplicadas en Supabase (Postgres 17).
+- Las pruebas de BD van con 2 procesos a la vez: con más, el equipo agotaba la memoria
   comprometida de Windows (cada PGlite reserva mucha memoria WebAssembly).
+- Capturas en móvil claro/oscuro de inventario sin conexión, cambios pendientes y conflicto:
+  la marca «Pendiente de enviar» tapaba el nombre → movida bajo el texto.
 - Revisión visual en móvil claro/oscuro del centro de notificaciones y sus preferencias: correcta
   (añadido el botón Volver en preferencias).
 - Revisión visual en móvil claro/oscuro de estadísticas (semana, fechas + filtros, página
@@ -92,6 +100,32 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de estado.
 
 ## Revisiones Codex
+
+**Fase 8b — sin conexión** (9 hallazgos: 5 altos, 4 medios; sin escalada entre restaurantes; corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | La sesión solo se comprobaba al empezar: si cambiaba de cuenta a mitad, la cola seguía enviándose con la nueva | Comprobación antes de cada cambio + prueba |
+| 2 | Alta | Una edición hecha mientras se enviaba podía darse por enviada o perderse; recuperar «enviando» al arrancar chocaba con otra pestaña | Reclamo atómico con revisión local (`rev`), confirmación solo si no cambió; recuperación dentro del bloqueo + pruebas |
+| 3 | Alta | Si se perdía la respuesta online, el cambio se encolaba como «nunca enviado» y deshacerlo lo borraba | Se encola con el mismo id como «quizá enviado» + prueba |
+| 4 | Alta | Pasos y elaboraciones usaban `done_at`/estado como referencia: no veía A → B → A y un reintento podía revertir el cambio de otro | `revision` por fila (trigger) + recibos por operación (`operation_conflict`) + pruebas BD y e2e |
+| 5 | Alta | Una copia local leída tarde podía rellenar la caché de la siguiente persona | Comprobación de persona actual antes de rehidratar |
+| 6 | Media | El formulario de elaboración tomaba la referencia de datos refrescados mientras estaba abierto | Referencia congelada al abrir; pasos remontados al cambiar la revisión |
+| 7 | Media | Lecturas tardías invisibles en la lista de temperaturas | «anotada a las …» en controles y última lectura; columna en el CSV |
+| 8 | Media | Cerrar sesión esperaba a la red antes de borrar los datos locales | Primero se borra el dispositivo (máx. 3 s), después la sesión |
+| 9 | Media | Se podía descartar un cambio mientras se enviaba | Descarte atómico, bloqueado mientras se envía; aviso de que quizá ya llegó |
+
+Segunda pasada sobre las correcciones (9 hallazgos más: 4 altos, 5 medios; corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 10 | Alta | Editar un cambio quizá enviado y luego volver al estado inicial lo borraba sin enviar nada | La incertidumbre se hereda (`inherited`): volver atrás es un cambio real + prueba |
+| 11 | Alta | Los guardados online de pasos y elaboraciones no enviaban la revisión vista | Online y en cola llevan la misma revisión; la RPC devuelve la nueva; `stale_version` → aviso y datos actuales |
+| 12 | Alta | La sesión se comprobaba, pero la petición salía con la sesión del cliente en ese momento | Cada envío lleva el token de la persona comprobada (`asUser`) + prueba |
+| 13 | Alta | «Deshacer» sin conexión tomaba la versión refrescada y podía pisar el cambio de otro | En cola, deshacer usa la versión que produjo tu cambio |
+| 14 | Media | La elaboración enviaba online y en cola contenido distinto con el mismo id | Una sola petición normalizada para ambos caminos |
+| 15 | Media | Sustituir un fallo podía borrar un reintento iniciado en otra pestaña | Solo se borran las versiones fallidas vistas antes (id + rev), en una transacción + prueba |
+| 16 | Media | Un «aplicar igualmente» con respuesta perdida podía repetirse tras caducar su recibo | Recibos 60 días; la app deja de enviar cambios de más de 21 días (solo descartar) + prueba |
+| 17 | Media | El aviso de descarte usaba el estado de cuando se abrió el diálogo | Diálogo con el cambio en vivo; si cambió, se pide confirmar de nuevo + prueba |
+| 18 | Media | Un cambio caducado perdía el aviso de «quizá ya llegó» | Se conserva y el mensaje pide comprobar antes de repetirlo + prueba |
 
 **Fase 8a — notificaciones** (4 hallazgos: 3 medios, 1 bajo; sin fugas entre restaurantes; corregidos):
 | # | Sev. | Hallazgo | Corrección |
@@ -200,6 +234,8 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
 - Probar en real el alta de un empleado por invitación y el reseteo con código (Edge Functions).
 - Impeccable: revisión final de diseño (finish reviewer) y `DESIGN.md`.
 - Propietario: rotar la clave secreta de Supabase que se pegó en el chat (Settings → API Keys).
+- Propietario: probar sin conexión en el móvil real (modo avión): marcar stock, pasos y una
+  temperatura, volver a conectar y ver que se envían.
 
 ## Problemas conocidos
 - E2E de iPhone usan Chromium con perfil de iPhone (no WebKit); prueba en iPhone real pendiente.
@@ -211,4 +247,5 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
 2. Propietario: dar de alta los equipos APPCC reales con sus límites y horas de control.
 3. Propietario: crear 2–3 recetas reales (una base como subreceta), escalarlas y revisar sus
    alérgenos; probar el modo cocina en el móvil durante un servicio.
-4. Claude: fase 7c — horarios del personal.
+4. Propietario: probar en modo avión los cambios rápidos y su envío al volver la conexión.
+5. Claude: fase 8c — instalación, actualizaciones y compatibilidad.

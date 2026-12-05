@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { toNumber } from '@/features/inventory/stock'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
-import { supabase } from '@/lib/supabase'
+import { asUser, supabase } from '@/lib/supabase'
 
 export type EquipmentType =
   'fridge' | 'cold_room' | 'freezer' | 'refrigerated_table' | 'hot_holding' | 'other'
@@ -216,14 +216,22 @@ export async function recordTemperature(input: {
   operationId: string
   notes: string | null
   action: string | null
+  /** When the reading was taken (offline delivery); default: now, set by the server. */
+  measuredAt?: string | null
+  /** Offline delivery: the token of the person who took the reading. */
+  accessToken?: string
 }): Promise<RecordResult> {
-  const { data, error } = await supabase.rpc('record_temperature', {
-    p_equipment_id: input.equipmentId,
-    p_value: input.value,
-    p_operation_id: input.operationId,
-    p_notes: input.notes,
-    p_action: input.action,
-  })
+  const { data, error } = await asUser(
+    supabase.rpc('record_temperature', {
+      p_equipment_id: input.equipmentId,
+      p_value: input.value,
+      p_operation_id: input.operationId,
+      p_notes: input.notes,
+      p_action: input.action,
+      p_measured_at: input.measuredAt ?? null,
+    }),
+    input.accessToken,
+  )
   if (error) throw error
   return data as RecordResult
 }

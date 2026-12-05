@@ -9,6 +9,7 @@ import { useProfileNames } from '@/features/team/useProfileNames'
 import { cn } from '@/lib/cn'
 import { formatLongDate, formatTime } from '@/lib/format'
 import { useEquipment, useEquipmentHistory, type TemperatureRecord } from './api'
+import { recordedLate } from './export'
 import { RecordSheet } from './RecordSheet'
 import { formatRange, formatTemp, localParts } from './slots'
 
@@ -150,6 +151,10 @@ export function EquipmentDetailPage() {
                           name: name(r.recorded_by),
                           time: formatTime(r.measured_at, timezone),
                         })}
+                        {/* Taken without connection and sent later: always visible. */}
+                        {recordedLate(r, timezone)
+                          ? ` · ${t('haccp.recordedLate', { time: formatTime(r.created_at, timezone) })}`
+                          : ''}
                         {r.notes ? ` · ${r.notes}` : ''}
                       </p>
                       {r.corrects_id && (

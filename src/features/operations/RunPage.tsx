@@ -8,11 +8,23 @@ import { useToast } from '@/components/ui/Toast'
 import { StatePage } from '@/components/system/StatePage'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { useProfileNames } from '@/features/team/useProfileNames'
-import { parseQuantityInput } from '@/features/inventory/stock'
+import { sig, type OutboxOp } from '@/features/offline/logic'
+import { useOffline, useQueued } from '@/features/offline/OfflineProvider'
+import { SyncMark, syncStateOf, type SyncState } from '@/features/offline/SyncStatus'
+import { formatQuantity, parseQuantityInput } from '@/features/inventory/stock'
 import { cn } from '@/lib/cn'
 import { rpcErrorCode } from '@/lib/errors'
 import { formatTime } from '@/lib/format'
-import { cancelRun, localDate, opsKeys, setRunItem, useRun, useZones, type RunItem } from './api'
+import {
+  cancelRun,
+  localDate,
+  opsKeys,
+  setRunItem,
+  useRun,
+  useZones,
+  type Run,
+  type RunItem,
+} from './api'
 import { runProgress } from './RunsBoard'
 
 const KNOWN = [
@@ -21,7 +33,51 @@ const KNOWN = [
   'issue_note_required',
   'past_run_locked',
   'run_cancelled',
+  'stale_version',
 ] as const
+
+type ShownItem = RunItem & { sync?: SyncState }
+
+/** What the server would store for an answer (values only for the step's type, only if done). */
+function normalize(
+  item: RunItem,
+  input: {
+    done: boolean
+    valueNumber?: number | null
+    valueText?: string | null
+    result?: 'ok' | 'fail' | null
+    issueNote?: string | null
+  },
+) {
+  const { done } = input
+  return {
+    done,
+    valueNumber: done && item.response_type === 'number' ? (input.valueNumber ?? null) : null,
+    valueText: done && item.response_type === 'text' ? input.valueText?.trim() || null : null,
+    result: done && item.response_type === 'pass_fail' ? (input.result ?? null) : null,
+    issueNote: done ? input.issueNote?.trim() || null : null,
+  }
+}
+
+const itemSig = (v: ReturnType<typeof normalize>) =>
+  sig(v.done, v.valueNumber, v.valueText, v.result, v.issueNote)
+
+/** An answer given on this device but not yet on the server is shown, marked as pending. */
+function overlay(item: RunItem, op: OutboxOp<'run_item'> | undefined): ShownItem {
+  const state = syncStateOf(op)
+  if (!op || !state) return item
+  if (state !== 'pending') return { ...item, sync: state }
+  const p = op.payload
+  return {
+    ...item,
+    done: p.done,
+    value_number: p.valueNumber,
+    value_text: p.valueText,
+    result: p.result,
+    issue_note: p.issueNote,
+    sync: state,
+  }
+}
 
 function useRunError() {
   const { t } = useTranslation()
@@ -42,6 +98,7 @@ export function RunPage() {
   const { can } = useRestaurant()
   const { restaurant_id: rid, timezone } = useActiveMembership()
   const run = useRun(id)
+  const queued = useQueued('run_item', rid)
   const zones = useZones()
   const [cancelling, setCancelling] = useState(false)
   const names = useProfileNames((run.data?.items ?? []).map((i) => i.done_by))
@@ -66,7 +123,8 @@ export function RunPage() {
   const r = run.data
   if (!r) return <StatePage icon={<Lock />} title={t('states.notFoundTitle')} body="" />
 
-  const p = runProgress(r)
+  const items = r.items.map((i) => overlay(i, queued.get(`run_item:${i.id}`)))
+  const p = runProgress({ ...r, items })
   const back = r.kind === 'cleaning' ? '/cleaning' : '/checklists'
   const locked = r.status === 'cancelled' || (r.run_date !== localDate(timezone) && !lead)
   const zone = r.zone_id ? zones.data?.find((z) => z.id === r.zone_id)?.name : null
@@ -124,11 +182,13 @@ export function RunPage() {
       )}
 
       <ul className="flex flex-col gap-2.5">
-        {r.items.map((item) => (
+        {items.map((item, index) => (
           <ItemRow
             // Remount when someone else saves this step so inputs never show stale values.
-            key={`${item.id}:${item.done_at ?? ''}:${item.value_number ?? ''}:${item.value_text ?? ''}:${item.result ?? ''}`}
+            key={`${item.id}:${r.items[index]!.revision}:${item.done_at ?? ''}:${item.value_number ?? ''}:${item.value_text ?? ''}:${item.result ?? ''}`}
             item={item}
+            server={r.items[index]!}
+            run={r}
             locked={locked}
             doneBy={item.done_by ? (names.data?.get(item.done_by) ?? '') : ''}
             onSaved={refresh}
@@ -157,17 +217,24 @@ export function RunPage() {
 
 function ItemRow({
   item,
+  server,
+  run,
   locked,
   doneBy,
   onSaved,
 }: {
-  item: RunItem
+  item: ShownItem
+  /** The step as the server has it (reference for a change made without connection). */
+  server: RunItem
+  run: Run
   locked: boolean
   doneBy: string
   onSaved: () => void
 }) {
-  const { t } = useTranslation()
-  const { timezone } = useActiveMembership()
+  const { t, i18n } = useTranslation()
+  const toast = useToast()
+  const offline = useOffline()
+  const { timezone, restaurant_id: rid } = useActiveMembership()
   const errorMessage = useRunError()
   const [num, setNum] = useState(
     item.value_number !== null ? String(item.value_number).replace('.', ',') : '',
@@ -176,14 +243,64 @@ function ItemRow({
   const [failing, setFailing] = useState(item.result === 'fail')
   const [note, setNote] = useState(item.issue_note ?? '')
   const [error, setError] = useState<string | null>(null)
+  // What the person is looking at (the row remounts when the server's step changes), sent with
+  // every change online or queued: never written over a newer answer by someone else.
+  const [seenRevision, setSeenRevision] = useState(server.revision)
 
   const save = useMutation({
-    mutationFn: setRunItem,
-    onSuccess: () => {
-      setError(null)
-      onSaved()
+    mutationFn: async (input: Parameters<typeof normalize>[1]) => {
+      const v = normalize(item, input)
+      const detail =
+        v.valueNumber !== null
+          ? `${formatQuantity(v.valueNumber, undefined, i18n.language)}${item.unit_label ? ` ${item.unit_label}` : ''}`
+          : v.valueText
+      const done = await offline.write(
+        {
+          restaurantId: rid,
+          kind: 'run_item',
+          entity: `run_item:${item.id}`,
+          label: `${run.title} · ${item.text}`,
+          detail,
+          link: `/${run.kind === 'cleaning' ? 'cleaning' : 'checklists'}/run/${run.id}`,
+          payload: {
+            itemId: item.id,
+            runId: run.id,
+            ...v,
+            expectedRevision: seenRevision,
+          },
+          sig: itemSig(v),
+          baseSig: itemSig(
+            normalize(server, {
+              done: server.done,
+              valueNumber: server.value_number,
+              valueText: server.value_text,
+              result: server.result,
+              issueNote: server.issue_note,
+            }),
+          ),
+          keys: [
+            opsKeys.run(run.id),
+            ['ops', rid, 'runs'],
+            opsKeys.lastCleaning(rid),
+            ['ops', rid, 'today'],
+          ],
+        },
+        (operationId) =>
+          setRunItem({ itemId: item.id, operationId, expectedRevision: seenRevision, ...v }),
+      )
+      if (!done.queued) setSeenRevision(done.value.revision)
+      return done.queued
     },
-    onError: (e) => setError(errorMessage(e)),
+    onSuccess: (queued) => {
+      setError(null)
+      if (queued) toast.show(t('offline.queued'), { tone: 'info' })
+      else onSaved()
+    },
+    onError: (e) => {
+      setError(errorMessage(e))
+      // Show the current answer (the row remounts with it).
+      if (rpcErrorCode(e) === 'stale_version') onSaved()
+    },
   })
   const busy = save.isPending
 
@@ -205,7 +322,7 @@ function ItemRow({
           role="checkbox"
           aria-checked={item.done}
           disabled={locked || busy}
-          onClick={() => save.mutate({ itemId: item.id, done: !item.done })}
+          onClick={() => save.mutate({ done: !item.done })}
           className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3 text-left disabled:cursor-not-allowed"
         >
           <CheckMark on={item.done} />
@@ -225,7 +342,6 @@ function ItemRow({
                 const v = parseQuantityInput(num.replace('-', ''), true)
                 if (v === null) return setError(t('operations.errors.value_required'))
                 save.mutate({
-                  itemId: item.id,
                   done: true,
                   valueNumber: num.trim().startsWith('-') ? -v : v,
                 })
@@ -264,7 +380,7 @@ function ItemRow({
               onSubmit={(e) => {
                 e.preventDefault()
                 if (!text.trim()) return setError(t('operations.errors.value_required'))
-                save.mutate({ itemId: item.id, done: true, valueText: text })
+                save.mutate({ done: true, valueText: text })
               }}
             >
               <label className="flex-1">
@@ -297,7 +413,7 @@ function ItemRow({
                   disabled={locked || busy}
                   onClick={() => {
                     setFailing(false)
-                    save.mutate({ itemId: item.id, done: true, result: 'ok' })
+                    save.mutate({ done: true, result: 'ok' })
                   }}
                   className={cn(
                     'min-h-12 rounded-md border font-semibold',
@@ -329,7 +445,7 @@ function ItemRow({
                   onSubmit={(e) => {
                     e.preventDefault()
                     if (!note.trim()) return setError(t('operations.errors.issue_note_required'))
-                    save.mutate({ itemId: item.id, done: true, result: 'fail', issueNote: note })
+                    save.mutate({ done: true, result: 'fail', issueNote: note })
                   }}
                 >
                   <label className="flex-1">
@@ -359,7 +475,7 @@ function ItemRow({
           {item.done && !locked && (
             <button
               type="button"
-              onClick={() => save.mutate({ itemId: item.id, done: false })}
+              onClick={() => save.mutate({ done: false })}
               className="self-start rounded-md py-1 text-sm font-medium text-muted underline underline-offset-4"
             >
               {t('inventory.undo')}
@@ -390,11 +506,12 @@ function CheckMark({ on }: { on: boolean }) {
   )
 }
 
-function ItemText({ item, meta }: { item: RunItem; meta: string | null }) {
+function ItemText({ item, meta }: { item: ShownItem; meta: string | null }) {
   const { t } = useTranslation()
   return (
     <span className="flex min-w-0 flex-1 flex-col">
       <span className={cn('font-medium', item.done && 'text-muted')}>{item.text}</span>
+      {item.sync && <SyncMark state={item.sync} className="mt-1 self-start" />}
       {item.description && <span className="text-sm text-muted">{item.description}</span>}
       <span className="text-xs text-muted">
         {[

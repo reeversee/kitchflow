@@ -36,7 +36,7 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 - [ ] Android real (Chrome): instalar, abrir, botón atrás, modo oscuro.
 - [ ] Escritorio (Chrome/Edge): sidebar contraíble, selector de restaurante, teclado (Tab/Esc).
 - [ ] Alta real con invitación contra Supabase de pruebas; reseteo con código; baja de empleado.
-- [ ] Sin conexión: aviso visible; recuperación al volver la red.
+- [ ] Sin conexión (modo avión): marcar stock, un paso de checklist y una temperatura; ver «Pendiente de enviar»; volver a conectar y comprobar que se envían una sola vez.
 - [ ] Actualización: desplegar nueva versión → aviso "Hay una nueva versión" → Actualizar.
 
 ## Registro de ejecuciones
@@ -51,5 +51,6 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 | 2026-12-07 (fase 7b) | Unit + DB 212 ✓ (25 ficheros) · E2E 174 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-08 (fase 7c) | Unit + DB 225 ✓ (27 ficheros) · E2E 195 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-09 (fase 7d) | Unit + DB 233 ✓ (29 ficheros) · E2E 210 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-11 (fase 8b) | Unit + DB 279 ✓ (34 ficheros; BD con 2 procesos) · E2E 249 ✓ (3 perfiles, incl. sin conexión con `setOffline`) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-10 (fase 8a) | Unit + DB 248 ✓ (31 ficheros; BD con 4 procesos a la vez para no agotar memoria) · E2E 222 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-06 (fase 7a) | Unit + DB 192 ✓ (23 ficheros) · E2E 147 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |

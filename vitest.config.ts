@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config'
 const alias = { '@': fileURLToPath(new URL('./src', import.meta.url)) }
 
 export default defineConfig({
+  define: { KITCHFLOW_BUILD_ID: JSON.stringify('test') },
   test: {
     projects: [
       {
@@ -29,7 +30,7 @@ export default defineConfig({
           hookTimeout: 60_000,
           // Each PGlite reserves a large WASM memory: one per CPU core can exhaust the system's
           // commit limit on a busy machine ("Commit wasm code space … out of memory").
-          maxWorkers: 4,
+          maxWorkers: 2,
           // A different worker limit needs its own group (runs after the unit tests).
           sequence: { groupOrder: 1 },
         },

@@ -19,6 +19,8 @@
 | Acciones registradas (auditoría, registros operativos) | Trazabilidad, seguridad alimentaria | Obligación legal (APPCC) / interés legítimo | tablas operativas, `audit_logs` |
 | HMAC de la IP (no la IP) | Limitar abusos en alta/reseteo | Interés legítimo (seguridad) | `private.rate_limit_events`, se borra a las 24 h |
 
+| Copia local de datos del restaurante y cambios sin enviar | Trabajar sin conexión | Interés legítimo (operativa) | IndexedDB del dispositivo, por persona; se borra al cerrar sesión y caduca a los 7 días |
+
 **No se recogen**: DNI, dirección, datos bancarios, datos médicos, geolocalización, seguimiento.
 
 ## Derechos y procedimientos

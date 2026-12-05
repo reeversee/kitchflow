@@ -23,7 +23,9 @@ import { useLocalToday } from '@/features/operations/api'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
 import { cn } from '@/lib/cn'
 import { rpcErrorCode } from '@/lib/errors'
-import { recordWaste, useWasteReasons, wasteKeys, type WasteKind } from './api'
+import { sig } from '@/features/offline/logic'
+import { useOffline } from '@/features/offline/OfflineProvider'
+import { recordWaste, useWasteReasons, wasteKeys, type WasteDraft, type WasteKind } from './api'
 import { useWasteError } from './display'
 import { parseQuantity } from './stats'
 
@@ -40,6 +42,7 @@ export function WasteFormPage() {
   const reasons = useWasteReasons()
   const lots = useActiveLots()
   const errorMessage = useWasteError()
+  const offline = useOffline()
 
   const [kind, setKind] = useState<WasteKind>('product')
   const [productId, setProductId] = useState(params.get('product') ?? '')
@@ -82,8 +85,8 @@ export function WasteFormPage() {
   })()
 
   const save = useMutation({
-    mutationFn: () =>
-      recordWaste(rid, id.current, {
+    mutationFn: async () => {
+      const draft: WasteDraft = {
         kind,
         productId: kind === 'product' ? productId : null,
         itemName: kind === 'preparation' ? itemName.trim() : null,
@@ -95,11 +98,34 @@ export function WasteFormPage() {
         notes: notes.trim() || null,
         lotId: kind === 'product' && lotId ? lotId : null,
         takeFromStock: stockMove,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: wasteKeys.all(rid) })
-      if (stockMove) void queryClient.invalidateQueries({ queryKey: ['inventory'] })
-      toast.show(t('waste.saved'))
+      }
+      const unit = units.find((u) => u.id === draft.unitId)
+      const done = await offline.write(
+        {
+          id: id.current,
+          restaurantId: rid,
+          kind: 'waste',
+          entity: `waste:${id.current}`,
+          label: product?.name ?? draft.itemName ?? '',
+          detail: `${quantity.trim()}${unit ? ` ${unit.symbol}` : ''}`,
+          link: '/waste',
+          payload: { draft },
+          sig: sig(draft),
+          baseSig: sig(null),
+          keys: [wasteKeys.all(rid), ['inventory', rid], ['expiry', rid]],
+        },
+        (operationId) => recordWaste(rid, operationId, draft),
+      )
+      return done.queued
+    },
+    onSuccess: (queued) => {
+      if (queued) {
+        toast.show(t('offline.queued'), { tone: 'info' })
+      } else {
+        void queryClient.invalidateQueries({ queryKey: wasteKeys.all(rid) })
+        if (stockMove) void queryClient.invalidateQueries({ queryKey: ['inventory'] })
+        toast.show(t('waste.saved'))
+      }
       navigate('/waste', { replace: true })
     },
     onError: (e) => {

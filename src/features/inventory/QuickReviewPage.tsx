@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, CheckCircle2, PartyPopper } from 'lucide-react'
 import { Alert, Button, Chip, EmptyState, ListSkeleton } from '@/components/ui'
+import { SyncMark } from '@/features/offline/SyncStatus'
 import { cn } from '@/lib/cn'
 import { useCatalog, useCatalogMaps, useProducts, useQuickStatusMutation } from './hooks'
 import { StockSheet } from './StockSheet'
@@ -146,6 +147,7 @@ export function QuickReviewPage() {
                     <LevelGauge status={p.status} className="shrink-0" />
                   )}
                   <span className="min-w-0 flex-1 truncate font-semibold">{p.name}</span>
+                  <SyncMark state={p.sync} />
                   {p.tracking_mode === 'exact' && (
                     <span className="text-sm text-muted tabular-nums">
                       {p.status === 'unknown'
@@ -164,7 +166,8 @@ export function QuickReviewPage() {
                           type="button"
                           aria-pressed={selected}
                           onClick={() => {
-                            // Counted as reviewed only once the server confirmed it.
+                            // Counted once the server confirmed it, or once it is saved on the
+                            // device (then shown as pending until it is sent).
                             quick.mutate(
                               { product: p, status: s },
                               { onSuccess: () => markReviewed(p.id) },

@@ -6,6 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Changes with every build: the offline cache of an older version is never read by a newer one.
+  define: { KITCHFLOW_BUILD_ID: JSON.stringify(Date.now().toString(36)) },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

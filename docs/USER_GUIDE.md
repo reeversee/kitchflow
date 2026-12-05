@@ -183,6 +183,24 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
 - Los avisos se ven dentro de la app al abrirla; por ahora no llegan al móvil con la app cerrada.
 
 ## Sin conexión
-Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
-llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase
-posterior.)
+Si se pierde la conexión aparece un aviso arriba y ves los últimos datos guardados en este
+dispositivo (lo que ya habías abierto con conexión en los últimos días).
+
+**Puedes seguir trabajando** en lo más habitual del servicio:
+- cambiar el estado de un producto (Suficiente / Queda poco / Agotado),
+- marcar pasos de checklists y limpiezas,
+- avanzar elaboraciones de mise en place,
+- registrar temperaturas (se guarda la hora en que la tomaste),
+- registrar mermas.
+
+Esos cambios se guardan en el teléfono con la marca **Pendiente de enviar** y se envían solos al
+volver la conexión. Mientras tanto el resto del equipo todavía no los ve. Arriba verás cuántos
+cambios esperan; toca **Ver** para revisarlos.
+
+Si otra persona cambió lo mismo mientras estabas sin conexión, la app no lo pisa: lo marca como
+**Conflicto** y tú decides si **aplicas tu cambio** o lo **descartas**. Si el servidor no acepta un
+cambio (por ejemplo, la lista era de otro día) verás el motivo y podrás reintentar o descartarlo.
+
+Sin conexión no se pueden hacer recuentos exactos de stock, corregir temperaturas ni crear o
+editar fichas: la app te lo dirá. Si cierras sesión con cambios sin enviar, te avisará antes,
+porque se perderían.

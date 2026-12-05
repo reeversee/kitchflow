@@ -53,6 +53,8 @@ export interface Product {
   last_reviewed_by: string | null
   archived_at: string | null
   updated_at: string
+  /** Client-only: a change made on this device that the server does not have (yet). */
+  sync?: 'pending' | 'conflict' | 'error'
 }
 
 /** Product merged with its derived stock (view product_stock). */

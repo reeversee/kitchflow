@@ -309,7 +309,11 @@ Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **Sin conexión (8b)**: recibos de operaciones idempotentes donde aún no existan.
+- **Sin conexión (8b, aplicado)**: `checklist_run_items.revision` y `prep_tasks.revision` (trigger,
+  sube con cada cambio de respuesta/avance; los clientes no la escriben);
+  `private.operation_receipts` (restaurante, id de operación, persona, tipo, huella; 30 días);
+  `set_run_item`/`set_prep_progress` con `p_operation_id` y `p_expected_revision`;
+  `record_temperature` con `p_measured_at` (≤ 24 h, nunca futura).
 
 ## Pruebas
 `supabase/tests/*.test.ts` aplican todas las migraciones sobre PGlite con un shim de Supabase y

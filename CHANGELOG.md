@@ -2,6 +2,34 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.12.0] — 2026-12-11
+### Añadido
+- **Trabajar sin conexión**: la app guarda en el teléfono una copia de lo que ya habías abierto
+  (inventario, tareas, checklists, mise en place, recetas, temperaturas, mermas, caducidades,
+  alérgenos y horarios) y la muestra al abrirla sin conexión.
+- Sin conexión puedes **cambiar el estado de un producto, marcar pasos de checklists y limpiezas,
+  avanzar elaboraciones, registrar temperaturas** (con la hora en que se tomaron) **y mermas**.
+  Se guardan en el dispositivo con la marca **Pendiente de enviar** y se envían solos al volver la
+  conexión, en orden y con reintentos.
+- Barra «N cambios pendientes de enviar» y página **Cambios en este dispositivo** para revisarlos:
+  **Conflicto** si otra persona cambió lo mismo mientras tanto (aplicar mi cambio o descartar) y
+  **No enviado** con el motivo si el servidor no lo acepta (reintentar o descartar).
+- En Temperaturas y Mermas se indica cuántos registros esperan en el dispositivo.
+- Cerrar sesión con cambios sin enviar avisa antes.
+
+### Seguridad e integridad
+- Nunca «gana el último»: cada cambio guardado sin conexión lleva lo que vio la persona (versión
+  o revisión) y el servidor lo rechaza como conflicto si alguien lo cambió después, también si lo
+  dejó «como estaba». Reenviar un cambio ya aplicado no hace nada (recibo por operación).
+- Un cambio cuya respuesta se perdió se reenvía con el mismo id y nunca se da por no enviado; no se
+  puede descartar mientras se está enviando.
+- Las lecturas de temperatura anotadas más tarde lo indican también en la lista de Temperaturas.
+- Los cambios se envían por las mismas funciones del servidor, que vuelven a comprobar permisos,
+  restaurante, día y estado al llegar; solo con la sesión de la misma persona.
+- Lecturas de temperatura tardías: se guarda la hora de la medición (hasta 24 h antes, nunca
+  futura) y la hora real de llegada; el historial y el CSV APPCC muestran «anotada más tarde».
+- Datos del dispositivo separados por persona; se borran al cerrar sesión y caducan a los 7 días.
+
 ## [0.11.0] — 2026-12-10
 ### Añadido
 - **Centro de notificaciones**: campana con el número de avisos sin leer (arriba en el móvil, en

@@ -16,6 +16,7 @@ import {
   Switch,
   Textarea,
 } from '@/components/ui'
+import { QueuedNote } from '@/features/offline/SyncStatus'
 import { useToast } from '@/components/ui/Toast'
 import { formatDay } from '@/features/expiry/display'
 import { useCatalog, useCatalogMaps, useProducts } from '@/features/inventory/hooks'
@@ -111,6 +112,7 @@ export function WastePage() {
           </Link>
         </div>
       </header>
+      <QueuedNote kind="waste" />
 
       <SegmentedControl
         label={t('waste.title')}
