@@ -101,6 +101,19 @@
   fichas y todo lo administrativo.
 - Manifest con iconos normales y maskable, `apple-touch-icon`, `viewport-fit=cover` y safe areas.
 
+### Copias y datos (`src/features/data`, `scripts/backup`)
+- `/data` (admin; importar también jefe de cocina). La copia del restaurante es una sola llamada
+  (`export_restaurant`, una instantánea); el dispositivo le añade versión de la app y huella
+  SHA-256 (`exportFile.ts`) y, si se piden hojas de cálculo, genera un CSV por módulo y los
+  comprime en ZIP (`sheets.ts`, fflate). Comprobar una copia no envía nada al servidor.
+- Importación: el CSV se lee en el dispositivo (`src/lib/csvParse.ts`, cabeceras es/it/en en
+  `importRows.ts`), el servidor valida y devuelve la vista previa con su huella, y la
+  confirmación reenvía las mismas filas con esa huella y un id de operación. La vista previa queda
+  ligada al restaurante y al tipo con los que se pidió.
+- Copia completa: tarea en el repositorio privado `kitchflow-backups` (plantilla en
+  `ops/backup-repo`); `npm run backup:check` (`scripts/backup`) descifra, restaura en PGlite
+  con la misma base de migraciones que las pruebas y compara con el manifiesto.
+
 ### Rendimiento
 - Todas las pantallas con `React.lazy`. Chunks de vendor estables. JS inicial ≈ 210 KB gzip.
 - Presupuesto: JS inicial ≤ 260 KB gzip; cada pantalla ≤ 15 KB gzip; LCP < 2,5 s en 4G de gama media.

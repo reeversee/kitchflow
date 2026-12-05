@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Bell, PanelLeftClose, PanelLeftOpen, Settings, Users } from 'lucide-react'
+import { Bell, DatabaseBackup, PanelLeftClose, PanelLeftOpen, Settings, Users } from 'lucide-react'
 import { NAV_GROUP_ORDER, visibleModules, type ModuleDef } from '@/app/modules'
 import { useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { Isotype } from '@/components/ui'
@@ -157,6 +157,9 @@ export function Sidebar() {
               label={t('nav.settings')}
               collapsed={collapsed}
             />
+          )}
+          {(can('data.export') || can('data.import')) && (
+            <NavItem to="/data" icon={DatabaseBackup} label={t('nav.data')} collapsed={collapsed} />
           )}
         </div>
       </nav>

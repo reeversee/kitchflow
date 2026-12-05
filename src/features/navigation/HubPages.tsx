@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Settings, UserRound, Users } from 'lucide-react'
+import { ChevronRight, DatabaseBackup, Settings, UserRound, Users } from 'lucide-react'
 import { NAV_GROUP_ORDER, TASK_MODULES, visibleModules, type ModuleDef } from '@/app/modules'
 import { Badge, PageHeader, Section } from '@/components/ui'
 import { summaryAlert, summaryLine, useTodaySummary } from '@/features/operations/summary'
@@ -109,6 +109,9 @@ export function MorePage() {
         {can('team.view') && <HubRow to="/team" icon={Users} label={t('nav.team')} />}
         {can('restaurant.configure') && (
           <HubRow to="/settings" icon={Settings} label={t('nav.settings')} />
+        )}
+        {(can('data.export') || can('data.import')) && (
+          <HubRow to="/data" icon={DatabaseBackup} label={t('nav.data')} />
         )}
         <HubRow to="/profile" icon={UserRound} label={t('nav.profile')} />
       </Section>

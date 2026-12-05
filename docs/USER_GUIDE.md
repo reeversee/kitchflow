@@ -49,6 +49,17 @@ unirte a otro: *Perfil → Unirme a otro restaurante* → código.
   Copiar o Compartir (WhatsApp). El código solo se muestra una vez.
 - **Cambiar rol / dar de baja / código de recuperación**: en *Equipo*, en la fila de cada persona.
 - **Configuración**: nombre, zona horaria, idioma por defecto y módulos activos.
+- **Copias y datos** (*Más → Copias y datos*):
+  - *Descargar copia completa* (solo admin): un archivo `.json` con todo el restaurante. Guárdalo
+    fuera del móvil; contiene nombres del equipo.
+  - *Descargar hojas de cálculo* (solo admin): un `.zip` con un CSV por módulo para Excel.
+  - *Comprobar una copia*: elige un `.json` y la app dice si está completo y sin cambios.
+  - *Importar* (admin y jefe de cocina): productos o proveedores desde un CSV. Descarga la
+    plantilla, rellénala, guárdala como «CSV UTF-8» y elígela: verás qué se añadirá y qué filas
+    tienen errores antes de importar. Si hay errores no se importa nada; los nombres que ya
+    existen no se modifican.
+- **Copia de seguridad de toda la base de datos**: automática cada lunes; una vez al mes
+  descárgala y compruébala (`docs/BACKUP.md`).
 
 ## Inventario
 - **Marcar stock (modo rápido)**: en *Inventario*, toca la píldora de un producto para pasar de

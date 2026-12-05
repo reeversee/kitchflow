@@ -28,9 +28,11 @@ test.describe('installation, updates and compatibility', () => {
     await expect(page.getByText(/^Versión \d+\.\d+\.\d+$/)).toBeVisible()
     await expect(page.getByText('Datos en este dispositivo')).toBeVisible()
     await page.getByRole('button', { name: 'Buscar actualizaciones' }).click()
+    // The check asks the service worker for the server's version: slower when the machine is
+    // busy (it once took over 5 s during the full parallel run).
     await expect(
       page.getByText(/Ya tienes la última versión|no permite buscar actualizaciones/),
-    ).toBeVisible()
+    ).toBeVisible({ timeout: 15_000 })
   })
 
   test('a screen never opened on this device says so when there is no connection', async ({

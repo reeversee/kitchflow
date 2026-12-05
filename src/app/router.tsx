@@ -164,6 +164,9 @@ const NotificationSettingsPage = lazy(() =>
     default: m.NotificationSettingsPage,
   })),
 )
+const DataPage = lazy(() =>
+  import('@/features/data/DataPage').then((m) => ({ default: m.DataPage })),
+)
 const SyncPage = lazy(() =>
   import('@/features/offline/SyncPage').then((m) => ({ default: m.SyncPage })),
 )
@@ -223,6 +226,7 @@ export const router = createBrowserRouter([
           { path: 'team', element: s(<TeamPage />) },
           { path: 'team/invitations', element: s(<InvitationsPage />) },
           { path: 'settings', element: s(<SettingsPage />) },
+          { path: 'data', element: s(<DataPage />) },
           { path: 'profile', element: s(<ProfilePage />) },
           { path: 'tasks', element: s(<TasksHubPage />) },
           { path: 'inventory', element: inv(<InventoryPage />) },

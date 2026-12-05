@@ -42,3 +42,7 @@ npm-debug.log*
 .impeccable/review/
 .impeccable/mocks/
 .impeccable/hook.cache.json
+
+# Backup keys (age) — never commit
+*backup-key*.txt
+AGE-SECRET-KEY*

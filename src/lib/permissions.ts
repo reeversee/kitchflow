@@ -15,6 +15,7 @@ export const PERMISSIONS = {
   'team.resetAnyPassword': ['admin'],
   'audit.view': ['admin'],
   'data.export': ['admin'],
+  'data.import': ['admin', 'head_chef'],
   'inventory.view': ['admin', 'head_chef', 'cook'],
   'inventory.updateStock': ['admin', 'head_chef', 'cook'],
   'inventory.manageProducts': ['admin', 'head_chef'],

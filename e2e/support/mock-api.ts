@@ -12,6 +12,7 @@ import {
   type NotificationsState,
 } from './mock-notifications'
 import { demoReports, handleReports, type ReportsState } from './mock-reports'
+import { demoData, handleData } from './mock-data'
 import { COOK_ID, demoSchedules, handleSchedules, type SchedulesState } from './mock-schedules'
 
 /**
@@ -129,6 +130,7 @@ export async function mockSupabase(
   const recipes = state.recipes ?? demoRecipes()
   const schedules = state.schedules ?? demoSchedules()
   const reports = state.reports ?? demoReports()
+  const data = demoData()
   const lead = state.memberships[0]?.role !== 'cook'
   const notifications = state.notifications ?? demoNotifications(lead)
   const stock = {
@@ -162,6 +164,7 @@ export async function mockSupabase(
 
     if (await handleNotifications(route, notifications)) return
     if (await handleReports(route, reports)) return
+    if (await handleData(route, data, products, state.memberships[0]?.role ?? 'cook')) return
     if (await handleSchedules(route, schedules, state.user.id, lead)) return
     if (await handleInventory(route, products, favorites)) return
     if (await handlePurchasing(route, purchasing, products)) return
@@ -234,6 +237,7 @@ export async function mockSupabase(
     schedules,
     reports,
     notifications,
+    data,
   }
 }
 

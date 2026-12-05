@@ -43,6 +43,25 @@ los riesgos aceptados y cómo revisar cambios.
 - **Cabeceras** (`public/_headers`): CSP estricta (`script-src 'self'`, `connect-src` solo
   Supabase), `frame-ancestors 'none'`, HSTS, nosniff, Referrer-Policy, Permissions-Policy.
 
+## Copias, exportación e importación (fase 9a)
+- **Copia completa de la base de datos**: tarea semanal en un repositorio **privado** aparte; el
+  volcado se cifra con *age* para la clave pública del propietario antes de salir del trabajo; la
+  clave privada nunca está en GitHub ni en el código. La tarea no ejecuta código del repositorio
+  público (solo paquetes de Ubuntu/PostgreSQL y una acción oficial fijada por commit) y tiene
+  `permissions: {}`. La contraseña de la base de datos vive solo en el secreto `SUPABASE_DB_URL`
+  y, durante la copia, en un archivo de contraseñas libpq (`PGPASSFILE`, permisos 600, borrado al
+  terminar): nunca en los argumentos de un proceso.
+- **Copia verificable**: un único `pg_dump` (una instantánea) y un manifiesto con tablas, filas,
+  migraciones y huellas; `npm run backup:check` exige que la restauración coincida con él.
+- **Exportación del restaurante** (`export_restaurant`): solo admin, limitada (10/h), auditada,
+  sin secretos ni correos. El archivo lleva una huella SHA-256 de todo su contenido (datos,
+  restaurante, fechas) para detectar cambios o daños.
+- **Importación** (`import_catalog`): solo admin/jefe, validación en servidor (la del cliente
+  solo normaliza), todo o nada, sin sobrescribir, idempotente, limitada (500 filas, 60/h), y
+  atada a la vista previa (huella de las decisiones; si cambian, `preview_stale`). El
+  archivo se lee en el dispositivo (máx. 1 MB); las celdas no se ejecutan ni se interpretan como
+  fórmulas, y al exportar se neutralizan.
+
 ## Sin conexión (fase 8b)
 - **Una base local por persona** (`kitchflow-u-<userId>`): copia de lectura de las consultas y
   cola de cambios. Nada se comparte entre personas del mismo dispositivo. La copia caduca a los

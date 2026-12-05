@@ -226,6 +226,21 @@ const shots: {
       await p.getByRole('alert').waitFor()
     },
   },
+  { name: 'data', path: '/data', signedIn: true },
+  {
+    name: 'data-import',
+    path: '/data',
+    signedIn: true,
+    action: async (p) => {
+      await p.getByLabel('Elegir archivo CSV').setInputFiles({
+        name: 'productos.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from('Nombre;Unidad\nTomate;kg\nRúcula;kg\nSal Maldon;cucharada\n'),
+      })
+      await p.getByText('1 nuevo').waitFor()
+      await p.getByText('1 nuevo').scrollIntoViewIfNeeded()
+    },
+  },
   {
     name: 'reports-filters',
     path: '/reports?period=custom&from=2026-11-01&to=2026-11-30&cat=c-meat',

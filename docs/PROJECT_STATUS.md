@@ -6,8 +6,17 @@
 Fases 0–8 completadas (https://kitchflow.pages.dev): base, inventario,
 proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades
 (FEFO) + alérgenos, mermas, recetario, horarios, estadísticas, centro de notificaciones, trabajo sin
-conexión e **instalación, actualizaciones y compatibilidad**.
-Siguiente: **fase 9** — preparación de producción.
+conexión e instalación, actualizaciones y compatibilidad.
+**Fase 9 — preparación de producción**: 9a ✅ copias, exportación e importación.
+Siguiente: **9b** — auditoría de seguridad y optimización; después 9c (auditoría de diseño, pruebas
+completas, documentación y despliegue final).
+
+**Pendiente del propietario (fase 9a):**
+1. Poner en marcha la copia semanal (`docs/BACKUP.md` → *Puesta en marcha*, ~20 min): clave
+   `npm run backup:keygen`, repositorio privado `kitchflow-backups`, secreto y variable.
+2. Lanzar la primera copia a mano y comprobarla con `npm run backup:check`; anotarla en el
+   registro de `docs/BACKUP.md`.
+3. Rotar la clave secreta de Supabase que se pegó en el chat (Supabase → Settings → API Keys).
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -85,11 +94,35 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   mensaje propio; `launch_handler` *focus-existing*; pruebas en WebKit real (`npm run test:compat`)
   y Firefox en CI; `docs/COMPATIBILITY.md`, guía de instalación, solución de problemas y
   publicación/vuelta atrás.
+- **Fase 9a — Copias, exportación e importación**: migración `20261212000013_backups.sql`;
+  *Más → Copias y datos*: copia completa del restaurante (JSON en una sola instantánea, solo admin,
+  limitada y auditada, huella SHA-256 de todo el archivo), hojas de cálculo (ZIP con un CSV por
+  módulo, en el dispositivo), comprobar una copia en el dispositivo; importar productos y
+  proveedores desde CSV (admin y jefe) con plantilla es/it, vista previa del servidor con errores
+  por fila, todo o nada, sin sobrescribir, idempotente y atada a la vista previa. Copia semanal
+  cifrada (*age*) de toda la base de datos en un repositorio privado aparte (plantilla
+  `ops/backup-repo`): un único `pg_dump`, manifiesto con tablas/filas/migraciones/huellas,
+  contraseña fuera de la línea de órdenes. `npm run backup:check` descifra, restaura en PGlite con
+  todas las migraciones y compara con el manifiesto. Restauración probada solo en local
+  (decisión del propietario).
 
 ## Últimas pruebas (2026-12-05)
-- Unitarias + base de datos/seguridad (PGlite) 285 ✓ · E2E Chromium 261 ✓ (3 perfiles) ·
-  **WebKit (motor de Safari) 40 ✓** (2 omitidas: Playwright no simula la API tras el Service
-  Worker fuera de Chromium) · build ✓.
+- **Fase 9a**: unitarias + base de datos/seguridad (PGlite) 324 ✓ (41 ficheros) · E2E Chromium
+  276 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓.
+- Copia y restauración: `pg_dump` real (PGlite) → gzip → *age* → descifrar → restaurar sobre
+  todas las migraciones → filas idénticas en cada tabla (también cuentas e identidades), textos de
+  varias líneas intactos y sin referencias rotas. Se rechazan: copia sin una tabla, con filas de
+  menos, con una cuenta perdida, de una versión más nueva, con la clave equivocada o con una
+  huella que no coincide. `npm run backup:check` probado de principio a fin con una copia cifrada.
+- La tarea semanal (`backup.yml`) no se puede ejecutar aquí (no hay PostgreSQL ni GitHub
+  Actions en este equipo): sintaxis de bash comprobada; su primera ejecución real la hace el
+  propietario y debe acabar en ✓ y pasar `backup:check`.
+- Revisión visual en móvil claro/oscuro de *Copias y datos* (página e importación con vista
+  previa y errores): correcta.
+- En la ejecución completa, «Buscar actualizaciones» (8c) tardó más de 5 s con el equipo cargado;
+  sola pasa 3/3 → espera de esa comprobación ampliada a 15 s en la prueba (la app no cambia).
+- Fase 8c: unitarias + BD 285 ✓ · E2E Chromium 261 ✓ · **WebKit (motor de Safari) 40 ✓** (2
+  omitidas: Playwright no simula la API tras el Service Worker fuera de Chromium) · build ✓.
 - La prueba completa encontró que, en la primera visita, «Buscar actualizaciones» tomaba la
   instalación inicial como versión nueva (esperaba hasta 30 s) → corregido.
 - Firefox de Playwright: Windows bloquea su ejecutable en este equipo → se prueba solo en CI.
@@ -117,6 +150,27 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de estado.
 
 ## Revisiones Codex
+
+**Fase 9a — copias, exportación e importación** (8 hallazgos: 4 altos, 4 medios; sin escalada ni
+fugas entre restaurantes; corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Alta | La restauración quitaba líneas que empiezan por `\` también dentro de textos de varias líneas (dato perdido sin aviso) | Solo se quitan órdenes de psql fuera de literales; finales de línea intactos + prueba |
+| 2 | Alta | Datos, cuentas y esquema se volcaban en tres instantáneas distintas | Un único `pg_dump` (formato custom) del que se sacan los archivos con `pg_restore` |
+| 3 | Alta | Cambiar de restaurante o de tipo con una vista previa abierta podía importar en otro restaurante | Vista previa ligada a restaurante y tipo; respuestas tardías de otro tipo no se muestran |
+| 4 | Alta | Una copia sin una tabla entera (p. ej. auditoría) daba «RESTAURACIÓN CORRECTA» | Manifiesto obligatorio con tablas, filas, migraciones y huellas; se compara tabla a tabla + pruebas |
+| 5 | Media | Identidades de acceso sin cuenta no se detectaban | Comprobación de identidades sin cuenta y recuento de cuentas + prueba |
+| 6 | Media | Si el catálogo cambiaba entre vista previa y confirmación se importaba más de lo mostrado | Huella de la vista previa; `preview_stale` lo deshace todo + prueba |
+| 7 | Media | La huella de la copia solo cubría los datos (se podía cambiar restaurante o fecha) | Huella de todo el archivo salvo la propia huella + prueba |
+| 8 | Media | La contraseña de la BD iba en los argumentos de `pg_dump` | Archivo de servicio libpq temporal (600) y borrado al terminar |
+
+Segunda pasada (las 8 correcciones confirmadas; 4 hallazgos medios más, corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 9 | Media | Un texto de varias líneas con una línea «INSERT INTO …» se contaba como otra fila en el manifiesto: una copia buena fallaría | Recuento solo de sentencias fuera de literales (awk); probado con un `pg_dump` real |
+| 10 | Media | Sin identidades de acceso, la tabla no se creaba al restaurar y la copia se rechazaba | La tabla se crea siempre + prueba |
+| 11 | Media | La huella de la vista previa no incluía qué categoría/ubicación existente se usaría | Se incluye su id (o «nueva») + prueba de categoría sustituida |
+| 12 | Media | libpq recorta espacios finales de la contraseña en el archivo de servicio | Contraseña en `PGPASSFILE` con su escape |
 
 **Fase 8c — instalación y actualizaciones** (4 hallazgos: 2 altos, 2 medios; corregidos):
 | # | Sev. | Hallazgo | Corrección |

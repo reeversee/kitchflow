@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.14.0] — 2026-12-05
+### Añadido
+- **Más → Copias y datos**:
+  - *Copia completa del restaurante* (admin): todo el restaurante en un archivo con huella para
+    detectar cambios; queda registrada.
+  - *Hojas de cálculo* (admin): un ZIP con un CSV por módulo (inventario, movimientos,
+    proveedores, pedidos, recetas, checklists, elaboraciones, temperaturas, incidencias, lotes,
+    mermas y horarios) con nombres y horas del restaurante.
+  - *Comprobar una copia* en el propio dispositivo.
+  - *Importar productos y proveedores* desde Excel/CSV (admin y jefe de cocina) con plantilla en
+    español e italiano, vista previa validada por el servidor, errores fila a fila, todo o nada.
+- **Copia semanal automática y cifrada** de toda la base de datos (repositorio privado aparte) y
+  `npm run backup:check` para comprobar en el ordenador que una copia se puede restaurar.
+
 ## [0.13.0] — 2026-12-05
 ### Añadido
 - **Instalación paso a paso para tu navegador**: Safari y Chrome en iPhone, Chrome, Samsung y

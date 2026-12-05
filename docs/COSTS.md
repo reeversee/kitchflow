@@ -52,7 +52,7 @@ Alternativa equivalente: **Workers Static Assets** (peticiones a assets estátic
 ilimitadas según la página de precios de Workers; modo SPA con `not_found_handling`). No se encontró
 aviso de retirada de Pages.
 
-## GitHub (repositorio privado + Actions)
+## GitHub (repositorio de la app público + repositorio privado de copias)
 Fuente: <https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions>
 
 - GitHub Free incluye **12 USD/mes de cómputo** de Actions para repos privados ≈ 2.000 minutos en
@@ -62,6 +62,9 @@ Fuente: <https://docs.github.com/en/billing/managing-billing-for-github-actions/
 - **Sin método de pago, al agotarse la cuota simplemente se bloquea** (no se cobra). No añadir
   método de pago.
 - Artefactos: 500 MB; el CI solo sube informes de fallo con retención de 3 días.
+- El repositorio de la app es **público**: Actions no consume cuota allí.
+- **Copias de seguridad** (`kitchflow-backups`, privado): ~3–5 min a la semana (≈ 20 min/mes de
+  los ~2.000 gratis) y unas 13 copias cifradas de pocos MB (90 días) dentro de los 500 MB.
 
 ## Otros servicios: ninguno
 Sin dominios propios, sin APIs comerciales, sin SMS, sin WhatsApp Business API, sin

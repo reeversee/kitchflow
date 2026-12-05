@@ -304,6 +304,25 @@ private.notification_refreshes (último recálculo por persona, sin permisos)
 - `mark_notifications_read` (las indicadas o todas), `set_notification_preference` (al apagar,
   marca como leídas las pendientes de ese tipo); `ack_schedule_notices` también lee las de horario.
 
+## Fase 9a — copias, exportación e importación (`20261212000013_backups.sql`)
+Sin tablas nuevas.
+- `export_restaurant(restaurante)`: solo admin (SECURITY DEFINER, `search_path = ''`); máx. 10 por
+  hora y persona; queda en `audit_logs` (`restaurant.exported`). Devuelve todo el restaurante en
+  **una sola sentencia** (una instantánea coherente): formato `kitchflow.restaurant`, versión 1.
+  Excluye invitaciones, códigos de reseteo, límites, recibos, avisos y favoritos; del equipo solo
+  nombre visible, rol y estado (sin correo). Las líneas de recepción se filtran por su recepción.
+- `import_catalog(restaurante, 'products'|'suppliers', filas, id_operación, vista_previa)`: admin
+  y jefe de cocina; máx. 500 filas y 60 llamadas por hora. La vista previa y la importación usan
+  la misma validación (unidad existente por código/símbolo/nombre, números con ≤ 3 decimales,
+  objetivo ≥ mínimo, proveedor existente, formatos de contacto, días 1–7, repetidos en el archivo).
+  Importa todo o nada; los nombres ya existentes se saltan sin modificarlos; crea las categorías y
+  ubicaciones que falten; enlaza el proveedor principal; idempotente con
+  `private.operation_receipts` (`import_products`/`import_suppliers`); un bloqueo por
+  restaurante evita dos importaciones a la vez. Queda en `audit_logs` (`catalog.imported`).
+  La vista previa devuelve `preview`, huella de lo que hará cada fila (estado + unidad,
+  proveedor, categoría y ubicación resueltos) y de las categorías/ubicaciones nuevas; la importación exige esa huella
+  (`preview_required`) y, si al recalcular no coincide, lo deshace todo (`preview_stale`).
+
 ## Modelo global previsto (fase 8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`

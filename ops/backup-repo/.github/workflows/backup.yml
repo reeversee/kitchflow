@@ -1,0 +1,180 @@
+# Weekly encrypted backup of the KitchFlow database.
+#
+# Lives in the owner's PRIVATE repository "kitchflow-backups" (never in the public app repo).
+# Copy of the template kept in the app repo at ops/backup-repo/; setup steps in docs/BACKUP.md.
+#
+# What it needs (Settings → Secrets and variables → Actions):
+#   - secret   SUPABASE_DB_URL       session-pooler connection string with the database password
+#   - variable BACKUP_AGE_RECIPIENT  the owner's PUBLIC age key (age1…); the private key never
+#                                    leaves the owner, so GitHub stores only unreadable files
+#
+# Security: no repository code is checked out or executed; only Ubuntu/PostgreSQL packages and
+# one GitHub action pinned to a commit. The password never appears in a command line: it goes to
+# an owner-only libpq service file that is deleted at the end. The plain dump exists only inside
+# this job's temporary disk, is encrypted before upload and deleted. Artifacts are kept 90 days.
+#
+# Consistency: ONE pg_dump (one snapshot) holds data, accounts and the applied migrations; the
+# separate files are cut from it offline with pg_restore, so they always match each other.
+name: Copia semanal
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Comprobar la configuración
+        env:
+          RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          [[ "$RECIPIENT" == age1* ]] || { echo "::error::Falta la variable BACKUP_AGE_RECIPIENT (clave pública age1…)"; exit 1; }
+          [[ "$DB_URL" == postgresql://* ]] || { echo "::error::Falta el secreto SUPABASE_DB_URL (postgresql://…)"; exit 1; }
+
+      - name: Instalar PostgreSQL 17 (cliente) y age
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common age jq
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Preparar la conexión (sin contraseña en la línea de órdenes)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # Python reads the URL from the environment and writes a libpq service file (where to
+          # connect) and a password file; only the service name ("kitchflow") is passed to
+          # pg_dump, so the password is never in a process list. The password file keeps it exact
+          # (a service file would trim trailing spaces).
+          python3 - "$RUNNER_TEMP/pg_service.conf" "$RUNNER_TEMP/pgpass" <<'PY'
+          import os, sys
+          from urllib.parse import urlsplit, unquote, parse_qs
+          u = urlsplit(os.environ["DB_URL"])
+          params = {k: v[-1] for k, v in parse_qs(u.query).items()}
+          entries = {
+              "host": u.hostname, "port": str(u.port or 5432),
+              "user": unquote(u.username or ""), "password": unquote(u.password or ""),
+              "dbname": (u.path or "/postgres").lstrip("/") or "postgres",
+              "sslmode": params.get("sslmode", "require"),
+          }
+          for k, v in entries.items():
+              if not v or "\n" in v or "\r" in v:
+                  sys.exit(f"::error::SUPABASE_DB_URL no es válida (falta {k})")
+          password = entries.pop("password")
+          with open(sys.argv[1], "w") as f:
+              f.write("[kitchflow]\n" + "".join(f"{k}={v}\n" for k, v in entries.items()))
+          esc = lambda v: v.replace("\\", "\\\\").replace(":", "\\:")
+          with open(sys.argv[2], "w") as f:
+              f.write(f"*:*:*:{esc(entries['user'])}:{esc(password)}\n")
+          PY
+          chmod 600 "$RUNNER_TEMP/pg_service.conf" "$RUNNER_TEMP/pgpass"
+
+      - name: Volcar, comprobar y cifrar
+        env:
+          RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+          PGSERVICEFILE: ${{ runner.temp }}/pg_service.conf
+          PGPASSFILE: ${{ runner.temp }}/pgpass
+        run: |
+          set -euo pipefail
+          umask 077
+          bin=/usr/lib/postgresql/17/bin
+          plain="$(mktemp -d)"
+          out="$RUNNER_TEMP/copia"
+          mkdir -p "$out"
+          trap 'rm -rf "$plain"' EXIT
+
+          # One snapshot: application data, accounts and the migration history together.
+          "$bin/pg_dump" "service=kitchflow" --format=custom --data-only --column-inserts \
+            --table='public.*' --table='private.*' \
+            --table=auth.users --table=auth.identities \
+            --table=supabase_migrations.schema_migrations \
+            -f "$plain/all.dump"
+          # Reference only (the migrations rebuild the schema on restore).
+          "$bin/pg_dump" "service=kitchflow" --schema-only --no-owner --no-privileges \
+            --schema=public --schema=private -f "$plain/schema.sql"
+
+          # Same file format the restore check (npm run backup:check) and its automated test use.
+          "$bin/pg_restore" --data-only --schema=public --schema=private -f "$plain/data.sql" "$plain/all.dump"
+          "$bin/pg_restore" --data-only --schema=auth -f "$plain/auth.sql" "$plain/all.dump"
+          "$bin/pg_restore" --data-only --schema=supabase_migrations -f "$plain/migrations.sql" "$plain/all.dump"
+
+          # A copy without restaurants or accounts is not a copy.
+          grep -q '^INSERT INTO public.restaurants ' "$plain/data.sql" || { echo "::error::La copia no contiene restaurantes"; exit 1; }
+          grep -q '^INSERT INTO auth.users ' "$plain/auth.sql" || { echo "::error::La copia no contiene cuentas"; exit 1; }
+
+          # Inventory of what was dumped: every table (also empty ones) with its rows, so the check
+          # can tell a complete restore from one that lost a table.
+          "$bin/pg_restore" --list "$plain/all.dump" \
+            | awk '$4 == "TABLE" && $5 == "DATA" && ($6 == "public" || $6 == "private" || $6 == "auth") { print $6 "." $7 }' \
+            | sort -u > "$plain/tables.txt"
+          # Statements only: a line inside a multi-line text value may also start with "INSERT".
+          stmts='!q && /^INSERT INTO / { print }
+            index($0, "\047") || index($0, "\"") {
+              for (i = 1; i <= length($0); i++) {
+                c = substr($0, i, 1)
+                if (q != "") { if (c == q) q = "" }
+                else if (c == "\047" || c == "\"") q = c
+                else if (c == "-" && substr($0, i + 1, 1) == "-") break
+              }
+            }'
+          awk "$stmts" "$plain/data.sql" "$plain/auth.sql" \
+            | { grep -oE '^INSERT INTO [a-z0-9_"]+\.[a-z0-9_"]+ ' || true; } \
+            | sed -E 's/^INSERT INTO //; s/ $//; s/"//g' | sort | uniq -c \
+            | awk '{ print $2 " " $1 }' > "$plain/counts.txt"
+          awk "$stmts" "$plain/migrations.sql" \
+            | { grep -oE "^INSERT INTO supabase_migrations\.schema_migrations \(version[^)]*\) VALUES \('[0-9]+'" || true; } \
+            | grep -oE "'[0-9]+'" | tr -d "'" | sort -u > "$plain/migrations.txt"
+          [[ -s "$plain/migrations.txt" ]] || echo "::warning::No se ha podido leer la lista de migraciones"
+
+          jq -n \
+            --arg created "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg pgdump "$("$bin/pg_dump" --version)" \
+            --arg data "$(sha256sum "$plain/data.sql" | cut -d' ' -f1)" \
+            --arg auth "$(sha256sum "$plain/auth.sql" | cut -d' ' -f1)" \
+            --arg schema "$(sha256sum "$plain/schema.sql" | cut -d' ' -f1)" \
+            --rawfile tables "$plain/tables.txt" \
+            --rawfile counts "$plain/counts.txt" \
+            --rawfile migrations "$plain/migrations.txt" \
+            '{
+              format: 2,
+              created_at: $created,
+              pg_dump: $pgdump,
+              sha256: { "data.sql": $data, "auth.sql": $auth, "schema.sql": $schema },
+              tables: (
+                ($tables | split("\n") | map(select(length > 0)) | map({ (.): 0 }) | add // {})
+                + ($counts | split("\n") | map(select(length > 0) | split(" "))
+                   | map({ (.[0]): (.[1] | tonumber) }) | add // {})
+              ),
+              migrations: ($migrations | split("\n") | map(select(length > 0)))
+            }' > "$out/manifest.json"
+          jq -r '.tables | to_entries | map(select(.key | test("^public\\.(restaurants|products|audit_logs)$|^auth\\.users$"))) | .[] | "\(.key): \(.value)"' "$out/manifest.json"
+
+          for f in data auth schema; do
+            gzip -9 -c "$plain/$f.sql" | age -r "$RECIPIENT" -o "$out/$f.sql.gz.age"
+          done
+          ls -l "$out"
+
+      - name: Borrar la conexión
+        if: always()
+        run: rm -f "$RUNNER_TEMP/pg_service.conf" "$RUNNER_TEMP/pgpass"
+
+      - name: Guardar la copia cifrada (90 días)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kitchflow-copia-${{ github.run_number }}
+          path: ${{ runner.temp }}/copia
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error

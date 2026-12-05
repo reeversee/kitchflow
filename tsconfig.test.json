@@ -19,6 +19,7 @@
   },
   "include": [
     "supabase/tests/**/*.ts",
+    "scripts/backup/**/*.ts",
     "supabase/functions/_shared/validation.ts",
     "e2e/**/*.ts",
     "playwright.config.ts"

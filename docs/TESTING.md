@@ -58,3 +58,4 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 | 2026-12-05 (fase 8a) | Unit + DB 248 ✓ (31 ficheros; BD con 4 procesos a la vez para no agotar memoria) · E2E 222 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-05 (fase 8b) | Unit + DB 279 ✓ (34 ficheros; BD con 2 procesos) · E2E 249 ✓ (3 perfiles, incl. sin conexión con `setOffline`) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-05 (fase 8c) | Unit + DB 285 ✓ (36 ficheros) · E2E Chromium 261 ✓ (3 perfiles) · **WebKit 40 ✓** (2 omitidas: necesitan Service Worker) · Firefox solo en CI · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-05 (fase 9a) | Unit + DB 324 ✓ (41 ficheros; incl. copia → cifrado → restauración con manifiesto) · E2E Chromium 276 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |

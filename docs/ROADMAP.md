@@ -16,7 +16,7 @@ compila, móvil, sin costes).
 | 6 · Seguridad alimentaria | 6a temperaturas APPCC, acciones correctoras, incidencias · 6b lotes y caducidades (FEFO), retiradas con merma, alérgenos (14 UE) verificados | ✅ 2026-12-05 |
 | 7 · Gestión avanzada | 7a ✅ mermas (motivos, stock atómico, estadísticas por motivo/producto) · 7b ✅ recetario (versiones, escalado, subrecetas sin ciclos, alérgenos heredados con revisión, modo cocina) · 7c ✅ horarios (semana/mes, turnos partidos y nocturnos con cambio de hora, turnos tipo, copiar y publicar semana, avisos de cambios, visibilidad configurable) · 7d ✅ estadísticas (periodo hoy/semana/mes/fechas, filtros por categoría/zona/proveedor, CSV/JSON/imprimir, solo datos reales) | ✅ |
 | 8 · PWA avanzada | 8a ✅ centro de notificaciones internas (campana, preferencias, sin duplicados, una por tipo y día) · 8b ✅ sin conexión: copia local por usuario, cola idempotente con referencia de concurrencia, conflictos visibles · 8c ✅ instalación por navegador, actualizaciones controladas, aviso de navegador antiguo, pruebas en WebKit y Firefox · Web Push solo si es sostenible (descartado por ahora, ver DECISIONS) | ✅ |
-| 9 · Producción | Auditorías, exportaciones/importación, copias y restauración probadas, despliegue | |
+| 9 · Producción | 9a ✅ copia semanal cifrada de toda la BD (repositorio privado) con comprobación de restauración, copia del restaurante (JSON con huella) y hojas de cálculo, importación de productos/proveedores · 9b auditoría de seguridad y optimización · 9c auditoría de diseño, pruebas completas, documentación y despliegue final | 9a ✅ |
 | 10 · Prueba real | Equipo real, inventario y proveedores reales, instalación en móviles, feedback | |
 
 ## Ideas aparcadas (requieren decisión del propietario)

@@ -34,6 +34,9 @@ git push -u origin main
      La clave `service_role` / secret **no** se copia a ningún sitio del frontend.
 
 ### Aplicar migraciones
+**Antes**, lanza una copia a mano (`kitchflow-backups` → *Actions* → *Copia semanal* → *Run
+workflow*) y espera el ✓ (ver `docs/BACKUP.md`).
+
 Opción A (sin instalar nada): *SQL Editor* → pega el contenido de cada archivo de
 `supabase/migrations/` en orden → *Run*.
 

@@ -142,3 +142,22 @@ están marcadas **[Propietario]**.
   pantalla de carga al instante.
 - WebKit real en las pruebas (y Firefox en CI). Firefox no puede ejecutarse en el PC del
   propietario (Windows lo bloquea); no se toca esa protección.
+
+### 2026-12-05 · Copias de seguridad, exportación e importación (fase 9a)
+- **Copia completa semanal en GitHub Actions** (decisión del propietario): repositorio privado
+  aparte porque el de la app es público; cifrada con *age* (estándar abierto, sin cuentas ni
+  servicios) para una clave que solo tiene el propietario. Descartados: servicios de copia de
+  pago, guardar copias en Supabase Storage (mismo proveedor que puede fallar) y copias manuales
+  (se olvidan).
+- **Restauración probada solo en local** (decisión del propietario: sin segundo proyecto de
+  Supabase). Se compensa con una comprobación estricta: una sola instantánea, manifiesto con
+  tablas/filas/migraciones, restauración completa sobre las migraciones actuales y comparación
+  tabla a tabla. El procedimiento de emergencia contra Supabase real queda documentado y sin
+  ejecutar.
+- **Exportación por restaurante en JSON con huella** (no SQL): legible fuera de KitchFlow y sin
+  datos de otros restaurantes; no se puede «subir» de vuelta (restaurar mezclando con datos vivos
+  es más peligroso que útil). Hojas de cálculo generadas en el dispositivo (sin coste de
+  servidor).
+- **Importación solo de productos y proveedores**, solo altas (nunca modifica), todo o nada y
+  atada a la vista previa: es lo que se carga a mano al empezar. Recetas, stock o históricos no
+  se importan (riesgo alto de datos erróneos, poco uso).

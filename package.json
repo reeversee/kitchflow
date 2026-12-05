@@ -1,7 +1,7 @@
 {
   "name": "kitchflow",
   "private": true,
-  "version": "0.13.0",
+  "version": "0.14.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,7 +19,9 @@
     "icons": "node scripts/generate-icons.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
     "build:e2e": "vite build --mode e2e",
-    "test:compat": "node scripts/test-compat.mjs"
+    "test:compat": "node scripts/test-compat.mjs",
+    "backup:keygen": "node scripts/backup/keygen.ts",
+    "backup:check": "node scripts/backup/check.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -27,6 +29,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.4",
     "dexie": "^4.4.7",
+    "fflate": "0.8.3",
     "i18next": "^27.2.10",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",
@@ -38,6 +41,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-tools": "0.5.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
@@ -48,6 +52,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "age-encryption": "0.3.1",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
