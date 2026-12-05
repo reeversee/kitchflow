@@ -1,7 +1,7 @@
 {
   "name": "kitchflow",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,7 @@
     "test:db": "vitest run --project db",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:a11y": "node scripts/test-a11y.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run budget",
     "budget": "node scripts/check-bundle.mjs",
@@ -41,6 +42,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@electric-sql/pglite": "^0.6.1",
     "@electric-sql/pglite-tools": "0.5.1",
     "@playwright/test": "^1.65.2",

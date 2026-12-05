@@ -23,7 +23,7 @@ export function RestaurantSwitcher({ className }: { className?: string }) {
       <select
         value={active.restaurant_id}
         onChange={(e) => setActive(e.target.value)}
-        className="w-full min-w-0 cursor-pointer appearance-none truncate rounded-md bg-transparent py-2 pr-7 pl-0 font-semibold text-fg hover:text-accent focus-visible:outline-2"
+        className="min-h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-md bg-transparent py-2 pr-7 pl-0 font-semibold text-fg hover:text-accent focus-visible:outline-2"
       >
         {memberships.map((m) => (
           <option key={m.restaurant_id} value={m.restaurant_id}>

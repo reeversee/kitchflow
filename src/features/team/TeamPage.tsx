@@ -137,14 +137,15 @@ export function TeamPage() {
             {active.map((m) => (
               <div key={m.membership_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <Avatar name={m.display_name} />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="flex items-center gap-2 truncate font-semibold">
-                    {m.display_name}
+                {/* Below ~9rem for the name, the controls drop to their own line: names never clip. */}
+                <div className="flex min-w-0 flex-[1_1_9rem] flex-col">
+                  <span className="flex min-w-0 items-center gap-2 font-semibold">
+                    <span className="truncate">{m.display_name}</span>
                     {m.user_id === me && <Badge tone="primary">{t('team.you')}</Badge>}
                   </span>
                   {m.email && <span className="truncate text-sm text-muted">{m.email}</span>}
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="ml-auto flex items-center gap-1">
                   {can('team.manage') && m.user_id !== me ? (
                     <label className="relative">
                       <span className="sr-only">{t('team.changeRole')}</span>

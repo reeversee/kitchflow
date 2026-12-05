@@ -328,7 +328,7 @@ function MyWeek({
                   <span className="w-20 shrink-0 text-sm font-semibold first-letter:uppercase">
                     {formatDay(d, { month: undefined })}
                     {d === today && (
-                      <span className="block text-xs font-medium text-primary">
+                      <span className="block text-xs font-medium text-accent">
                         {t('schedules.today')}
                       </span>
                     )}
@@ -416,11 +416,12 @@ function MyMonth({
         <Alert tone="danger" title={t('states.errorTitle')} />
       ) : (
         <>
-          <div role="grid" aria-label={formatMonth(month)} className="grid grid-cols-7 gap-1">
+          <div role="group" aria-label={formatMonth(month)} className="grid grid-cols-7 gap-1">
+            {/* Each day's button says its weekday: the letters are only for the eye. */}
             {headers.map((h, i) => (
               <span
                 key={i}
-                role="columnheader"
+                aria-hidden
                 className="pb-1 text-center text-xs font-semibold text-muted uppercase"
               >
                 {h}
@@ -433,23 +434,28 @@ function MyMonth({
                 <button
                   key={d}
                   type="button"
-                  role="gridcell"
-                  aria-selected={shown === d}
-                  aria-label={`${formatDayLong(d)}: ${label(e)}`}
+                  aria-pressed={shown === d}
                   onClick={() => setSelected(d)}
                   className={cn(
                     'flex min-h-14 flex-col items-center justify-start gap-0.5 rounded-md border px-0.5 py-1 text-center',
-                    shown === d ? 'border-fg bg-surface-2' : 'border-border bg-surface',
-                    outside && 'opacity-45',
+                    shown === d
+                      ? 'border-fg bg-surface-2'
+                      : outside
+                        ? 'border-dashed border-border bg-bg text-muted'
+                        : 'border-border bg-surface',
                     d === today && 'ring-2 ring-primary',
                   )}
                 >
-                  <span className="text-sm font-semibold tabular-nums">{Number(d.slice(8))}</span>
+                  <span className="sr-only">{`${formatDayLong(d)}: ${label(e)}`}</span>
+                  <span aria-hidden className="text-sm font-semibold tabular-nums">
+                    {Number(d.slice(8))}
+                  </span>
                   {e && (
                     <span
+                      aria-hidden
                       className={cn(
                         'text-[0.6875rem] leading-tight font-semibold tabular-nums',
-                        e.kind === 'shift' ? 'text-fg' : 'text-info',
+                        e.kind !== 'shift' ? 'text-info' : outside ? 'text-muted' : 'text-fg',
                       )}
                     >
                       {e.kind === 'shift'
@@ -558,20 +564,22 @@ function TeamWeek({
                 key={d}
                 type="button"
                 aria-pressed={d === day}
-                aria-label={formatDayLong(d)}
                 onClick={() => onDay(d)}
                 className={cn(
                   'flex min-h-14 flex-col items-center justify-center rounded-md border text-sm leading-tight transition-colors duration-150',
                   d === day
                     ? 'border-fg bg-fg text-bg'
                     : 'border-border-strong bg-surface text-fg hover:bg-surface-2',
-                  d === today && d !== day && 'border-primary text-primary',
+                  d === today && d !== day && 'border-primary text-accent',
                 )}
               >
-                <span className="text-xs uppercase">
+                <span className="sr-only">{formatDayLong(d)}</span>
+                <span aria-hidden className="text-xs uppercase">
                   {formatDay(d, { day: undefined, month: undefined })}
                 </span>
-                <span className="text-base font-semibold tabular-nums">{Number(d.slice(8))}</span>
+                <span aria-hidden className="text-base font-semibold tabular-nums">
+                  {Number(d.slice(8))}
+                </span>
               </button>
             ))}
           </div>

@@ -36,11 +36,19 @@ npm run check
 ```
 
 Ejecuta typecheck, lint, formato, pruebas unitarias, pruebas de seguridad de la base de datos
-(PGlite, sin Docker) y build de producción. Las pruebas end-to-end:
+(PGlite, sin Docker), build de producción y presupuesto de tamaño. Las pruebas end-to-end y de
+accesibilidad (la primera vez: `npx playwright install chromium`):
 
 ```bash
 npm run test:e2e
 ```
+
+```bash
+npm run test:a11y
+```
+
+Todas se ejecutan también en GitHub Actions en cada push; detalles en
+[`docs/TESTING.md`](docs/TESTING.md).
 
 ## Estructura
 

@@ -60,11 +60,17 @@ export function LoginPage() {
         <Button type="submit" size="lg" block loading={formState.isSubmitting}>
           {formState.isSubmitting ? t('auth.signingIn') : t('auth.signIn')}
         </Button>
-        <div className="flex flex-col items-center gap-3 text-sm">
-          <Link to="/reset-password" className="font-medium text-accent hover:underline">
+        <div className="flex flex-col items-center gap-1 text-sm">
+          <Link
+            to="/reset-password"
+            className="inline-flex min-h-11 items-center font-medium text-accent hover:underline"
+          >
             {t('auth.forgotPassword')}
           </Link>
-          <Link to="/join" className="font-medium text-muted hover:text-fg hover:underline">
+          <Link
+            to="/join"
+            className="inline-flex min-h-11 items-center font-medium text-muted hover:text-fg hover:underline"
+          >
             {t('auth.haveInvitation')}
           </Link>
         </div>

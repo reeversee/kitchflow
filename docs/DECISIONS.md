@@ -180,3 +180,16 @@ están marcadas **[Propietario]**.
   antes de pintar para mostrar los datos guardados; cargarlo después solo añadiría una espera. El
   LCP medido (1,3–1,7 s en 4G con CPU lenta) cumple el objetivo, y el límite queda vigilado por
   `npm run budget`.
+
+## 2026-12-05 · Fase 9c (diseño y accesibilidad)
+- **Accesibilidad comprobada por máquina en cada pantalla** (`npm run test:a11y`, axe-core,
+  licencia MPL-2.0, solo en desarrollo): reglas WCAG 2.2 A/AA en claro y oscuro, móvil y escritorio,
+  dentro del CI. Una pantalla nueva entra en `e2e/support/screens.ts` y queda cubierta. La
+  herramienta no sustituye a un lector de pantalla real: sigue en la lista manual.
+- **44 × 44 px en el móvil para todo control**, comprobado junto a axe. WCAG 2.2 pide 24 px; en una
+  cocina (manos mojadas, guantes, prisa) se mantiene la regla más estricta. En escritorio los
+  botones pequeños vuelven a 36 px.
+- **`primary` no es color de texto**: en oscuro da 3,6:1. El texto fucsia usa `accent`; `subtle`
+  queda para iconos decorativos.
+- **Sin `DESIGN.md` aparte**: el sistema de diseño vive en `docs/DESIGN_SYSTEM.md` (y los tokens en
+  `src/styles/index.css`); un segundo documento acabaría contradiciéndolo.

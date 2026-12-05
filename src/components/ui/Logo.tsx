@@ -9,7 +9,12 @@ export function Isotype({
   title?: string
 }) {
   return (
-    <svg viewBox="0 0 64 64" className={cn('shrink-0', className)} role="img" aria-label={title}>
+    <svg
+      viewBox="0 0 64 64"
+      className={cn('shrink-0', className)}
+      // Without a title it is decoration next to the written name: hidden from screen readers.
+      {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true })}
+    >
       <rect width="64" height="64" rx="16" fill="var(--kf-brand)" />
       <g fill="none" stroke="#fff" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 15.5v33" />

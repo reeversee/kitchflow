@@ -258,7 +258,7 @@ function RecipeView({
               })}{' '}
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2 print:hidden"
+                className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-2 print:hidden"
                 onClick={() => setTarget(version.servings)}
               >
                 {t('recipes.scale.reset')}
@@ -281,7 +281,7 @@ function RecipeView({
                 {l.subrecipeId ? (
                   <Link
                     to={`/recipes/${l.subrecipeId}`}
-                    className="font-medium text-primary underline underline-offset-2"
+                    className="inline-flex min-h-11 items-center font-medium text-accent underline underline-offset-2"
                   >
                     {l.name}
                   </Link>

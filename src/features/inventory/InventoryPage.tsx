@@ -333,7 +333,7 @@ function FilterSelect({
         value={value}
         onChange={(e) => onChange(e.target.value || null)}
         className={cn(
-          'h-10 w-full appearance-none truncate rounded-full border bg-surface pr-8 pl-3.5 text-sm font-medium',
+          'h-11 w-full appearance-none truncate rounded-full border bg-surface pr-8 pl-3.5 text-sm font-medium',
           value ? 'border-fg text-fg' : 'border-border-strong text-muted',
         )}
       >

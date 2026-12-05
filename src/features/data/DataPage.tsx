@@ -429,7 +429,7 @@ function ImportSection() {
         <p className="text-sm">
           <Link
             to={kind === 'products' ? '/inventory' : '/suppliers'}
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center font-medium text-accent underline-offset-4 hover:underline"
           >
             {t(`data.import.goTo.${kind}`)}
           </Link>

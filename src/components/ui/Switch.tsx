@@ -28,18 +28,22 @@ export function Switch({ label, description, checked, onChange, disabled }: Swit
         aria-labelledby={labelId}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={cn(
-          'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200',
-          checked ? 'bg-primary' : 'bg-border-strong',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-        )}
+        // 44 × 56 touch area around the 28 × 48 track.
+        className="-mr-1 inline-flex h-11 w-14 shrink-0 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span
           className={cn(
-            'inline-block size-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[var(--ease-out-expo)]',
-            checked ? 'translate-x-6' : 'translate-x-1',
+            'relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200',
+            checked ? 'bg-primary' : 'bg-border-strong',
           )}
-        />
+        >
+          <span
+            className={cn(
+              'inline-block size-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[var(--ease-out-expo)]',
+              checked ? 'translate-x-6' : 'translate-x-1',
+            )}
+          />
+        </span>
       </button>
     </div>
   )

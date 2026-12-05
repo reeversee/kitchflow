@@ -224,7 +224,7 @@ function EventRow({
     <li className="flex flex-col gap-0.5">
       <span className="text-sm">
         <span className={ev.kind === 'comment' ? 'font-semibold' : 'text-muted'}>{line}</span>
-        <span className="text-subtle"> · {formatRelative(ev.created_at)}</span>
+        <span className="text-muted"> · {formatRelative(ev.created_at)}</span>
       </span>
       {ev.body && <p className="text-pretty whitespace-pre-line">{ev.body}</p>}
     </li>

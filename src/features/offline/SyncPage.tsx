@@ -106,7 +106,7 @@ export function SyncPage() {
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <Link
                 to={op.link}
-                className="truncate font-semibold text-fg underline-offset-4 hover:underline"
+                className="flex min-h-11 items-center truncate font-semibold text-fg underline-offset-4 hover:underline"
               >
                 {op.label}
               </Link>

@@ -20,9 +20,10 @@ test.describe('schedules (horarios)', () => {
     await expect(page.getByRole('link', { name: 'Turnos tipo y ajustes' })).toBeHidden()
 
     await page.getByText('Mes', { exact: true }).click()
-    await expect(page.getByRole('grid')).toBeVisible()
-    await page
-      .getByRole('gridcell', { name: /11:00–15:00/ })
+    const month = page.getByRole('group', { name: /de \d{4}$/ })
+    await expect(month).toBeVisible()
+    await month
+      .getByRole('button', { name: /11:00–15:00/ })
       .first()
       .click()
     await expect(page.getByText('Cuarto frío')).toBeVisible()

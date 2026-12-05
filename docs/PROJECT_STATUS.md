@@ -3,13 +3,14 @@
 **Última actualización: 2026-12-05**
 
 ## Fase actual
-Fases 0–8 completadas (https://kitchflow.pages.dev): base, inventario,
+Fases 0–9 completadas (https://kitchflow.pages.dev, versión 0.16.0): base, inventario,
 proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades
 (FEFO) + alérgenos, mermas, recetario, horarios, estadísticas, centro de notificaciones, trabajo sin
 conexión e instalación, actualizaciones y compatibilidad.
-**Fase 9 — preparación de producción**: 9a ✅ copias, exportación e importación · 9b ✅ auditoría
-de seguridad y rendimiento.
-Siguiente: **9c** — auditoría de diseño, pruebas completas, documentación y despliegue final.
+**Fase 9 — preparación de producción** ✅: 9a copias, exportación e importación · 9b auditoría de
+seguridad y rendimiento · 9c auditoría de diseño y accesibilidad, pruebas completas,
+documentación y despliegue final.
+Siguiente: **fase 10 — prueba real** con el equipo, el inventario y los proveedores reales.
 
 **Pendiente del propietario (fase 9a):**
 1. Poner en marcha la copia semanal (`docs/BACKUP.md` → *Puesta en marcha*, ~20 min): clave
@@ -114,8 +115,23 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   exacto del proyecto de Supabase al compilar y sin `wss:`. Italiano y ZIP bajo demanda: JS
   inicial 299 → 273 KB gzip, presupuesto vigilado por `npm run budget`; LCP 1,3–1,7 s en 4G con
   CPU lenta. Dependencias sin vulnerabilidades; sin secretos publicados.
+- **Fase 9c — Auditoría de diseño y accesibilidad**: revisión de las 67 pantallas en móvil, claro
+  y oscuro (capturas en `.impeccable/review/`). Nueva capa `npm run test:a11y` (axe-core, WCAG 2.2
+  A/AA) en todas las pantallas, claro y oscuro, móvil y escritorio, más la regla de la casa de
+  44 × 44 px en móvil; en CI junto al presupuesto de bundle. Corregido: contraste (texto
+  secundario, enlaces fucsia con `accent`, acción del toast), nombres accesibles (campana,
+  perfil, sidebar, logotipo, estado de sincronización), calendario mensual de horarios para
+  lectores de pantalla, objetivos táctiles (chips, segmentos, interruptores, botones pequeños,
+  selectores, enlaces sueltos), opción elegida del selector segmentado visible en oscuro, nombres
+  cortados en Equipo. Pantallas nuevas en las capturas: configuración, alta, recuperar
+  contraseña, limpieza y ficha de equipo APPCC.
 
 ## Últimas pruebas (2026-12-05)
+- **Fase 9c**: unitarias + base de datos/seguridad 352 ✓ (44 ficheros) · E2E Chromium 279 ✓
+  (3 perfiles) · **accesibilidad 264 ✓** (67 pantallas × claro/oscuro × móvil/escritorio, 0
+  infracciones WCAG 2.2 AA, 0 controles < 44 px) · WebKit 41 ✓ (2 omitidas: Service Worker) ·
+  LCP 4G con CPU 4× más lenta 1,22–1,63 s (4G lento 2,5–3,0 s, informativo) · presupuesto de
+  bundle ✓ (273/280 KB) · build ✓ · lint/format/typecheck ✓.
 - **Fase 9b**: unitarias + base de datos/seguridad (PGlite) 352 ✓ (44 ficheros) · E2E Chromium
   279 ✓ (3 perfiles) · presupuesto de bundle ✓ (273/280 KB; italiano 296/305) · LCP en 4G con
   CPU 4× más lenta: bienvenida 1,28 s, en italiano 1,42 s, inicio 1,70 s, inventario 1,51 s (4G
@@ -169,6 +185,13 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de estado.
 
 ## Revisiones Codex
+
+**Fase 9c — diseño y accesibilidad** (2 hallazgos, ambos en la propia comprobación de 44 px;
+corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Media | La excepción de «enlace dentro de una frase» contaba el texto de otros enlaces: una fila de enlaces pequeños pasaba | Solo cuenta el texto del padre que no es de controles (≥ 20 caracteres) |
+| 2 | Baja | Se omitían los controles bajo `aria-hidden`, que siguen recibiendo toques | Solo se omite lo `inert` o invisible; sin nuevas infracciones |
 
 **Fase 9b — auditoría y rendimiento** (9 hallazgos: 6 medios, 3 bajos; sin fugas ni escalada;
 corregidos):
@@ -347,8 +370,8 @@ Segunda pasada sobre las correcciones (9 hallazgos más: 4 altos, 5 medios; corr
 
 ## Pendiente
 - Probar en real el alta de un empleado por invitación y el reseteo con código (Edge Functions).
-- Impeccable: revisión final de diseño (finish reviewer) y `DESIGN.md` (incluir el contraste de
-  la opción elegida del selector segmentado en oscuro).
+- Propietario: probar con VoiceOver (iPhone) y TalkBack (Android) las pantallas de la lista de
+  `docs/TESTING.md`.
 - Propietario: rotar la clave secreta de Supabase que se pegó en el chat (Settings → API Keys).
 - Propietario: instalar la app en un iPhone y un Android reales (Perfil → *Instalar la app*) y
   comprobar que al publicar una versión nueva aparece el aviso de actualización.
@@ -368,4 +391,5 @@ Segunda pasada sobre las correcciones (9 hallazgos más: 4 altos, 5 medios; corr
    alérgenos; probar el modo cocina en el móvil durante un servicio.
 4. Propietario: probar en modo avión los cambios rápidos y su envío al volver la conexión.
 5. Propietario: instalar la app en el móvil y comprobar el aviso de versión nueva.
-6. Claude: fase 9c — auditoría de diseño, pruebas completas, documentación y despliegue final.
+6. Fase 10 — prueba real: dar de alta al equipo con invitaciones, cargar el inventario y los
+   proveedores reales (Copias y datos → Importar) y usarla en servicio; anotar lo que estorba.

@@ -24,7 +24,7 @@ Copiar `.env.example` → `.env.local` y rellenar. `npm run dev`.
 
 ## Actualizar dependencias con seguridad
 1. Rama nueva. 2. `npm outdated`. 3. Actualizar **de una en una** las mayores, leyendo su
-changelog. 4. `npm run check` y `npm run test:e2e`. 5. Probar en un móvil. 6. Merge.
+changelog. 4. `npm run check`, `npm run test:e2e` y, si cambia la interfaz, `npm run test:a11y`. 5. Probar en un móvil. 6. Merge.
 Nunca actualizaciones automáticas sin supervisión en producción.
 
 ## Revisar errores

@@ -170,7 +170,7 @@ function NotificationRow({
           {title}
         </span>
         {body && <span className="text-sm text-muted">{body}</span>}
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-subtle">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
           <time dateTime={n.updated_at} title={formatDateTime(n.updated_at, timezone)}>
             {formatRelative(n.updated_at, now)}
           </time>

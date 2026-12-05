@@ -46,7 +46,6 @@ function NavItem({
       to={to}
       end={to === '/'}
       title={collapsed ? (badgeLabel ?? label) : planned ? plannedLabel : undefined}
-      aria-label={badgeLabel}
       className={({ isActive }) =>
         cn(
           'group flex h-9 items-center gap-3 rounded-md px-2.5 text-sm font-medium transition-colors duration-150',
@@ -66,9 +65,14 @@ function NavItem({
           />
         )}
       </span>
-      {!collapsed && <span className="flex-1 truncate">{label}</span>}
+      {/* Screen readers hear the label with the unread count; the eye sees label + badge. */}
+      {!collapsed && (
+        <span className="flex-1 truncate" aria-hidden={badgeLabel ? true : undefined}>
+          {label}
+        </span>
+      )}
       {!collapsed && <UnreadBadge count={badge} />}
-      {collapsed && <span className="sr-only">{label}</span>}
+      {(collapsed || badgeLabel) && <span className="sr-only">{badgeLabel ?? label}</span>}
     </NavLink>
   )
 }
@@ -125,7 +129,7 @@ export function Sidebar() {
           return (
             <div key={group} className="flex flex-col gap-0.5">
               {!collapsed && (
-                <p className="px-2.5 pb-1 text-xs font-medium text-subtle">
+                <p className="px-2.5 pb-1 text-xs font-medium text-muted">
                   {t(`nav.groups.${group}`)}
                 </p>
               )}
@@ -145,7 +149,7 @@ export function Sidebar() {
         })}
         <div className="flex flex-col gap-0.5">
           {!collapsed && (
-            <p className="px-2.5 pb-1 text-xs font-medium text-subtle">{t('nav.settings')}</p>
+            <p className="px-2.5 pb-1 text-xs font-medium text-muted">{t('nav.settings')}</p>
           )}
           {can('team.view') && (
             <NavItem to="/team" icon={Users} label={t('nav.team')} collapsed={collapsed} />

@@ -26,7 +26,8 @@ const variants: Record<Variant, string> = {
 
 // Touch-first: md and lg meet the 44–48px target; sm is for dense desktop toolbars only.
 const sizes: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm gap-1.5 rounded-md',
+  // 44 px on touch screens (house rule); compact only with a mouse on wide screens.
+  sm: 'h-11 lg:h-9 px-3 text-sm gap-1.5 rounded-md',
   md: 'h-11 px-4 text-[0.9375rem] gap-2 rounded-md',
   lg: 'h-12 px-5 text-base gap-2 rounded-lg',
 }

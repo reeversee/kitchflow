@@ -12,7 +12,7 @@ test.describe('notification centre', () => {
     await page.getByRole('link', { name: 'Notificaciones: 4 sin leer' }).click()
     await expect(page).toHaveURL(/\/notifications$/)
     await expect(page.getByRole('heading', { name: 'Notificaciones' })).toBeVisible()
-    await expect(page.getByText('4 sin leer')).toBeVisible()
+    await expect(page.getByText('4 sin leer', { exact: true })).toBeVisible()
 
     const temp = page.getByRole('button', { name: /Cámara de carnes: 9,5 °C fuera de rango/ })
     await expect(temp).toContainText('2 veces')
@@ -33,7 +33,7 @@ test.describe('notification centre', () => {
     await expect(page).toHaveURL(/\/inventory\?status=out$/)
     expect(api.notifications.items.find((n) => n.id === 'n-out')?.read_at).not.toBeNull()
     await page.goBack()
-    await expect(page.getByText('3 sin leer')).toBeVisible()
+    await expect(page.getByText('3 sin leer', { exact: true })).toBeVisible()
 
     await page.getByRole('button', { name: 'Marcar todas como leídas' }).click()
     await expect(page.getByText('Todo leído')).toBeVisible()
@@ -94,7 +94,7 @@ test.describe('notification centre', () => {
       { signedIn: true },
     )
     await page.goto('/notifications')
-    await expect(page.getByText('1 sin leer')).toBeVisible()
+    await expect(page.getByText('1 sin leer', { exact: true })).toBeVisible()
     await expect(
       page.getByRole('button', { name: /Te han asignado la incidencia: Campana extractora/ }),
     ).toBeVisible()

@@ -14,7 +14,7 @@ export function Chip({ selected, count, icon, className, children, ...rest }: Ch
       type="button"
       aria-pressed={selected}
       className={cn(
-        'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-150',
+        'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-150',
         selected
           ? 'border-fg bg-fg text-bg'
           : 'border-border-strong bg-surface text-fg hover:bg-surface-2',

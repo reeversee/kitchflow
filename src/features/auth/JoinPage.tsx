@@ -100,7 +100,7 @@ export function JoinPage() {
             </Button>
             <Link
               to="/login"
-              className="text-center text-sm font-medium text-accent hover:underline"
+              className="inline-flex min-h-11 items-center justify-center text-sm font-medium text-accent hover:underline"
             >
               {t('auth.signIn')}
             </Link>

@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.16.0] — 2026-12-05
+### Cambiado
+- **Más fácil de tocar en el móvil**: todos los botones, filtros, selectores, interruptores y
+  enlaces miden al menos 44 × 44 px.
+- **Mejor lectura en modo oscuro**: textos secundarios, enlaces y la acción de los avisos con
+  más contraste; la opción elegida en los selectores segmentados se distingue mejor.
+- **Lectores de pantalla**: el calendario de horarios anuncia la fecha y el turno de cada día; la
+  campana, el perfil y el estado de sincronización tienen nombres claros; el logotipo ya no se lee
+  dos veces.
+- **Equipo**: los nombres y correos ya no se cortan en el móvil; los controles bajan de línea.
+
+### Añadido (desarrollo)
+- `npm run test:a11y`: comprobación WCAG 2.2 AA y de 44 px en 67 pantallas, en claro y oscuro,
+  móvil y escritorio, también en CI (junto al presupuesto de bundle).
+
 ## [0.15.0] — 2026-12-05
 ### Añadido
 - **Copias y datos → Historial**: elige cuánto historial llevan la copia y las hojas de cálculo

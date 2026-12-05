@@ -35,9 +35,13 @@ export function SegmentedControl<T extends string>({
           <label
             key={opt.value}
             className={cn(
-              'relative flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-md px-2 text-center text-sm leading-tight font-medium text-balance transition-colors duration-150',
+              'relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md px-2 text-center text-sm leading-tight font-medium text-balance transition-colors duration-150',
               'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring',
-              value === opt.value ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg',
+              // Selected: raised surface with an edge (visible in dark too) and heavier text, so
+              // the state never rests on a subtle background shade alone.
+              value === opt.value
+                ? 'bg-surface font-semibold text-fg shadow-sm ring-1 ring-border-strong'
+                : 'text-muted hover:text-fg',
             )}
           >
             <input

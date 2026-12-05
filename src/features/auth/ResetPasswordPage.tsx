@@ -96,7 +96,7 @@ export function ResetPasswordPage() {
             </Button>
             <Link
               to="/login"
-              className="text-center text-sm font-medium text-muted hover:text-fg hover:underline"
+              className="inline-flex min-h-11 items-center justify-center text-sm font-medium text-muted hover:text-fg hover:underline"
             >
               {t('app.back')}
             </Link>

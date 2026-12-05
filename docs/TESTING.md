@@ -5,10 +5,13 @@ npm run check        # typecheck + lint + formato + unit + db + build + presupue
 npm run test:unit    # Vitest + Testing Library (jsdom)
 npm run test:db      # migraciones + RLS sobre PGlite (sin Docker)
 npm run test:e2e     # Playwright: build --mode e2e + preview + API simulada (Chromium)
+npm run test:a11y    # WCAG 2.2 AA (axe-core) + objetivos táctiles de 44 px en todas las pantallas, claro y oscuro (también en CI)
 npm run test:compat  # las pruebas clave en WebKit (Safari) y Firefox reales (Firefox solo en CI)
 COMPAT=1 npx playwright test --project=webkit --workers=1   # en el PC del propietario: varios WebKit a la vez agotan la memoria
 PERF=1 npx playwright test perf --project=mobile --workers=1   # LCP en 4G / 4G lento con CPU 4× más lenta
-SCREENS=1 npx playwright test screens --project=mobile --project=desktop   # capturas de diseño
+SCREENS=1 npx playwright test screens --project=mobile --project=desktop   # capturas de diseño en .impeccable/review/
+SHOTS=team,settings npm run test:a11y   # solo algunas pantallas (también vale para SCREENS)
+A11Y=1 A11Y_REPORT=a11y.jsonl npx playwright test a11y --project=mobile   # informe sin fallar (auditorías)
 ```
 
 ## Capas
@@ -21,6 +24,7 @@ SCREENS=1 npx playwright test screens --project=mobile --project=desktop   # cap
 | Volumen | `supabase/tests/performance.test.ts` | un año de un restaurante grande (55 000 movimientos, 8 760 temperaturas, 29 200 entradas de auditoría…): las consultas de las pantallas usan índices; tamaño de la copia con historial reducido |
 | Validación Edge | `supabase/tests/validation.test.ts` | normalización de códigos, correo, contraseña, payloads |
 | End-to-end | `e2e/*.spec.ts` | bienvenida → login → dashboard; credenciales erróneas; alta por invitación (enlace con `#código`); código inválido; admin crea invitación; usuario sin restaurante; cambio a italiano; módulo en desarrollo honesto; 404. En **Pixel 7, iPhone 14 (motor Chromium) y escritorio 1440 px** |
+| Accesibilidad | `e2e/a11y.spec.ts` + `npm run test:a11y` | cada pantalla de `e2e/support/screens.ts` (67, con hojas y estados abiertos) en claro y oscuro, móvil y escritorio: reglas WCAG 2.0/2.1/2.2 A y AA de axe-core (contraste, nombres, roles, ARIA…) y, en móvil, que todo control mida ≥ 44 × 44 px (los enlaces dentro de una frase quedan exentos). Una pantalla nueva se añade a `screens.ts` y queda cubierta por capturas y accesibilidad |
 | Compatibilidad | `e2e/compat.spec.ts` + `npm run test:compat` | navegador demasiado antiguo (mensaje en vez de app rota), versión y búsqueda de actualizaciones, pantalla no guardada sin conexión, instrucciones dentro de Instagram/WhatsApp; acceso, inventario, tareas, APPCC y sin conexión en **WebKit real** (y Firefox en CI). Ver `docs/COMPATIBILITY.md` |
 
 ### Por qué PGlite
@@ -43,6 +47,7 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 - [ ] Escritorio (Chrome/Edge): sidebar contraíble, selector de restaurante, teclado (Tab/Esc).
 - [ ] Alta real con invitación contra Supabase de pruebas; reseteo con código; baja de empleado.
 - [ ] Sin conexión (modo avión): marcar stock, un paso de checklist y una temperatura; ver «Pendiente de enviar»; volver a conectar y comprobar que se envían una sola vez.
+- [ ] Lector de pantalla: VoiceOver (iPhone) y TalkBack (Android) en login, inventario (cambiar un estado), una hoja inferior y el calendario de horarios.
 - [ ] Actualización: desplegar nueva versión → aviso "Hay una nueva versión" → Actualizar.
 
 ## Registro de ejecuciones
@@ -63,3 +68,4 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 | 2026-12-05 (fase 8c) | Unit + DB 285 ✓ (36 ficheros) · E2E Chromium 261 ✓ (3 perfiles) · **WebKit 40 ✓** (2 omitidas: necesitan Service Worker) · Firefox solo en CI · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-05 (fase 9a) | Unit + DB 324 ✓ (41 ficheros; incl. copia → cifrado → restauración con manifiesto) · E2E Chromium 276 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-05 (fase 9b) | Unit + DB 352 ✓ (44 ficheros; incl. auditoría del esquema y volumen de un año) · E2E Chromium 279 ✓ (3 perfiles) · presupuesto de bundle ✓ · LCP 4G 1,3–1,7 s ✓ · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-05 (fase 9c) | Unit + DB 352 ✓ (44 ficheros) · E2E Chromium 279 ✓ (3 perfiles) · **Accesibilidad 264 ✓** (67 pantallas, claro/oscuro, móvil/escritorio; WCAG 2.2 AA y 44 px) · WebKit 41 ✓ · LCP 4G 1,2–1,6 s ✓ · presupuesto de bundle ✓ · build ✓ · lint/format/typecheck ✓ |

@@ -51,32 +51,34 @@ export function SyncStatus() {
   if (ops.length === 0) return null
   const problems = ops.filter((o) => !isWaiting(o)).length
   const waiting = ops.length - problems
+  // The live region announces changes; the link inside keeps its own name and role.
   return (
-    <Link
-      to="/sync"
-      role="status"
-      className={cn(
-        'flex min-h-11 items-center gap-2 py-2 px-gutter text-sm font-medium',
-        problems
-          ? 'bg-warning-soft text-warning'
-          : 'border-b border-dashed border-border-strong bg-surface-2 text-fg',
-      )}
-    >
-      {problems ? (
-        <TriangleAlert className="size-4 shrink-0" aria-hidden />
-      ) : (
-        <CloudUpload className="size-4 shrink-0" aria-hidden />
-      )}
-      <span className="min-w-0 flex-1">
-        {[
-          problems ? t('offline.banner.problems', { count: problems }) : null,
-          waiting ? t('offline.banner.waiting', { count: waiting }) : null,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </span>
-      <span className="shrink-0 underline underline-offset-4">{t('offline.banner.review')}</span>
-    </Link>
+    <div role="status">
+      <Link
+        to="/sync"
+        className={cn(
+          'flex min-h-11 items-center gap-2 py-2 px-gutter text-sm font-medium',
+          problems
+            ? 'bg-warning-soft text-warning'
+            : 'border-b border-dashed border-border-strong bg-surface-2 text-fg',
+        )}
+      >
+        {problems ? (
+          <TriangleAlert className="size-4 shrink-0" aria-hidden />
+        ) : (
+          <CloudUpload className="size-4 shrink-0" aria-hidden />
+        )}
+        <span className="min-w-0 flex-1">
+          {[
+            problems ? t('offline.banner.problems', { count: problems }) : null,
+            waiting ? t('offline.banner.waiting', { count: waiting }) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+        <span className="shrink-0 underline underline-offset-4">{t('offline.banner.review')}</span>
+      </Link>
+    </div>
   )
 }
 
