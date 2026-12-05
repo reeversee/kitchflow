@@ -144,9 +144,16 @@ duplicarían o chocarían.
   proveedores, pedidos, recetas, checklists, elaboraciones, temperaturas, incidencias, lotes,
   mermas, horarios), con nombres en vez de códigos internos y horas del restaurante. Las celdas
   que una hoja de cálculo ejecutaría como fórmula se neutralizan.
+- **Historial** (para las dos descargas): 3 meses, 1 año (por defecto) o todo. El catálogo, las
+  recetas, el equipo y la configuración van siempre completos; los registros con fecha
+  (movimientos de inventario, checklists, elaboraciones, temperaturas, acciones correctoras,
+  incidencias, eventos de lotes, mermas y auditoría) desde ese día, en la hora del restaurante. El
+  archivo lo indica (`history_from`) y la comprobación lo muestra. Con un año de uso intenso los
+  movimientos son ~30 MB: por eso no es «todo» por defecto. La copia semanal de la base de datos
+  siempre lo guarda todo.
 - **Comprobar una copia**: lee un `.json` en el propio dispositivo y dice si está completo y sin
   cambios (la huella no coincide si el archivo se ha dañado o editado), con el número de
-  registros de cada parte.
+  registros de cada parte y desde cuándo incluye historial.
 
 Sirve para conservar y consultar los datos de un restaurante y para llevárselos a otro sistema.
 No sustituye a la copia completa: no se puede «subir» de vuelta a la app.

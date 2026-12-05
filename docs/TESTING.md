@@ -1,12 +1,13 @@
 # Pruebas
 
 ```bash
-npm run check        # typecheck + lint + formato + unit + db + build (antes de cada commit)
+npm run check        # typecheck + lint + formato + unit + db + build + presupuesto de bundle (antes de cada commit)
 npm run test:unit    # Vitest + Testing Library (jsdom)
 npm run test:db      # migraciones + RLS sobre PGlite (sin Docker)
 npm run test:e2e     # Playwright: build --mode e2e + preview + API simulada (Chromium)
 npm run test:compat  # las pruebas clave en WebKit (Safari) y Firefox reales (Firefox solo en CI)
 COMPAT=1 npx playwright test --project=webkit --workers=1   # en el PC del propietario: varios WebKit a la vez agotan la memoria
+PERF=1 npx playwright test perf --project=mobile --workers=1   # LCP en 4G / 4G lento con CPU 4× más lenta
 SCREENS=1 npx playwright test screens --project=mobile --project=desktop   # capturas de diseño
 ```
 
@@ -16,6 +17,8 @@ SCREENS=1 npx playwright test screens --project=mobile --project=desktop   # cap
 |---|---|---|
 | Unitarias | `src/**/*.test.ts(x)` | permisos, paridad es/it (claves e interpolaciones), esquemas Zod, formatos de código, zonas horarias con DST, estados de invitación, accesibilidad de `Field` |
 | Base de datos / seguridad | `supabase/tests/*.test.ts` | aplica **todas** las migraciones sobre PGlite con un shim de Supabase (roles `anon`/`authenticated`/`service_role`, `auth.uid()` desde claims, privilegios por defecto de Supabase). Aislamiento entre restaurantes, escalada de privilegios, escrituras directas bloqueadas, invitaciones (uso único, caducadas, revocadas, multiuso, reutilización, fuerza bruta), bajas, reseteos (autoridad, revalidación, dos fases, códigos concurrentes) |
+| Auditoría del esquema | `supabase/tests/audit.test.ts` | reglas que deben cumplir **todas** las tablas y funciones: RLS, nada para anónimos (tablas, columnas, secuencias, funciones), lista revisada de columnas escribibles y de funciones llamables, claves ajenas con el restaurante emparejado, `search_path`, sin SQL dinámico, vistas `security_invoker`, `auth.uid()` evaluado una vez, sin índices duplicados ni Realtime |
+| Volumen | `supabase/tests/performance.test.ts` | un año de un restaurante grande (55 000 movimientos, 8 760 temperaturas, 29 200 entradas de auditoría…): las consultas de las pantallas usan índices; tamaño de la copia con historial reducido |
 | Validación Edge | `supabase/tests/validation.test.ts` | normalización de códigos, correo, contraseña, payloads |
 | End-to-end | `e2e/*.spec.ts` | bienvenida → login → dashboard; credenciales erróneas; alta por invitación (enlace con `#código`); código inválido; admin crea invitación; usuario sin restaurante; cambio a italiano; módulo en desarrollo honesto; 404. En **Pixel 7, iPhone 14 (motor Chromium) y escritorio 1440 px** |
 | Compatibilidad | `e2e/compat.spec.ts` + `npm run test:compat` | navegador demasiado antiguo (mensaje en vez de app rota), versión y búsqueda de actualizaciones, pantalla no guardada sin conexión, instrucciones dentro de Instagram/WhatsApp; acceso, inventario, tareas, APPCC y sin conexión en **WebKit real** (y Firefox en CI). Ver `docs/COMPATIBILITY.md` |
@@ -59,3 +62,4 @@ No se afirma compatibilidad con un dispositivo solo porque funcione en un emulad
 | 2026-12-05 (fase 8b) | Unit + DB 279 ✓ (34 ficheros; BD con 2 procesos) · E2E 249 ✓ (3 perfiles, incl. sin conexión con `setOffline`) · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-05 (fase 8c) | Unit + DB 285 ✓ (36 ficheros) · E2E Chromium 261 ✓ (3 perfiles) · **WebKit 40 ✓** (2 omitidas: necesitan Service Worker) · Firefox solo en CI · build ✓ · lint/format/typecheck ✓ |
 | 2026-12-05 (fase 9a) | Unit + DB 324 ✓ (41 ficheros; incl. copia → cifrado → restauración con manifiesto) · E2E Chromium 276 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓ |
+| 2026-12-05 (fase 9b) | Unit + DB 352 ✓ (44 ficheros; incl. auditoría del esquema y volumen de un año) · E2E Chromium 279 ✓ (3 perfiles) · presupuesto de bundle ✓ · LCP 4G 1,3–1,7 s ✓ · build ✓ · lint/format/typecheck ✓ |

@@ -1915,12 +1915,18 @@ const it: Messages = {
       done: 'Scaricato. Conserva il file in un posto sicuro.',
       failed: 'Impossibile preparare la copia. Controlla la connessione e riprova.',
       rateLimited: 'Hai scaricato molte copie di seguito. Aspetta un po’ e riprova.',
+      period: 'Storico',
+      periods: { recent: '3 mesi', year: '1 anno', all: 'Tutto' },
+      periodHelp:
+        'Prodotti, fornitori, ricette, ordini, lotti, turni e impostazioni sono sempre completi. Lo storico (movimenti di magazzino, temperature, checklist, preparazioni, scarti e attività) dalla data scelta: «Tutto» può essere un file molto grande per il telefono. La copia settimanale del database conserva sempre tutto.',
     },
     check: {
       title: 'Verifica una copia',
       body: 'Scegli un file .json scaricato in precedenza: su questo dispositivo si controlla che sia completo e non modificato.',
       pick: 'Scegli copia',
       ok: 'Copia corretta di «{{restaurant}}» del {{date}}',
+      historyFrom: 'Storico dal {{date}}.',
+      historyAll: 'Storico completo.',
       notValid: 'Questa copia non è valida',
       tooBig: 'Il file è troppo grande per verificarlo su questo dispositivo.',
       problems: {

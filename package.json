@@ -1,7 +1,7 @@
 {
   "name": "kitchflow",
   "private": true,
-  "version": "0.14.0",
+  "version": "0.15.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "icons": "node scripts/generate-icons.mjs",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run budget",
+    "budget": "node scripts/check-bundle.mjs",
     "build:e2e": "vite build --mode e2e",
     "test:compat": "node scripts/test-compat.mjs",
     "backup:keygen": "node scripts/backup/keygen.ts",

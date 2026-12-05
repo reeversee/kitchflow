@@ -22,8 +22,15 @@ test.describe('backups and data (Copias y datos)', () => {
       /^kitchflow-trattoria-del-puerto-\d{4}-\d{2}-\d{2}\.json$/,
     )
     const text = await readFile((await download.path())!, 'utf8')
-    const copy = JSON.parse(text) as { format: string; checksum: string; app_version: string }
+    const copy = JSON.parse(text) as {
+      format: string
+      checksum: string
+      app_version: string
+      history_from: string | null
+    }
     expect(copy.format).toBe('kitchflow.restaurant')
+    // Default: the last year of logs (a date one year back in the restaurant's calendar).
+    expect(copy.history_from).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(copy.checksum).toMatch(/^[0-9a-f]{64}$/)
 
     // The same file checks as correct…
@@ -34,6 +41,7 @@ test.describe('backups and data (Copias y datos)', () => {
     })
     await expect(page.getByText(/Copia correcta de «Trattoria del Puerto»/)).toBeVisible()
     await expect(page.getByText(/productos$/).first()).toBeVisible()
+    await expect(page.getByText(/^Historial desde el \d+ de \w+ de \d{4}\.$/)).toBeVisible()
 
     // …and an edited one is rejected.
     await page.getByLabel('Elegir copia').setInputFiles({
@@ -43,6 +51,18 @@ test.describe('backups and data (Copias y datos)', () => {
     })
     await expect(page.getByRole('alert')).toContainText('Esta copia no sirve')
     await expect(page.getByRole('alert')).toContainText('dañado o modificado')
+
+    // "Todo" asks for the complete history.
+    await page.getByText('Todo', { exact: true }).click()
+    await expect(page.getByRole('radio', { name: 'Todo' })).toBeChecked()
+    const [full] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Descargar copia completa' }).click(),
+    ])
+    const all = JSON.parse(await readFile((await full.path())!, 'utf8')) as {
+      history_from: string | null
+    }
+    expect(all.history_from).toBeNull()
   })
 
   test('spreadsheets download as one ZIP', async ({ page }) => {

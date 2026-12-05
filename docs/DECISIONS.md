@@ -161,3 +161,22 @@ están marcadas **[Propietario]**.
 - **Importación solo de productos y proveedores**, solo altas (nunca modifica), todo o nada y
   atada a la vista previa: es lo que se carga a mano al empezar. Recetas, stock o históricos no
   se importan (riesgo alto de datos erróneos, poco uso).
+
+### 2026-12-05 · Auditoría de seguridad y rendimiento (fase 9b)
+- **Reglas de seguridad como pruebas** (`audit.test.ts`) en vez de una revisión puntual: cada
+  migración futura se comprueba contra ellas; las excepciones están en la prueba con su motivo.
+- **Claves ajenas sin índice aceptadas** (≈ 100, sobre todo «quién lo hizo» y referencias a
+  catálogo): solo cuestan al borrar la fila referenciada, y en KitchFlow casi todo se archiva. Se
+  indexa solo la que se usa en un flujo frecuente (`purchase_requirements.order_id`). Revisar si
+  algún borrado se vuelve lento.
+- **Historial en la copia del restaurante** (1 año por defecto): con un año de uso intenso la
+  copia completa pasa de 40 MB, demasiado para descargar y abrir en un móvil. El catálogo va
+  siempre completo; la copia semanal de la base de datos sigue guardando todo.
+- **CSP con el origen exacto de Supabase**, fijado al compilar (antes `*.supabase.co`): otro
+  proyecto de Supabase no puede recibir datos aunque se inyectara código. Sin `wss:` (no se usa
+  Realtime).
+- **Italiano bajo demanda**: ~23 KB menos para todos; quien usa italiano lo descarga una vez.
+- **Presupuesto inicial 260 → 280 KB**: Dexie (modo sin conexión, fase 8b) tiene que cargarse
+  antes de pintar para mostrar los datos guardados; cargarlo después solo añadiría una espera. El
+  LCP medido (1,3–1,7 s en 4G con CPU lenta) cumple el objetivo, y el límite queda vigilado por
+  `npm run budget`.

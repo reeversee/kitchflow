@@ -2,9 +2,19 @@ import { supabase } from '@/lib/supabase'
 import type { ExportFile } from './exportFile'
 import type { ImportKind } from './importRows'
 
-/** The whole restaurant (admin only, checked by the server), one consistent snapshot. */
-export async function fetchExport(restaurantId: string): Promise<ExportFile> {
-  const { data, error } = await supabase.rpc('export_restaurant', { p_restaurant_id: restaurantId })
+/**
+ * The whole restaurant (admin only, checked by the server), one consistent snapshot. The long
+ * logs start at `historyFrom` (restaurant-local date; null = all): they grow every day and a
+ * phone has to hold the whole file in memory.
+ */
+export async function fetchExport(
+  restaurantId: string,
+  historyFrom: string | null,
+): Promise<ExportFile> {
+  const { data, error } = await supabase.rpc('export_restaurant', {
+    p_restaurant_id: restaurantId,
+    p_history_from: historyFrom,
+  })
   if (error) throw error
   return data as ExportFile
 }

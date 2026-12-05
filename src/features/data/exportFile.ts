@@ -9,6 +9,8 @@ export interface ExportFile {
   format: typeof EXPORT_FORMAT
   version: number
   exported_at: string
+  /** First day of the logs (movements, temperatures, checklists…); null = complete history. */
+  history_from?: string | null
   app_version?: string
   /**
    * SHA-256 (hex) of the JSON of every other field, in file order: detects a damaged or edited
@@ -82,11 +84,15 @@ export async function sealExport(file: ExportFile, appVersion: string): Promise<
     format: file.format,
     version: file.version,
     exported_at: file.exported_at,
+    history_from: file.history_from ?? null,
     app_version: appVersion,
     restaurant: file.restaurant,
     data: file.data,
   }
-  return JSON.stringify({ ...unsealed, checksum: await sha256(withoutChecksum(unsealed)) })
+  // Serialised once (a year of history is tens of MB on a phone): the checksum covers exactly
+  // this text, then goes last, as JSON.stringify({ ...unsealed, checksum }) would put it.
+  const body = JSON.stringify(unsealed)
+  return `${body.slice(0, -1)},"checksum":"${await sha256(body)}"}`
 }
 
 export type CheckProblem = 'not_json' | 'not_kitchflow' | 'newer_version' | 'incomplete' | 'damaged'
@@ -96,6 +102,7 @@ export type CheckResult =
       ok: true
       restaurant: string
       exportedAt: string
+      historyFrom: string | null
       appVersion: string | null
       counts: Record<string, number>
       file: ExportFile
@@ -135,6 +142,7 @@ export async function checkExport(text: string): Promise<CheckResult> {
     ok: true,
     restaurant: file.restaurant.name,
     exportedAt: file.exported_at,
+    historyFrom: typeof file.history_from === 'string' ? file.history_from : null,
     appVersion: typeof file.app_version === 'string' ? file.app_version : null,
     counts: Object.fromEntries(EXPORT_TABLES.map((name) => [name, data[name]!.length])),
     file: file as ExportFile,

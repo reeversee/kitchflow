@@ -53,6 +53,10 @@ unirte a otro: *Perfil → Unirme a otro restaurante* → código.
   - *Descargar copia completa* (solo admin): un archivo `.json` con todo el restaurante. Guárdalo
     fuera del móvil; contiene nombres del equipo.
   - *Descargar hojas de cálculo* (solo admin): un `.zip` con un CSV por módulo para Excel.
+  - *Historial*: cuánto historial incluir en las dos descargas (3 meses, 1 año —por defecto— o
+    todo). Productos, recetas, proveedores, equipo y configuración van siempre completos; solo se
+    recortan los registros por fecha (movimientos, temperaturas, mermas, tareas, auditoría…).
+    Con años de uso, *Todo* puede ser un archivo grande.
   - *Comprobar una copia*: elige un `.json` y la app dice si está completo y sin cambios.
   - *Importar* (admin y jefe de cocina): productos o proveedores desde un CSV. Descarga la
     plantilla, rellénala, guárdala como «CSV UTF-8» y elígela: verás qué se añadirá y qué filas

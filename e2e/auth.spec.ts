@@ -84,6 +84,26 @@ test('language switches to Italian', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
 })
 
+test('Italian speakers start in Italian, with no Spanish shown first', async ({ page }) => {
+  await mockSupabase(page, cook)
+  await page.addInitScript(() => localStorage.setItem('kitchflow.locale', 'it'))
+  // Record every heading text the page ever shows (the Italian texts load on demand).
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    ;(window as unknown as { seenHeadings: string[] }).seenHeadings = seen
+    new MutationObserver(() => {
+      for (const h of document.querySelectorAll('h1')) seen.push(h.textContent ?? '')
+    }).observe(document, { childList: true, subtree: true, characterData: true })
+  })
+  await page.goto('/welcome')
+  await expect(page.getByRole('heading', { name: 'La cucina, organizzata.' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it')
+  const seen = await page.evaluate(
+    () => (window as unknown as { seenHeadings: string[] }).seenHeadings,
+  )
+  expect(seen).not.toContain('La cocina, organizada.')
+})
+
 test('statistics are for leads: a cook gets an honest restricted page', async ({ page }) => {
   await mockSupabase(page, cook, { signedIn: true })
   await page.goto('/reports')

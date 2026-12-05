@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@/styles/index.css'
-import '@/lib/i18n'
+import { i18nReady } from '@/lib/i18n'
 import { applyTheme, readThemePreference, watchSystemTheme } from '@/lib/theme'
 import { App } from '@/app/App'
 import { isStandalone } from '@/lib/platform'
@@ -13,9 +13,11 @@ if (root && !window.kitchflowUnsupported) {
   applyTheme(readThemePreference())
   watchSystemTheme()
   protectStorageWhenInstalled(isStandalone(), navigator.userAgent)
-  createRoot(root).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
+  void i18nReady.then(() =>
+    createRoot(root).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    ),
   )
 }

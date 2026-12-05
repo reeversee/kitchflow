@@ -1,7 +1,8 @@
 # Cloudflare Pages headers (https://developers.cloudflare.com/pages/configuration/headers/)
-# CSP: only our own origin + Supabase. Update connect-src if the Supabase host changes.
+# CSP: only our own origin + our Supabase project. The build replaces https://*.supabase.co with
+# the exact origin of VITE_SUPABASE_URL (vite.config.ts). No wss: Realtime is not used.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

@@ -21,13 +21,14 @@ type Preview = {
   replayed?: boolean
 }
 
-async function exportAs(userId: string, rid: string) {
-  const [row] = await db
-    .user(userId)
-    .query<{ r: Record<string, unknown> }>(`select public.export_restaurant($1) as r`, [rid])
+async function exportAs(userId: string, rid: string, historyFrom: string | null = null) {
+  const [row] = await db.user(userId).query<{
+    r: Record<string, unknown>
+  }>(`select public.export_restaurant($1, $2::date) as r`, [rid, historyFrom])
   return row!.r as {
     format: string
     version: number
+    history_from: string | null
     restaurant: { id: string; name: string }
     data: Record<string, Record<string, unknown>[]>
   }
@@ -115,6 +116,77 @@ describe('restaurant export', () => {
       db.anon.query(`select public.export_restaurant($1)`, [a.restaurantId]),
       'permission denied',
     )
+  })
+
+  it('can leave out old history, never the catalogue, and without internal fields', async () => {
+    const [p] = await db.admin<{ id: string; loc: string }>(
+      `select p.id, (select id from public.storage_locations where restaurant_id = $1 limit 1) loc
+       from public.products p where p.restaurant_id = $1 and p.name = 'Harina'`,
+      [a.restaurantId],
+    )
+    await db.admin(`set session_replication_role = replica`)
+    await db.admin(
+      `insert into public.inventory_movements (restaurant_id, product_id, movement_type, location_id,
+         quantity, operation_id, created_at)
+       values ($1, $2, 'in', $3, 1, gen_random_uuid(), now()),
+              ($1, $2, 'in', $3, 1, gen_random_uuid(), now() - interval '400 days')`,
+      [a.restaurantId, p!.id, p!.loc],
+    )
+    await db.admin(`set session_replication_role = origin`)
+    const { d } = (await db.admin<{ d: string }>(`select (current_date - 30)::text d`))[0]!
+    const all = await exportAs(a.ownerId, a.restaurantId)
+    const recent = await exportAs(a.ownerId, a.restaurantId, d)
+    expect(all.history_from).toBeNull()
+    expect(recent.history_from).toBe(d)
+    expect(all.data.inventory_movements!.length - recent.data.inventory_movements!.length).toBe(1)
+    expect(recent.data.products!.map((r) => r.name)).toEqual(['Harina'])
+    expect(Object.keys(recent.data).toSorted()).toEqual([...EXPORT_TABLES].toSorted())
+    expect(recent.data.inventory_movements![0]).not.toHaveProperty('operation_id')
+    const { f } = (await db.admin<{ f: string }>(`select (current_date + 5)::text f`))[0]!
+    await expectPgError(exportAs(a.ownerId, a.restaurantId, f), 'invalid_period')
+  })
+
+  it('keeps each measurement with its corrections and corrective action across the cut-off', async () => {
+    await db.admin(`set session_replication_role = replica`)
+    const [ids] = await db.admin<{ eq: string; old: string; fix: string; recent: string }>(
+      `select gen_random_uuid() eq, gen_random_uuid() old, gen_random_uuid() fix,
+         gen_random_uuid() recent`,
+    )
+    const { eq, old, fix, recent } = ids!
+    await db.admin(
+      `insert into public.haccp_equipment (id, restaurant_id, name, min_temp, max_temp)
+         values ($2, $1, 'Cámara vieja', 0, 5)`,
+      [a.restaurantId, eq],
+    )
+    // A reading from 400 days ago, corrected today and with its corrective action written today;
+    // and a recent out-of-range reading with its action.
+    await db.admin(
+      `insert into public.temperature_records (id, restaurant_id, equipment_id, value, in_range,
+         measured_at, created_at, root_id, corrects_id, correction_reason, operation_id, request_hash)
+       values
+         ($3, $1, $2, 9, false, now() - interval '400 days', now() - interval '400 days', $3, null, null, gen_random_uuid(), 'h'),
+         ($4, $1, $2, 4, true, now() - interval '400 days', now(), $3, $3, 'Lectura mal anotada', gen_random_uuid(), 'h'),
+         ($5, $1, $2, 9, false, now() - interval '1 day', now(), $5, null, null, gen_random_uuid(), 'h')`,
+      [a.restaurantId, eq, old, fix, recent],
+    )
+    await db.admin(
+      `insert into public.corrective_actions (restaurant_id, record_id, action, created_at)
+       values ($1, $2, 'Revisada la puerta', now()), ($1, $3, 'Producto retirado', now())`,
+      [a.restaurantId, old, recent],
+    )
+    await db.admin(`set session_replication_role = origin`)
+    const { d } = (await db.admin<{ d: string }>(`select (current_date - 365)::text d`))[0]!
+    const file = await exportAs(a.ownerId, a.restaurantId, d)
+    const records = file.data.temperature_records!.map((r) => r.id)
+    const actions = file.data.corrective_actions!.map((r) => r.record_id)
+    expect(records).toContain(recent)
+    expect(records).not.toContain(old)
+    expect(records).not.toContain(fix)
+    expect(actions).toContain(recent)
+    expect(actions).not.toContain(old)
+    // Nothing in the file points at a measurement that is not in it.
+    for (const r of file.data.temperature_records!) expect(records).toContain(r.root_id)
+    for (const id of actions) expect(records).toContain(id)
   })
 
   it('is recorded in the audit log', async () => {

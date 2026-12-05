@@ -7,9 +7,9 @@ Fases 0–8 completadas (https://kitchflow.pages.dev): base, inventario,
 proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades
 (FEFO) + alérgenos, mermas, recetario, horarios, estadísticas, centro de notificaciones, trabajo sin
 conexión e instalación, actualizaciones y compatibilidad.
-**Fase 9 — preparación de producción**: 9a ✅ copias, exportación e importación.
-Siguiente: **9b** — auditoría de seguridad y optimización; después 9c (auditoría de diseño, pruebas
-completas, documentación y despliegue final).
+**Fase 9 — preparación de producción**: 9a ✅ copias, exportación e importación · 9b ✅ auditoría
+de seguridad y rendimiento.
+Siguiente: **9c** — auditoría de diseño, pruebas completas, documentación y despliegue final.
 
 **Pendiente del propietario (fase 9a):**
 1. Poner en marcha la copia semanal (`docs/BACKUP.md` → *Puesta en marcha*, ~20 min): clave
@@ -105,8 +105,27 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   contraseña fuera de la línea de órdenes. `npm run backup:check` descifra, restaura en PGlite con
   todas las migraciones y compara con el manifiesto. Restauración probada solo en local
   (decisión del propietario).
+- **Fase 9b — Auditoría de seguridad y rendimiento**: migración `20261213000014_hardening.sql`
+  (RLS también en las tablas internas, sin permisos de cliente sobre la secuencia de auditoría ni
+  de anónimos sobre `shift_minutes`, un índice duplicado menos y uno nuevo). Reglas comunes a
+  todo el esquema como pruebas (`audit.test.ts`, con listas revisadas de columnas escribibles y
+  funciones llamables) y volumen de un año (`performance.test.ts`). Copia del restaurante con
+  historial elegible (3 meses / 1 año / todo; antes ~45 MB con un año). CSP fijada al origen
+  exacto del proyecto de Supabase al compilar y sin `wss:`. Italiano y ZIP bajo demanda: JS
+  inicial 299 → 273 KB gzip, presupuesto vigilado por `npm run budget`; LCP 1,3–1,7 s en 4G con
+  CPU lenta. Dependencias sin vulnerabilidades; sin secretos publicados.
 
 ## Últimas pruebas (2026-12-05)
+- **Fase 9b**: unitarias + base de datos/seguridad (PGlite) 352 ✓ (44 ficheros) · E2E Chromium
+  279 ✓ (3 perfiles) · presupuesto de bundle ✓ (273/280 KB; italiano 296/305) · LCP en 4G con
+  CPU 4× más lenta: bienvenida 1,28 s, en italiano 1,42 s, inicio 1,70 s, inventario 1,51 s (4G
+  lento: 2,5–3,1 s, solo informativo) · build ✓ · lint/format/typecheck ✓.
+- Auditoría: las reglas se comprobaron inyectando 9 defectos (todos detectados). Volumen: las
+  consultas de inicio, inventario, temperaturas, mermas, avisos y estadísticas usan índices con un
+  año de datos; copia completa ≈ 45 MB frente a < 15 MB con 90 días.
+- Revisión visual en móvil claro/oscuro de *Copias y datos* con el selector de historial:
+  correcta; en oscuro la opción elegida del selector segmentado (componente común) se distingue
+  poco → para la auditoría de diseño (9c).
 - **Fase 9a**: unitarias + base de datos/seguridad (PGlite) 324 ✓ (41 ficheros) · E2E Chromium
   276 ✓ (3 perfiles) · build ✓ · lint/format/typecheck ✓.
 - Copia y restauración: `pg_dump` real (PGlite) → gzip → *age* → descifrar → restaurar sobre
@@ -126,7 +145,7 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
 - La prueba completa encontró que, en la primera visita, «Buscar actualizaciones» tomaba la
   instalación inicial como versión nueva (esperaba hasta 30 s) → corregido.
 - Firefox de Playwright: Windows bloquea su ejecutable en este equipo → se prueba solo en CI.
-- Migraciones 0003–0012 aplicadas en Supabase (Postgres 17); la fase 8c no tiene migración.
+- Migraciones 0003–0014 aplicadas en Supabase (Postgres 17); la 0014 (fase 9b) el 2026-12-05.
 - Revisión visual en móvil claro/oscuro de Perfil → *Acerca de la app* y del mensaje de navegador
   antiguo: el mensaje salía en claro con el móvil en oscuro → ahora sigue el tema del sistema.
 - Las pruebas de BD van con 2 procesos a la vez: con más, el equipo agotaba la memoria
@@ -150,6 +169,23 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de estado.
 
 ## Revisiones Codex
+
+**Fase 9b — auditoría y rendimiento** (9 hallazgos: 6 medios, 3 bajos; sin fugas ni escalada;
+corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Media | Con historial reducido, una acción correctora escrita hoy sobre una medición antigua salía sin su medición | Temperaturas por la medición original y acciones con su medición + prueba |
+| 2 | Media | Quitar `shift_minutes` a PUBLIC también se la quitaba a `service_role` (sus escrituras de turnos fallarían) | Permiso explícito a `service_role` + prueba: funciones de CHECK ejecutables por quien escribe |
+| 3 | Media | «Identifica a quien llama» solo buscaba el texto `auth.uid()` | Lista revisada de funciones llamables (cada una con pruebas de comportamiento); la búsqueda queda como aviso |
+| 4 | Media | Los permisos por columna (p. ej. leer `code_hash` como anónimo o cambiar `role`) no se detectaban | Comprobación por columna para anónimos y lista revisada de columnas escribibles; además se quitó la secuencia de auditoría a los clientes |
+| 5 | Media | La clave ajena compuesta no comprobaba que `restaurant_id` apuntara a `restaurant_id` | Emparejadas por posición |
+| 6 | Media | `EXECUTE q INTO …` escapaba a la comprobación de SQL dinámico | Cualquier `EXECUTE` se marca para revisión |
+| 7 | Baja | Una función con otra configuración pero sin `search_path` pasaba | Se exige `search_path` explícito |
+| 8 | Baja | El presupuesto no contaba los textos en italiano (se esperan antes de pintar) | Total de arranque en italiano (≤ 305 KB) |
+| 9 | Baja | El LCP tomaba el primer candidato, no el final | Observador desde el inicio y lectura tras terminar la pantalla |
+Las 9 se comprobaron con defectos inyectados; Codex confirmó correctos: la carga perezosa del
+italiano (fallo → español, la última elección gana), la CSP fijada y la compatibilidad de
+`export_restaurant` con clientes antiguos.
 
 **Fase 9a — copias, exportación e importación** (8 hallazgos: 4 altos, 4 medios; sin escalada ni
 fugas entre restaurantes; corregidos):
@@ -311,7 +347,8 @@ Segunda pasada sobre las correcciones (9 hallazgos más: 4 altos, 5 medios; corr
 
 ## Pendiente
 - Probar en real el alta de un empleado por invitación y el reseteo con código (Edge Functions).
-- Impeccable: revisión final de diseño (finish reviewer) y `DESIGN.md`.
+- Impeccable: revisión final de diseño (finish reviewer) y `DESIGN.md` (incluir el contraste de
+  la opción elegida del selector segmentado en oscuro).
 - Propietario: rotar la clave secreta de Supabase que se pegó en el chat (Settings → API Keys).
 - Propietario: instalar la app en un iPhone y un Android reales (Perfil → *Instalar la app*) y
   comprobar que al publicar una versión nueva aparece el aviso de actualización.
@@ -331,4 +368,4 @@ Segunda pasada sobre las correcciones (9 hallazgos más: 4 altos, 5 medios; corr
    alérgenos; probar el modo cocina en el móvil durante un servicio.
 4. Propietario: probar en modo avión los cambios rápidos y su envío al volver la conexión.
 5. Propietario: instalar la app en el móvil y comprobar el aviso de versión nueva.
-6. Claude: fase 9 — preparación de producción.
+6. Claude: fase 9c — auditoría de diseño, pruebas completas, documentación y despliegue final.

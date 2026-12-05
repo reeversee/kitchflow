@@ -41,7 +41,9 @@ los riesgos aceptados y cómo revisar cambios.
 - **Frontend**: React escapa el contenido; sin `dangerouslySetInnerHTML`; errores del servidor
   traducidos a mensajes propios (nunca se muestra texto crudo); `service_role` nunca en el cliente.
 - **Cabeceras** (`public/_headers`): CSP estricta (`script-src 'self'`, `connect-src` solo
-  Supabase), `frame-ancestors 'none'`, HSTS, nosniff, Referrer-Policy, Permissions-Policy.
+  el proyecto de Supabase: el build fija el origen exacto de `VITE_SUPABASE_URL` y en Cloudflare
+  falla si no es https; sin `wss:` porque no se usa Realtime), `frame-ancestors 'none'`, HSTS,
+  nosniff, Referrer-Policy, Permissions-Policy.
 
 ## Copias, exportación e importación (fase 9a)
 - **Copia completa de la base de datos**: tarea semanal en un repositorio **privado** aparte; el
@@ -91,6 +93,35 @@ los riesgos aceptados y cómo revisar cambios.
   24 h atrás, nunca futura; 5 min de margen de reloj) y `created_at` sigue siendo la hora del
   servidor, así que un registro tardío siempre se distingue en auditoría.
 
+## Auditoría de seguridad (fase 9b, 2026-12-05)
+Repaso completo de la base de datos, las Edge Functions, el cliente, las dependencias y las
+cabeceras publicadas. Lo que debe cumplirse en **todas** las tablas y funciones está ahora en
+`supabase/tests/audit.test.ts`, de modo que una migración futura que lo olvide falla en las
+pruebas (las excepciones están listadas con su motivo):
+- RLS en todas las tablas, también en `private` (la migración 0014 lo activa en las 4 tablas
+  internas que no lo tenían; ningún cliente tiene permisos sobre ellas, era una segunda barrera).
+- Políticas solo para `authenticated`; el visitante anónimo no tiene tablas, columnas,
+  secuencias, funciones ni esquema `private` (0014 le quita `private.shift_minutes` y, a los
+  dos roles de cliente, la secuencia de `audit_logs`).
+- Escritura directa de filas solo en favoritos y en enlaces proveedor–producto; las columnas que
+  un cliente puede escribir son una **lista revisada** (218, ninguna de rol, estado, cantidades,
+  autoría o historial); ningún cliente puede cambiar `id`, `restaurant_id`, `created_by`,
+  `created_at` ni `user_id`.
+- Toda referencia a datos de un restaurante que escribe el cliente lleva `restaurant_id` en la
+  clave (no se puede apuntar a otro restaurante); las 5 referencias a personas están revisadas y
+  protegidas por trigger o política.
+- Todas las funciones fijan `search_path` (las SECURITY DEFINER, vacío); las que puede llamar un
+  cliente son una **lista revisada** (55 RPC + 6 ayudantes de políticas), cada una con pruebas de
+  comportamiento por rol y entre restaurantes; las `svc_*` son solo para las Edge Functions; no hay SQL
+  dinámico; las vistas usan `security_invoker`; nada se publica en Realtime.
+- Las reglas se comprobaron con defectos inyectados (permiso de columna a anónimos, columna
+  escribible no revisada, clave ajena mal emparejada, `EXECUTE … INTO`, función sin
+  `search_path`, política mixta, función de CHECK sin permiso): todos se detectan.
+- Edge Functions: sin cambios necesarios (validación, límites, CORS y errores correctos).
+- Dependencias: `npm audit` sin vulnerabilidades. Ningún secreto en el código publicado ni en
+  el repositorio (la cadena `sb_secret_` del bundle es la comprobación de la propia librería).
+- Cabeceras en producción comprobadas; recursos con caché inmutable e `index.html` sin caché.
+
 ## Revisión independiente
 - 2026-12-03 · Codex (solo lectura) revisó migración, Edge Functions y cliente. 8 hallazgos:
   7 corregidos con pruebas de regresión (reseteo entre restaurantes, revalidación al canjear,
@@ -113,6 +144,12 @@ los riesgos aceptados y cómo revisar cambios.
    anotar una lectura con hasta 24 h de retraso como si fuera de su hora. Mitigación: `created_at`
    del servidor queda junto a `measured_at` (la diferencia es visible) y no se aceptan horas
    futuras ni de más de un día.
+
+6. **IP para los límites de las Edge Functions**: se usa `cf-connecting-ip` (la pone la red de
+   Supabase y no la controla el cliente) y solo si falta, `x-forwarded-for`, que sí podría
+   falsearse para repartir intentos entre «IPs». Aun así adivinar un código es inviable: los de
+   reseteo tienen 8 caracteres de 32 símbolos (40 bits), caducan en 30 min y exigen el correo; los
+   de invitación, 10 caracteres (50 bits).
 
 ## Lista de comprobación para cada cambio
 - [ ] ¿Tabla nueva? RLS activado, revocar privilegios por defecto, políticas explícitas, pruebas por rol y entre restaurantes.

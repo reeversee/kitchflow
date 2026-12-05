@@ -91,6 +91,7 @@ export async function handleData(
       format: 'kitchflow.restaurant',
       version: 1,
       exported_at: '2026-12-05T10:00:00Z',
+      history_from: (body.p_history_from as string | null | undefined) ?? null,
       restaurant: { id: 'r-1', name: 'Trattoria del Puerto', timezone: 'Atlantic/Canary' },
       data,
     })

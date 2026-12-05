@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.15.0] — 2026-12-05
+### Añadido
+- **Copias y datos → Historial**: elige cuánto historial llevan la copia y las hojas de cálculo
+  (3 meses, 1 año o todo). Con años de uso, la copia de todo podía pasar de 40 MB. La comprobación
+  de una copia dice desde cuándo incluye historial.
+
+### Cambiado
+- La app carga antes: el italiano se descarga solo si lo usas y la parte del ZIP solo al abrir
+  *Copias y datos*.
+- Seguridad: la app solo puede conectarse a su propio proyecto de Supabase; las tablas internas
+  tienen una protección más; reglas de seguridad de toda la base de datos comprobadas en cada
+  cambio.
+- Base de datos: un índice duplicado menos y uno nuevo para cerrar necesidades al recibir pedidos.
+
 ## [0.14.0] — 2026-12-05
 ### Añadido
 - **Más → Copias y datos**:

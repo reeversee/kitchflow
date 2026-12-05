@@ -28,6 +28,13 @@ export function formatLongDate(date: Date, timeZone: string): string {
   }).format(date)
 }
 
+/** A calendar date (YYYY-MM-DD, no time zone involved) with its year: "5 de septiembre de 2026". */
+export function formatCalendarDate(ymd: string): string {
+  return new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeZone: 'UTC' }).format(
+    new Date(`${ymd}T12:00:00Z`),
+  )
+}
+
 /** Hour of day (0-23) in a given zone — used for greetings and shifts. */
 export function hourInZone(date: Date, timeZone: string): number {
   const h = new Intl.DateTimeFormat('en-GB', {

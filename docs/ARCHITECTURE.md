@@ -115,8 +115,22 @@
   con la misma base de migraciones que las pruebas y compara con el manifiesto.
 
 ### Rendimiento
-- Todas las pantallas con `React.lazy`. Chunks de vendor estables. JS inicial ≈ 210 KB gzip.
-- Presupuesto: JS inicial ≤ 260 KB gzip; cada pantalla ≤ 15 KB gzip; LCP < 2,5 s en 4G de gama media.
+- Todas las pantallas con `React.lazy`. Chunks de vendor estables. Lo que solo usa una pantalla
+  se queda en su chunk (fflate, el ZIP de *Copias y datos*). JS inicial ≈ 273 KB gzip (incluye
+  Dexie, la base local del modo sin conexión, que debe estar antes de pintar).
+- **Idiomas**: el español (idioma fuente y de reserva) va en el bundle; el italiano (~23 KB) se
+  descarga solo para quien lo usa. La app espera a tener el idioma de la persona antes de pintar
+  (sin destello en español); si no puede cargarlo (sin conexión y nunca descargado), arranca en
+  español. El Service Worker lo guarda como el resto, así que funciona sin conexión.
+- Presupuesto (`npm run budget`, parte de `npm run check`): JS inicial ≤ 280 KB gzip (era 260
+  hasta que el modo sin conexión añadió Dexie), ≤ 305 KB en italiano (sus textos se esperan antes
+  de pintar); cada pantalla ≤ 15 KB gzip encima. LCP < 2,5 s en 4G de gama media con la CPU 4× más
+  lenta, primera visita sin caché, último candidato tras terminar la pantalla: 1,3–1,7 s (italiano
+  1,4 s) (`PERF=1 npx playwright test perf`). En 4G lento (1,6 Mbps) 2,5–3,2 s; a partir de la segunda visita todo
+  sale del dispositivo.
+- Base de datos: consultas de las pantallas con un año de datos de un restaurante grande sin
+  recorridos completos de las tablas que crecen (`performance.test.ts`). Sondeo: avisos cada
+  60 s, el resto 5–10 min, nada en segundo plano; sin Realtime.
 
 ## Backend
 Ver `docs/DATABASE.md` y `docs/SECURITY.md`.

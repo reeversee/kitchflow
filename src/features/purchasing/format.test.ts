@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import i18n from '@/lib/i18n'
+import { beforeAll, describe, expect, it } from 'vitest'
+import i18n, { ensureLocale } from '@/lib/i18n'
 import {
   buildOrderMessage,
   formatDeliveryDays,
@@ -13,6 +13,8 @@ const t = i18n.getFixedT('es')
 const box = { code: 'box', symbol: 'caja', name: 'Caja' }
 const kg = { code: 'kg', symbol: 'kg', name: 'Kilogramo' }
 const custom = { code: null, symbol: 'lonch.', name: 'Loncha' }
+
+beforeAll(() => ensureLocale('it'))
 
 describe('order formatting', () => {
   it('pluralises count units and keeps symbols for weights', () => {

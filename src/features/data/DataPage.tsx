@@ -6,11 +6,12 @@ import { Download, FileCheck2, FileSpreadsheet, Upload } from 'lucide-react'
 import { Alert, Badge, Button, PageHeader, Section, SegmentedControl } from '@/components/ui'
 import { useToast } from '@/components/ui/Toast'
 import { ForbiddenPage } from '@/components/system/ForbiddenPage'
+import { localDate } from '@/features/operations/api'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { csvDocument, downloadFile, fileSlug } from '@/lib/csv'
 import { env } from '@/lib/env'
 import { rpcErrorCode } from '@/lib/errors'
-import { formatDateTime } from '@/lib/format'
+import { formatCalendarDate, formatDateTime } from '@/lib/format'
 import { useOperationId } from '@/lib/useOperationId'
 import { fetchExport, importCatalog, type ImportResult } from './api'
 import { checkExport, sealExport, type CheckResult } from './exportFile'
@@ -81,13 +82,19 @@ function Block({ children }: { children: ReactNode }) {
 
 const stamp = () => new Date().toISOString().slice(0, 10)
 
+/** How much of the logs goes in the copy (catalogues and settings always complete). */
+type Period = 'recent' | 'year' | 'all'
+const PERIOD_DAYS: Record<Exclude<Period, 'all'>, number> = { recent: 90, year: 365 }
+
 function ExportSection() {
   const { t } = useTranslation()
   const m = useActiveMembership()
   const toast = useToast()
+  const [period, setPeriod] = useState<Period>('year')
   const download = useMutation({
     mutationFn: async (as: 'json' | 'sheets') => {
-      const file = await fetchExport(m.restaurant_id)
+      const from = period === 'all' ? null : localDate(m.timezone, -PERIOD_DAYS[period])
+      const file = await fetchExport(m.restaurant_id, from)
       const base = `kitchflow-${fileSlug(m.restaurant_name) || 'restaurante'}-${stamp()}`
       if (as === 'json') {
         downloadFile(`${base}.json`, await sealExport(file, env.appVersion), 'application/json')
@@ -108,6 +115,17 @@ function ExportSection() {
   return (
     <Section title={t('data.export.title')} description={t('data.export.body')}>
       <Block>
+        <SegmentedControl
+          label={t('data.export.period')}
+          value={period}
+          options={[
+            { value: 'recent', label: t('data.export.periods.recent') },
+            { value: 'year', label: t('data.export.periods.year') },
+            { value: 'all', label: t('data.export.periods.all') },
+          ]}
+          onChange={setPeriod}
+        />
+        <p className="text-sm text-muted">{t('data.export.periodHelp')}</p>
         <div className="flex flex-wrap gap-2">
           <Button
             icon={<Download className="size-4" aria-hidden />}
@@ -182,6 +200,13 @@ function CheckSection() {
               date: formatDateTime(result.exportedAt, m.timezone),
             })}
           >
+            <p>
+              {result.historyFrom
+                ? t('data.check.historyFrom', {
+                    date: formatCalendarDate(result.historyFrom),
+                  })
+                : t('data.check.historyAll')}
+            </p>
             <ul className="mt-1 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
               {SHOWN_COUNTS.map((name) => (
                 <li key={name}>

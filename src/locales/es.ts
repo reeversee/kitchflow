@@ -1906,12 +1906,18 @@ const es = {
       done: 'Descargado. Guarda el archivo en un lugar seguro.',
       failed: 'No se pudo preparar la copia. Comprueba la conexión e inténtalo de nuevo.',
       rateLimited: 'Has descargado muchas copias seguidas. Espera un rato e inténtalo de nuevo.',
+      period: 'Historial',
+      periods: { recent: '3 meses', year: '1 año', all: 'Todo' },
+      periodHelp:
+        'Productos, proveedores, recetas, pedidos, lotes, horarios y configuración van siempre completos. El historial (movimientos de stock, temperaturas, checklists, elaboraciones, mermas y actividad) desde la fecha elegida: «Todo» puede ser un archivo muy grande para el móvil. La copia semanal de la base de datos guarda siempre todo.',
     },
     check: {
       title: 'Comprobar una copia',
       body: 'Elige un archivo .json descargado antes: se comprueba en este dispositivo que está completo y sin cambios.',
       pick: 'Elegir copia',
       ok: 'Copia correcta de «{{restaurant}}» del {{date}}',
+      historyFrom: 'Historial desde el {{date}}.',
+      historyAll: 'Historial completo.',
       notValid: 'Esta copia no sirve',
       tooBig: 'El archivo es demasiado grande para comprobarlo en este dispositivo.',
       problems: {

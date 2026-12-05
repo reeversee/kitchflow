@@ -323,6 +323,27 @@ Sin tablas nuevas.
   proveedor, categoría y ubicación resueltos) y de las categorías/ubicaciones nuevas; la importación exige esa huella
   (`preview_required`) y, si al recalcular no coincide, lo deshace todo (`preview_stale`).
 
+## Fase 9b — auditoría y endurecimiento (`20261213000014_hardening.sql`)
+Sin tablas nuevas.
+- RLS activado en las tablas internas `private.notification_refreshes`,
+  `private.operation_receipts`, `private.schedule_cleared_cells` y
+  `private.schedule_copy_receipts` (sin políticas: solo las usan funciones SECURITY DEFINER).
+- `private.shift_minutes` deja de poder ejecutarla el rol anónimo (`authenticated` y
+  `service_role` la conservan: la usan restricciones CHECK de horarios).
+- La secuencia de `audit_logs` deja de ser accesible para `anon` y `authenticated` (venía de
+  los privilegios por defecto; solo escriben auditoría funciones SECURITY DEFINER).
+- Índices: se quita `recipe_ingredients_version_idx` (duplicaba la clave primaria) y se añade
+  `purchase_requirements_order_idx` (parcial, `order_id` no nulo) para cerrar necesidades al
+  recibir o anular un pedido. El resto de claves ajenas sin índice se aceptan (ver DECISIONS).
+- `export_restaurant(restaurante, historial_desde date default null)`: mismo contenido y
+  permisos; con fecha, los registros con fecha empiezan ese día en la hora del restaurante
+  (`invalid_period` si es futura). Las filas hijas siguen a su padre: pasos de checklist con su
+  ejecución; temperaturas por la hora de la medición original (cada medición con todas sus
+  correcciones) y acciones correctoras con su medición, aunque se escribieran después. Se quitan columnas internas sin valor fuera de la app (`operation_id`,
+  `request_hash`). Devuelve `history_from` y lo anota en la auditoría.
+- `supabase/tests/audit.test.ts` comprueba las reglas comunes a todo el esquema y
+  `performance.test.ts` los planes de consulta con un año de datos (ver TESTING).
+
 ## Modelo global previsto (fase 8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`

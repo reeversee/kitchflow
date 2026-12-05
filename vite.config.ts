@@ -1,12 +1,54 @@
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+/**
+ * Pins the CSP connect-src of public/_headers to this deployment's Supabase project (the file
+ * ships a wildcard placeholder). Without it, injected code could talk to any *.supabase.co
+ * project. Cloudflare Pages builds (CF_PAGES) must have the URL; elsewhere it is only a warning.
+ */
+function pinSupabaseOrigin(url: string | undefined): Plugin {
+  const placeholder = "connect-src 'self' https://*.supabase.co;"
+  let outDir = 'dist'
+  return {
+    name: 'kitchflow-pin-csp',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
+    // Last, after every output is written (public/ is copied late in the build).
+    closeBundle: {
+      order: 'post',
+      handler() {
+        const file = join(outDir, '_headers')
+        if (!existsSync(file)) this.error('public/_headers was not copied to the build')
+        let origin = ''
+        try {
+          origin = new URL(url ?? '').origin
+        } catch {
+          origin = ''
+        }
+        if (!origin.startsWith('https://')) {
+          const message =
+            'VITE_SUPABASE_URL is not an https URL: CSP connect-src left as a wildcard'
+          if (process.env.CF_PAGES) this.error(message)
+          this.warn(message)
+          return
+        }
+        const text = readFileSync(file, 'utf8')
+        if (!text.includes(placeholder)) this.error('CSP placeholder missing in public/_headers')
+        writeFileSync(file, text.replace(placeholder, `connect-src 'self' ${origin};`))
+      },
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // Changes with every build: the offline cache of an older version is never read by a newer one.
   define: {
     KITCHFLOW_BUILD_ID: JSON.stringify(Date.now().toString(36)),
@@ -26,6 +68,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    pinSupabaseOrigin(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL),
     VitePWA({
       // The app shows its own "new version available" prompt; never reload silently.
       registerType: 'prompt',
@@ -92,7 +135,9 @@ export default defineConfig({
               test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/,
               priority: 15,
             },
-            { name: 'vendor', test: /node_modules[\\/]/, priority: 10 },
+            // Everything else used at start-up. Libraries only some screens need (fflate: the ZIP of
+            // Copias y datos) stay out, in those screens' own chunks.
+            { name: 'vendor', test: /node_modules[\\/](?!fflate[\\/])/, priority: 10 },
           ],
         },
       },
@@ -100,4 +145,4 @@ export default defineConfig({
   },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-})
+}))
