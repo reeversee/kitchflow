@@ -94,3 +94,16 @@ están marcadas **[Propietario]**.
 - `#E91E63` se mantiene como color de identidad (logo, marcas, formas grandes). Los botones usan
   `#D81B60` (4,95:1 con texto blanco); el texto fucsia en claro usa `#C2185B` y en oscuro `#F472B6`.
   Éxito/aviso oscurecidos para pasar 4,5:1 sobre sus fondos suaves.
+
+### 2026-12-10 · Notificaciones internas, sin cron ni Web Push (por ahora)
+- Los **eventos** (lectura fuera de rango, incidencia nueva/asignada/resuelta, tarea asignada,
+  cambio de horario) se guardan con disparadores en la misma transacción. Las **situaciones**
+  (agotados, stock bajo, por pedir, pedidos con retraso, caducidades, tareas vencidas, mis
+  elaboraciones de hoy) se recalculan para cada persona al abrir la app y cada 5 min con la app
+  visible (como máximo una vez por minuto en el servidor): una por tipo y día, se actualiza mientras
+  no se lee y desaparece si la situación se resuelve.
+- Motivo: coste 0 y sin piezas extra (sin `pg_cron` ni funciones programadas); la persona ve los
+  avisos justo cuando abre la app, que es cuando puede actuar.
+- Web Push queda fuera de momento: exige claves VAPID en una Edge Function, envío desde el servidor
+  y en iPhone solo funciona con la PWA instalada (iOS 16.4+); la especificación pide no prometer
+  entregas que no se pueden garantizar. Se reevaluará cuando el uso real lo pida.

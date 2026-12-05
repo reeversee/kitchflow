@@ -60,6 +60,10 @@ Leyenda: ✅ permitido · ❌ denegado · 🔸 con restricciones (ver nota) · �
 | Ver su horario publicado y sus avisos (RPC `ack_schedule_notices`) | ✅ | ✅ | ✅ |
 | Ver el horario publicado del equipo | ✅ | ✅ | si el restaurante lo permite (por defecto sí) |
 | Estadísticas e informes exportables (RPC `report_overview`, con invocador: solo cifras que RLS deja ver, más comprobación de rol) | ✅ | ✅ | ❌ |
+| Ver y marcar como leídas sus notificaciones (RLS: solo las propias; RPC `mark_notifications_read`, `refresh_notifications`) | ✅ | ✅ | ✅ |
+| Avisos de stock, compras, tareas vencidas y temperaturas | ✅ | ✅ | ❌ |
+| Avisos de caducidades, sus elaboraciones/tareas, incidencias asignadas o resueltas y horario | ✅ | ✅ | ✅ |
+| Preferencias de notificaciones propias (RPC `set_notification_preference`; solo tipos de su rol) | ✅ | ✅ | ✅ |
 | Exportar datos / copias | ✅ | ❌ | ❌ |
 
 Cada módulo nuevo añadirá sus políticas RLS y pruebas por rol que reflejen esta tabla.

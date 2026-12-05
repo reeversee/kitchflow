@@ -167,6 +167,21 @@ KitchFlow **no compra nada**: organiza qué hay que pedir y registra lo que hac�
 - **Exportar**: CSV (se abre en Excel), JSON o **Imprimir** (también sirve para guardar en PDF).
 - Son solo datos registrados en la app, sin estimaciones: si algo no se registra, no aparece.
 
+## Notificaciones
+- La **campana** (arriba; en ordenador, en el menú lateral) muestra cuántos avisos tienes sin leer.
+  Tócala para ver la lista por días: *Hoy*, *Ayer*, *Anteriores*. Lo nuevo lleva la etiqueta **Nueva**.
+- Toca un aviso para ir directamente a lo que hay que hacer (se marca como leído). **Marcar todas
+  como leídas** limpia la lista de golpe.
+- Avisos posibles: productos agotados y stock bajo, pendiente de pedir y pedidos con retraso,
+  caducidad próxima y caducados sin retirar, tareas vencidas, tus elaboraciones de hoy, tareas
+  asignadas, temperaturas fuera de rango, incidencias y cambios de horario. Los cocineros solo
+  reciben los que les afectan.
+- Los avisos de situación llegan como máximo **uno por tipo y día** y desaparecen solos si el
+  problema se resuelve antes de leerlos. Si una temperatura vuelve a salir de rango, el aviso
+  vuelve a aparecer con el número de veces.
+- En **Preferencias** puedes apagar cada tipo de aviso.
+- Los avisos se ven dentro de la app al abrirla; por ahora no llegan al móvil con la app cerrada.
+
 ## Sin conexión
 Si se pierde la conexión aparece un aviso arriba. La app nunca indica como guardado algo que no ha
 llegado al servidor. (El trabajo sin conexión con cola de sincronización llegará en una fase

@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.11.0] — 2026-12-10
+### Añadido
+- **Centro de notificaciones**: campana con el número de avisos sin leer (arriba en el móvil, en
+  el menú lateral en ordenador) y lista por días (*Hoy*, *Ayer*, *Anteriores*) con la etiqueta
+  **Nueva**; tocar un aviso lleva a lo que hay que hacer y lo marca como leído; **Marcar todas
+  como leídas**.
+- Avisos: productos agotados y stock bajo, pendiente de pedir, pedidos con retraso, caducidad
+  próxima y caducados sin retirar, tareas vencidas, mis elaboraciones de hoy, tareas asignadas,
+  temperaturas fuera de rango, incidencias (nueva, asignada, resuelta) y cambios de horario.
+- **Preferencias** por persona y restaurante para apagar cada tipo; cada rol solo ve los suyos.
+- Sin duplicados y con control de frecuencia: un aviso de situación por tipo y día (se retira
+  solo si el problema se resuelve antes de leerlo); una temperatura repetida vuelve a avisar y
+  cuenta las veces; nunca se avisa a alguien de su propia acción.
+
+### Seguridad e integridad
+- Cada persona solo lee sus propios avisos y solo mientras le correspondan (rol y módulos
+  actuales); nadie puede escribirlos directamente; los enlaces solo llevan a rutas de la app.
+- Los avisos se ven dentro de la app; por ahora no se envían al móvil con la app cerrada (Web Push
+  se valorará más adelante, sin prometer entregas que no se pueden garantizar).
+
+### Rendimiento
+- El stock por producto se calcula sin sumar antes los saldos de todos los restaurantes.
+
 ## [0.10.0] — 2026-12-09
 ### Añadido
 - **Estadísticas** para jefes de cocina y admin (*Más → Estadísticas*): hoy, esta semana, este mes

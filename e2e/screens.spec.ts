@@ -148,6 +148,8 @@ const shots: {
   },
   { name: 'schedule-templates', path: '/schedules/templates', signedIn: true },
   { name: 'reports', path: '/reports', signedIn: true },
+  { name: 'notifications', path: '/notifications', signedIn: true },
+  { name: 'notification-settings', path: '/notifications/settings', signedIn: true },
   {
     name: 'reports-filters',
     path: '/reports?period=custom&from=2026-11-01&to=2026-11-30&cat=c-meat',

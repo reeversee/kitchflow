@@ -154,6 +154,16 @@ const ShiftTemplatesPage = lazy(() =>
 const ReportsPage = lazy(() =>
   import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
 )
+const NotificationsPage = lazy(() =>
+  import('@/features/notifications/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  })),
+)
+const NotificationSettingsPage = lazy(() =>
+  import('@/features/notifications/NotificationSettingsPage').then((m) => ({
+    default: m.NotificationSettingsPage,
+  })),
+)
 const ExpiryPage = lazy(() =>
   import('@/features/expiry/ExpiryPage').then((m) => ({ default: m.ExpiryPage })),
 )
@@ -271,6 +281,8 @@ export const router = createBrowserRouter([
           { path: 'incidents', element: inc(<IncidentsPage />) },
           { path: 'incidents/new', element: inc(<IncidentFormPage />) },
           { path: 'incidents/:id', element: inc(<IncidentDetailPage />) },
+          { path: 'notifications', element: s(<NotificationsPage />) },
+          { path: 'notifications/settings', element: s(<NotificationSettingsPage />) },
           { path: 'more', element: s(<MorePage />) },
           ...plannedRoutes,
           { path: '*', element: <NotFoundPage /> },

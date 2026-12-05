@@ -1,12 +1,14 @@
 # Estado del proyecto
 
-**Última actualización: 2026-12-09**
+**Última actualización: 2026-12-10**
 
 ## Fase actual
-Fases 0–7 completadas (https://kitchflow.pages.dev): base, inventario, proveedores + pedidos,
-organización operativa, temperaturas APPCC + incidencias, caducidades (FEFO) + alérgenos, mermas,
-recetario, horarios del personal y **estadísticas**. Ya no queda ningún módulo "planificado".
-Siguiente: **fase 8** — PWA sin conexión (cola de sincronización idempotente) y notificaciones.
+Fases 0–7 y **8a** completadas (https://kitchflow.pages.dev): base, inventario, proveedores +
+pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades (FEFO) + alérgenos,
+mermas, recetario, horarios, estadísticas y **centro de notificaciones**.
+Siguiente: **fase 8b** — sin conexión: lecturas en IndexedDB por usuario/restaurante y cola de
+escrituras idempotente (stock rápido, tareas, temperaturas, elaboraciones, mermas) con estados y
+conflictos visibles; después 8c (instalación, actualizaciones, compatibilidad).
 
 **App publicada (2026-12-04):** <https://kitchflow.pages.dev> (Cloudflare Pages conectado a GitHub:
 cada push a `main` se publica solo). Comprobado: cabeceras de seguridad (CSP, HSTS, X-Frame-Options),
@@ -61,9 +63,20 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   mermas, caducidades, pedidos, incidencias y actividad; enlaces a cada módulo; exportar CSV
   (guarda de fórmulas compartida en `src/lib/csv.ts`), JSON e imprimir. Solo datos reales.
 
-## Últimas pruebas (2026-12-09)
-- Unitarias + base de datos/seguridad (PGlite) 233 ✓ · E2E 210 ✓ (3 perfiles) · build ✓.
-- Migraciones 0003–0010 aplicadas en Supabase (Postgres 17).
+- **Fase 8a — Notificaciones**: migración `20261210000011_notifications.sql`; eventos por
+  disparador (temperatura fuera de rango, incidencias, tareas asignadas, horario) y situaciones
+  recalculadas al abrir la app (stock, compras, caducidades, tareas vencidas, mis elaboraciones);
+  una por tipo y día, sin duplicados; RLS solo propias y solo si el rol/módulo actual lo permite;
+  preferencias por tipo; campana con contador, centro por días y preferencias. Sin Web Push (ver
+  DECISIONS).
+
+## Últimas pruebas (2026-12-10)
+- Unitarias + base de datos/seguridad (PGlite) 248 ✓ · E2E 222 ✓ (3 perfiles) · build ✓.
+- Migraciones 0003–0011 aplicadas en Supabase (Postgres 17).
+- Las pruebas de BD van con 4 procesos a la vez: con uno por núcleo el equipo agotaba la memoria
+  comprometida de Windows (cada PGlite reserva mucha memoria WebAssembly).
+- Revisión visual en móvil claro/oscuro del centro de notificaciones y sus preferencias: correcta
+  (añadido el botón Volver en preferencias).
 - Revisión visual en móvil claro/oscuro de estadísticas (semana, fechas + filtros, página
   completa): «Esta semana» ocupaba dos líneas en el selector → periodos cortos (Semana, Mes).
 - Revisión visual en móvil claro/oscuro de horarios (semana, mes, equipo, editor, turnos tipo):
@@ -79,6 +92,14 @@ operador de plataforma, creación del restaurante y siembra automática (12 unid
   de estado.
 
 ## Revisiones Codex
+
+**Fase 8a — notificaciones** (4 hallazgos: 3 medios, 1 bajo; sin fugas entre restaurantes; corregidos):
+| # | Sev. | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Media | Los avisos seguían visibles tras bajar de rol o apagar el módulo | RLS de lectura exige que el tipo siga correspondiendo (rol y módulos actuales) + prueba |
+| 2 | Media | El recálculo sumaba los saldos de stock de todos los restaurantes, incluso para cocineros | Solo se calculan los tipos que la persona recibe; `product_stock` suma por producto + pruebas |
+| 3 | Media | Con más de 100 avisos leídos recientes, uno antiguo sin leer quedaba inaccesible y la página decía «Todo leído» | Se cargan todos los no leídos y los últimos leídos; el contador viene del servidor + e2e |
+| 4 | Baja | Un cambio sin persona conocida (editor SQL) se tomaba como acción de quien comunicó la incidencia | En actualizaciones el actor desconocido queda sin asignar + prueba |
 
 **Fase 7d — estadísticas** (2 hallazgos medios; sin fugas entre restaurantes ni escalada; corregidos):
 | # | Sev. | Hallazgo | Corrección |

@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { NotificationSync } from '@/features/notifications/NotificationBell'
 import { Sidebar } from './Sidebar'
 import { BottomNav } from './BottomNav'
 import { TopBar } from './TopBar'
@@ -6,6 +7,7 @@ import { TopBar } from './TopBar'
 export function AppShell() {
   return (
     <div className="flex min-h-dvh">
+      <NotificationSync />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />

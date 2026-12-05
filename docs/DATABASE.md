@@ -281,12 +281,35 @@ Sin tablas nuevas: una función de lectura sobre lo existente.
 - Solo cuenta lo registrado: nunca estima ni suma unidades incompatibles. Exportar (CSV con guarda
   de fórmulas, JSON, imprimir) ocurre en el dispositivo.
 
+## Fase 8a — notificaciones (`20261210000011_notifications.sql`)
+
+```
+restaurants
+  ├─ notifications             por persona: tipo, clave antiduplicados (única), datos para el texto,
+  │                            enlace interno (solo rutas de la app), veces, leída
+  └─ notification_preferences  tipos apagados por la persona
+private.notification_refreshes (último recálculo por persona, sin permisos)
+```
+
+- RLS: cada persona solo **lee** sus filas (y si sigue siendo miembro activo); nadie escribe
+  directamente. Escriben los disparadores y las RPC (SECURITY DEFINER, `search_path = ''`).
+- `private.notification_wanted`: miembro activo + rol (stock, compras, tareas vencidas y
+  temperaturas solo jefes/admin) + módulo activo + no apagado por la persona.
+- Eventos por disparador: `temperature_records` fuera de rango → jefes (una por equipo y día,
+  cuenta repeticiones y vuelve a "sin leer"); `incidents` nueva → jefes, asignada → responsable,
+  resuelta → quien la comunicó; `prep_tasks` asignada por otra persona (no las diarias de
+  plantilla); `schedule_notices` → la persona (una por semana). Nunca te avisa de tu propia acción.
+- `refresh_notifications`: recalcula las situaciones del que llama (máx. una vez por minuto),
+  una por tipo y día; borra las leídas de más de 30 días y todas las de más de 90.
+- `mark_notifications_read` (las indicadas o todas), `set_notification_preference` (al apagar,
+  marca como leídas las pendientes de ese tipo); `ack_schedule_notices` también lee las de horario.
+
 ## Modelo global previsto (fase 8)
 Se aplicará por fases, cada una con su migración y sus pruebas RLS:
 - **Proveedores y pedidos (4)**: `suppliers`, `supplier_products`, `purchase_requirements`
   (una abierta por producto, índice único parcial; descuenta lo ya pedido pendiente de recibir),
   `purchase_orders`, `purchase_order_items`, `purchase_receipts`, `purchase_receipt_items`.
-- **PWA (8)**: `operation_idempotency`, `notifications`, `notification_preferences`.
+- **Sin conexión (8b)**: recibos de operaciones idempotentes donde aún no existan.
 
 ## Pruebas
 `supabase/tests/*.test.ts` aplican todas las migraciones sobre PGlite con un shim de Supabase y

@@ -15,7 +15,7 @@ compila, móvil, sin costes).
 | 5 · Organización operativa | Motor de tareas recurrentes, mise en place, checklists, limpieza, dashboard operativo con datos reales | ✅ 2026-12-04 |
 | 6 · Seguridad alimentaria | 6a temperaturas APPCC, acciones correctoras, incidencias · 6b lotes y caducidades (FEFO), retiradas con merma, alérgenos (14 UE) verificados | ✅ 2026-12-05 |
 | 7 · Gestión avanzada | 7a ✅ mermas (motivos, stock atómico, estadísticas por motivo/producto) · 7b ✅ recetario (versiones, escalado, subrecetas sin ciclos, alérgenos heredados con revisión, modo cocina) · 7c ✅ horarios (semana/mes, turnos partidos y nocturnos con cambio de hora, turnos tipo, copiar y publicar semana, avisos de cambios, visibilidad configurable) · 7d ✅ estadísticas (periodo hoy/semana/mes/fechas, filtros por categoría/zona/proveedor, CSV/JSON/imprimir, solo datos reales) | ✅ |
-| 8 · PWA avanzada | IndexedDB por usuario, cola de sincronización idempotente, conflictos, notificaciones internas, Web Push si es sostenible | |
+| 8 · PWA avanzada | 8a ✅ centro de notificaciones internas (campana, preferencias, sin duplicados, una por tipo y día) · 8b sin conexión: IndexedDB por usuario, cola de sincronización idempotente, conflictos · 8c instalación, actualizaciones y compatibilidad · Web Push solo si es sostenible | 🔄 8a hecha |
 | 9 · Producción | Auditorías, exportaciones/importación, copias y restauración probadas, despliegue | |
 | 10 · Prueba real | Equipo real, inventario y proveedores reales, instalación en móviles, feedback | |
 

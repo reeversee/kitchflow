@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { Isotype } from '@/components/ui'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { Avatar } from './Avatar'
 import { RestaurantSwitcher } from './RestaurantSwitcher'
 
@@ -15,6 +16,7 @@ export function TopBar() {
           <Isotype className="size-8" title="" />
         </Link>
         <RestaurantSwitcher className="min-w-0 flex-1 text-[0.9375rem]" />
+        <NotificationBell />
         <Link to="/profile" aria-label={t('nav.profile')} className="-mr-1 rounded-full p-1">
           <Avatar name={context?.profile?.display_name} className="size-8" />
         </Link>

@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { PanelLeftClose, PanelLeftOpen, Settings, Users } from 'lucide-react'
+import { Bell, PanelLeftClose, PanelLeftOpen, Settings, Users } from 'lucide-react'
 import { NAV_GROUP_ORDER, visibleModules, type ModuleDef } from '@/app/modules'
 import { useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { Isotype } from '@/components/ui'
+import { useUnreadCount } from '@/features/notifications/api'
+import { UnreadBadge } from '@/features/notifications/NotificationBell'
 import { cn } from '@/lib/cn'
 import { Avatar } from './Avatar'
 import { RestaurantSwitcher } from './RestaurantSwitcher'
@@ -26,6 +28,8 @@ function NavItem({
   collapsed,
   planned,
   plannedLabel,
+  badge = 0,
+  badgeLabel,
 }: {
   to: string
   icon: ModuleDef['icon']
@@ -33,12 +37,16 @@ function NavItem({
   collapsed: boolean
   planned?: boolean
   plannedLabel?: string
+  /** Unread count shown next to the label (and announced through badgeLabel). */
+  badge?: number
+  badgeLabel?: string
 }) {
   return (
     <NavLink
       to={to}
       end={to === '/'}
-      title={collapsed ? label : planned ? plannedLabel : undefined}
+      title={collapsed ? (badgeLabel ?? label) : planned ? plannedLabel : undefined}
+      aria-label={badgeLabel}
       className={({ isActive }) =>
         cn(
           'group flex h-9 items-center gap-3 rounded-md px-2.5 text-sm font-medium transition-colors duration-150',
@@ -49,8 +57,17 @@ function NavItem({
         )
       }
     >
-      <Icon className="size-[1.125rem] shrink-0" aria-hidden />
+      <span className="relative shrink-0">
+        <Icon className="size-[1.125rem]" aria-hidden />
+        {collapsed && badge > 0 && (
+          <span
+            aria-hidden
+            className="absolute -top-1 -right-1 size-2.5 rounded-full bg-danger ring-2 ring-surface-2"
+          />
+        )}
+      </span>
       {!collapsed && <span className="flex-1 truncate">{label}</span>}
+      {!collapsed && <UnreadBadge count={badge} />}
       {collapsed && <span className="sr-only">{label}</span>}
     </NavLink>
   )
@@ -60,6 +77,7 @@ export function Sidebar() {
   const { t } = useTranslation()
   const { active, context, can } = useRestaurant()
   const [collapsed, setCollapsed] = useState(readCollapsed)
+  const unread = useUnreadCount().data ?? 0
   if (!active) return null
   const modules = visibleModules(active.role, active.enabled_modules)
 
@@ -93,6 +111,14 @@ export function Sidebar() {
         aria-label={t('nav.mainNavigation')}
         className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-2"
       >
+        <NavItem
+          to="/notifications"
+          icon={Bell}
+          label={t('nav.notifications')}
+          collapsed={collapsed}
+          badge={unread}
+          badgeLabel={unread > 0 ? t('notifications.bellUnread', { count: unread }) : undefined}
+        />
         {NAV_GROUP_ORDER.map((group) => {
           const items = modules.filter((m) => m.group === group)
           if (!items.length) return null
