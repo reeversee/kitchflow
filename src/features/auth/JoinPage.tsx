@@ -74,7 +74,9 @@ export function JoinPage() {
   return (
     <AuthLayout footer={t('auth.join.haveAccount')}>
       <div className="flex flex-col gap-5">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('auth.join.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">
+          {t('auth.join.title')}
+        </h1>
         {error && <Alert tone="danger">{error}</Alert>}
 
         {!invite ? (
@@ -107,7 +109,7 @@ export function JoinPage() {
           </form>
         ) : (
           <form onSubmit={onCreate} noValidate className="flex flex-col gap-5">
-            <div className="flex items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3.5">
+            <div className="flex items-center gap-3 rounded-xl bg-surface px-4 py-3.5 shadow-xs">
               <span className="flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary-soft-fg">
                 <Store className="size-5" aria-hidden />
               </span>

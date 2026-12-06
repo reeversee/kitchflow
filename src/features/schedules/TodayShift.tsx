@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { BellRing, CalendarDays, ChevronRight } from 'lucide-react'
-import { Section } from '@/components/ui'
+import { Section, ModuleIcon } from '@/components/ui'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useLocalToday } from '@/features/operations/api'
 import { useActiveMembership } from '@/features/restaurant/RestaurantProvider'
@@ -27,7 +27,7 @@ export function TodayShift() {
           to="/schedules"
           className="flex min-h-14 items-center gap-3.5 px-4 py-2 hover:bg-surface-2"
         >
-          <CalendarDays className="size-5 text-muted" aria-hidden />
+          <ModuleIcon icon={CalendarDays} tone="green" />
           <span className="flex min-w-0 flex-1 flex-col">
             {mine.kind === 'shift' ? (
               <>

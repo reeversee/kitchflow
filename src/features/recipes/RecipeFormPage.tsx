@@ -361,10 +361,7 @@ function RecipeForm({
         {steps.map((row, index) => {
           const n = index + 1
           return (
-            <div
-              key={row.key}
-              className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3"
-            >
+            <div key={row.key} className="flex flex-col gap-2 rounded-xl bg-surface p-3 shadow-xs">
               <Field label={t('recipes.fields.step', { n })}>
                 <Textarea
                   value={row.body}
@@ -493,7 +490,7 @@ function IngredientEditor({
     <div
       role="group"
       aria-label={t('recipes.ingredient.label', { n: index + 1 })}
-      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3"
+      className="flex flex-col gap-3 rounded-xl bg-surface p-3 shadow-xs"
     >
       <SegmentedControl
         label={t('recipes.sections.ingredients')}

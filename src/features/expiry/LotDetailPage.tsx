@@ -120,7 +120,7 @@ export function LotDetailPage() {
         <Alert tone="warning">{t('expiry.pastBestWarning')}</Alert>
       )}
 
-      <dl className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+      <dl className="flex flex-col divide-y divide-border rounded-xl bg-surface shadow-xs">
         <Row label={t(`expiry.dateType.${lot.date_type}`)}>
           <span className={cn(active && state !== 'ok' && 'font-semibold')}>
             {active ? whenLine(lot, today) : formatDay(lot.expiry_date, true)}
@@ -470,7 +470,9 @@ function ActionForm({
                 className={cn(
                   'min-h-12 rounded-md border px-3 text-left text-sm font-semibold',
                   r === 'recall' && 'col-span-2',
-                  reason === r ? 'border-fg bg-fg text-bg' : 'border-border-strong bg-surface',
+                  reason === r
+                    ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
+                    : 'border-border-strong bg-surface',
                 )}
               >
                 {t(`expiry.reasons.${r}`)}

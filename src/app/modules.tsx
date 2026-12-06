@@ -16,6 +16,7 @@ import {
   Wheat,
   type LucideIcon,
 } from 'lucide-react'
+import type { ModuleTone } from '@/components/ui/ModuleIcon'
 import type { ModuleKey } from '@/features/restaurant/types'
 import type { Role } from '@/lib/permissions'
 
@@ -29,6 +30,8 @@ export interface ModuleDef {
   key: ModuleKey | 'home'
   path: string
   icon: LucideIcon
+  /** Identity tint (Soft Flow): recognises the module, never signals a state. */
+  tone: ModuleTone
   group: NavGroup
   status: 'available' | 'planned'
   roles: readonly Role[]
@@ -38,11 +41,20 @@ const ALL: readonly Role[] = ['admin', 'head_chef', 'cook']
 const LEADS: readonly Role[] = ['admin', 'head_chef']
 
 export const MODULES: readonly ModuleDef[] = [
-  { key: 'home', path: '/', icon: House, group: 'operations', status: 'available', roles: ALL },
+  {
+    key: 'home',
+    path: '/',
+    icon: House,
+    tone: 'pink',
+    group: 'operations',
+    status: 'available',
+    roles: ALL,
+  },
   {
     key: 'inventory',
     path: '/inventory',
     icon: Boxes,
+    tone: 'pink',
     group: 'operations',
     status: 'available',
     roles: ALL,
@@ -51,6 +63,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'purchasing',
     path: '/purchasing',
     icon: ShoppingCart,
+    tone: 'blue',
     group: 'operations',
     status: 'available',
     roles: ALL,
@@ -59,6 +72,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'suppliers',
     path: '/suppliers',
     icon: Truck,
+    tone: 'blue',
     group: 'operations',
     status: 'available',
     roles: ALL,
@@ -67,6 +81,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'mise_en_place',
     path: '/mise-en-place',
     icon: ChefHat,
+    tone: 'peach',
     group: 'organisation',
     status: 'available',
     roles: ALL,
@@ -75,6 +90,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'checklists',
     path: '/checklists',
     icon: ClipboardCheck,
+    tone: 'green',
     group: 'organisation',
     status: 'available',
     roles: ALL,
@@ -83,6 +99,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'cleaning',
     path: '/cleaning',
     icon: SprayCan,
+    tone: 'teal',
     group: 'organisation',
     status: 'available',
     roles: ALL,
@@ -91,6 +108,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'expiry',
     path: '/expiry',
     icon: CalendarClock,
+    tone: 'coral',
     group: 'foodSafety',
     status: 'available',
     roles: ALL,
@@ -99,6 +117,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'haccp',
     path: '/haccp',
     icon: Thermometer,
+    tone: 'lavender',
     group: 'foodSafety',
     status: 'available',
     roles: ALL,
@@ -107,6 +126,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'waste',
     path: '/waste',
     icon: Trash2,
+    tone: 'terracotta',
     group: 'foodSafety',
     status: 'available',
     roles: ALL,
@@ -115,6 +135,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'allergens',
     path: '/allergens',
     icon: Wheat,
+    tone: 'amber',
     group: 'foodSafety',
     status: 'available',
     roles: ALL,
@@ -123,6 +144,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'recipes',
     path: '/recipes',
     icon: BookOpen,
+    tone: 'pink',
     group: 'knowledge',
     status: 'available',
     roles: ALL,
@@ -131,6 +153,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'incidents',
     path: '/incidents',
     icon: TriangleAlert,
+    tone: 'coral',
     group: 'management',
     status: 'available',
     roles: ALL,
@@ -139,6 +162,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'schedules',
     path: '/schedules',
     icon: CalendarDays,
+    tone: 'green',
     group: 'management',
     status: 'available',
     roles: ALL,
@@ -147,6 +171,7 @@ export const MODULES: readonly ModuleDef[] = [
     key: 'reports',
     path: '/reports',
     icon: ChartColumn,
+    tone: 'lavender',
     group: 'management',
     status: 'available',
     roles: LEADS,

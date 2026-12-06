@@ -253,7 +253,9 @@ export function WasteFormPage() {
               onClick={() => setReasonId(r.id)}
               className={cn(
                 'flex min-h-12 items-center rounded-md border px-3 py-2 text-left text-sm font-semibold',
-                reasonId === r.id ? 'border-fg bg-fg text-bg' : 'border-border-strong bg-surface',
+                reasonId === r.id
+                  ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
+                  : 'border-border-strong bg-surface',
               )}
             >
               {r.name}

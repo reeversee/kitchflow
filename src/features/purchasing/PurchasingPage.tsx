@@ -31,7 +31,9 @@ export function PurchasingPage() {
   return (
     <div className="flex flex-col gap-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('purchasing.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">
+          {t('purchasing.title')}
+        </h1>
         <Button
           variant="soft"
           icon={<Plus className="size-[1.125rem]" />}
@@ -150,7 +152,7 @@ function ShoppingList() {
               </div>
               <span className="text-xs font-medium text-muted tabular-nums">{g.items.length}</span>
             </div>
-            <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
               {g.items.map((r) => {
                 const p = productById.get(r.product_id)!
                 const unit = r.unit_id ? maps.units.get(r.unit_id) : undefined
@@ -256,7 +258,7 @@ function OrdersList() {
       {open.length > 0 && (
         <section className="flex flex-col gap-1.5">
           <h2 className="px-1 text-sm font-semibold">{t('purchasing.orders.open')}</h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
             {open.map(row)}
           </ul>
         </section>
@@ -264,7 +266,7 @@ function OrdersList() {
       {closed.length > 0 && (
         <section className="flex flex-col gap-1.5">
           <h2 className="px-1 text-sm font-semibold">{t('purchasing.orders.closed')}</h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
             {closed.map(row)}
           </ul>
         </section>

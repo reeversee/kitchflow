@@ -94,7 +94,7 @@ export function HaccpPage() {
     <div className="flex flex-col gap-5 pb-4">
       <header className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col">
-          <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('haccp.title')}</h1>
+          <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">{t('haccp.title')}</h1>
           <p className="text-sm text-muted">{t('haccp.subtitle')}</p>
         </div>
         <div className="-mr-2 flex items-center gap-1">
@@ -193,8 +193,8 @@ function EquipmentCard({
   return (
     <li
       className={cn(
-        'flex flex-col gap-3 rounded-lg border bg-surface px-4 py-3 shadow-xs',
-        alert || lastOut ? 'border-danger/50' : 'border-border',
+        'flex flex-col gap-3 rounded-xl bg-surface px-4 py-3 shadow-xs',
+        (alert || lastOut) && 'ring-1 ring-danger/40 ring-inset',
         !e.active && 'opacity-70',
       )}
     >
@@ -295,7 +295,7 @@ function PendingReviews({
     <section className="flex flex-col gap-1.5">
       <h2 className="px-1 text-sm font-semibold">{t('haccp.deviations')}</h2>
       <p className="px-1 text-sm text-muted">{t('haccp.deviationsBody')}</p>
-      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-danger/40 bg-surface shadow-xs">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs ring-1 ring-danger/40 ring-inset">
         {items.map(({ action, records }) => {
           const root = records.find((r) => r.id === action.record_id)
           const current = records.find((r) => !records.some((x) => x.corrects_id === r.id)) ?? root

@@ -5,7 +5,7 @@ import { telLink, whatsappNumber } from '@/features/purchasing/format'
 import type { Supplier } from './api'
 
 const btn =
-  'flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border border-border bg-surface px-2 text-xs font-semibold text-fg shadow-xs active:bg-sunken'
+  'flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-surface shadow-xs px-2 text-xs font-semibold text-fg shadow-xs active:bg-sunken'
 
 /** Big, thumb-sized contact shortcuts. Only real channels are shown. */
 export function ContactActions({

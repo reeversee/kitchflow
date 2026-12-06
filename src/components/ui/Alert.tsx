@@ -26,9 +26,9 @@ export function Alert({
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={cn('flex gap-3 rounded-md px-3.5 py-3 text-sm', box, className)}
+      className={cn('flex gap-3 rounded-lg px-4 py-3.5 text-sm', box, className)}
     >
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <Icon className="mt-px size-[1.125rem] shrink-0" aria-hidden />
       <div className="flex flex-col gap-0.5">
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className="text-fg/90">{children}</div>}

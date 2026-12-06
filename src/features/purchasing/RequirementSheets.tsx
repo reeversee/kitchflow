@@ -122,7 +122,7 @@ function AddForm({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('purchasing.addSearch')}
-            className="h-12 w-full rounded-lg border border-border-strong bg-surface pr-4 pl-11 text-base focus:border-primary focus:ring-3 focus:ring-primary/20 focus:outline-none"
+            className="h-12 w-full rounded-lg border border-border-strong bg-surface pr-4 pl-11 text-base focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none"
           />
         </label>
         <ul className="-mx-5 max-h-[50dvh] divide-y divide-border overflow-y-auto">

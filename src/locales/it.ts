@@ -4,7 +4,7 @@ import type { Messages } from './es'
 const it: Messages = {
   app: {
     name: 'KitchFlow',
-    tagline: 'Kitchen management, simplified.',
+    tagline: 'La tua cucina, in armonia.',
     loading: 'Caricamento…',
     retry: 'Riprova',
     back: 'Indietro',
@@ -13,6 +13,7 @@ const it: Messages = {
     saving: 'Salvataggio…',
     saved: 'Salvato',
     close: 'Chiudi',
+    clearSearch: 'Cancella ricerca',
     copy: 'Copia',
     copied: 'Copiato',
     share: 'Condividi',
@@ -66,7 +67,7 @@ const it: Messages = {
     cook: 'Cuoco',
   },
   auth: {
-    welcomeTitle: 'La cucina, organizzata.',
+    welcomeTitle: 'La tua cucina, in armonia.',
     welcomeBody:
       'Inventario, ordini, attività e sicurezza alimentare del tuo team in un unico posto. Funziona sul telefono, anche con connessione instabile.',
     haveInvitation: 'Ho un codice di invito',
@@ -170,6 +171,12 @@ const it: Messages = {
     shoppingListCount: '{{count}} da ordinare',
     ordersPending: '{{count}} ordini da ricevere',
     nothingToOrder: 'Niente da ordinare',
+    progressLabel: 'Avanzamento della giornata',
+    progressTitle: '{{done}} di {{total}} fatte',
+    progressAllDone: 'Tutto fatto per oggi',
+    progressLeft: 'Da fare: {{count}}',
+    progressLate: 'In ritardo: {{count}}',
+    quickActions: 'Azioni rapide',
   },
   team: {
     title: 'Team',
@@ -380,6 +387,8 @@ const it: Messages = {
     optionalItem: 'Facoltativo',
     doneBy: '{{name}} · {{time}}',
     pastLocked: 'Solo il capo cuoco può correggere i giorni precedenti.',
+    toDo: 'Da fare',
+    doneSection: 'Fatte',
     errors: {
       value_required: 'Indica un valore.',
       result_required: 'Indica se è corretto o no.',

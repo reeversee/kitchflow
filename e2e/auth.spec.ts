@@ -5,7 +5,7 @@ test('welcome → sign in → dashboard', async ({ page }) => {
   await mockSupabase(page, cook)
   await page.goto('/')
   await expect(page).toHaveURL(/\/welcome$/)
-  await expect(page.getByRole('heading', { name: 'La cocina, organizada.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tu cocina, en armonía.' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Iniciar sesión' }).click()
   await page.getByLabel('Correo electrónico').fill('cocinero@demo.test')
@@ -80,7 +80,7 @@ test('language switches to Italian', async ({ page }) => {
   await mockSupabase(page, cook)
   await page.goto('/welcome')
   await page.getByRole('button', { name: 'Italiano' }).click()
-  await expect(page.getByRole('heading', { name: 'La cucina, organizzata.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'La tua cucina, in armonia.' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
 })
 
@@ -96,12 +96,12 @@ test('Italian speakers start in Italian, with no Spanish shown first', async ({ 
     }).observe(document, { childList: true, subtree: true, characterData: true })
   })
   await page.goto('/welcome')
-  await expect(page.getByRole('heading', { name: 'La cucina, organizzata.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'La tua cucina, in armonia.' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
   const seen = await page.evaluate(
     () => (window as unknown as { seenHeadings: string[] }).seenHeadings,
   )
-  expect(seen).not.toContain('La cocina, organizada.')
+  expect(seen).not.toContain('Tu cocina, en armonía.')
 })
 
 test('statistics are for leads: a cook gets an honest restricted page', async ({ page }) => {

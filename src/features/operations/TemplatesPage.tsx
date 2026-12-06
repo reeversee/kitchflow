@@ -64,7 +64,7 @@ export function TemplatesPage() {
           body={cleaning ? t('cleaning.emptyBody') : t('checklists.emptyBody')}
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+        <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
           {list.map((tpl) => (
             <li key={tpl.id}>
               <Link

@@ -50,6 +50,7 @@ npm run test:e2e     # Playwright (builds with --mode e2e, mocked Supabase)
 ## Docs map
 `docs/ARCHITECTURE.md` · `docs/DATABASE.md` · `docs/PERMISSIONS.md` · `docs/SECURITY.md` ·
 `docs/DESIGN_SYSTEM.md` · `docs/TESTING.md` · `docs/DEPLOYMENT.md` · `docs/BACKUP.md` ·
+`docs/BRAND_GUIDELINES.md` · `docs/UI_UX_GUIDELINES.md` · `docs/ASSET_LICENSES.md` ·
 `docs/COSTS.md` · `docs/COMPATIBILITY.md` · `docs/DECISIONS.md` · `docs/ROADMAP.md` · `docs/MAINTENANCE.md` ·
 `docs/USER_GUIDE.md` · `docs/PRIVACY.md` · `AGENTS.md` (collaboration with Codex).
 

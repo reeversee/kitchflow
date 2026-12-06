@@ -114,7 +114,7 @@ export function EquipmentDetailPage() {
               <h3 className="px-1 text-xs font-semibold text-muted uppercase">
                 {formatLongDate(new Date(`${day}T12:00:00Z`), 'UTC')}
               </h3>
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+              <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
                 {list.map((r) => {
                   const superseded = correctedBy.has(r.id)
                   const action =

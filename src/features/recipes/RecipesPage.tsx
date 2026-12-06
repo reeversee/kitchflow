@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { BookOpen, ChevronRight, Plus, Search, Star } from 'lucide-react'
-import { Alert, Badge, Chip, EmptyState, Input, ListSkeleton } from '@/components/ui'
+import { Alert, Badge, Chip, EmptyState, ListSkeleton, SearchInput } from '@/components/ui'
 import { useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { fold } from '@/lib/text'
 import { useRecipeFavorites, type RecipeSummary } from './api'
@@ -50,7 +50,7 @@ export function RecipesPage() {
   return (
     <div className="flex flex-col gap-4 pb-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('recipes.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">{t('recipes.title')}</h1>
         {lead && (
           <Link
             to="/recipes/new"
@@ -74,19 +74,12 @@ export function RecipesPage() {
         />
       ) : (
         <>
-          <div className="relative">
-            <Input
-              type="search"
-              aria-label={t('recipes.search')}
-              placeholder={t('recipes.search')}
-              value={search}
-              className="pl-11"
-              onChange={(e) => setParam('q', e.target.value || null)}
-            />
-            <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted">
-              <Search className="size-5" aria-hidden />
-            </span>
-          </div>
+          <SearchInput
+            label={t('recipes.search')}
+            placeholder={t('recipes.search')}
+            value={search}
+            onChange={(v) => setParam('q', v || null)}
+          />
 
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             <Chip
@@ -132,7 +125,7 @@ export function RecipesPage() {
           {visible.length === 0 ? (
             <EmptyState icon={<Search />} title={t('recipes.noMatch')} />
           ) : (
-            <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+            <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
               {visible.map((r) => (
                 <RecipeRow
                   key={r.id}

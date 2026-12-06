@@ -10,6 +10,8 @@ import { isOverdue, runProgress } from './RunsBoard'
 
 export interface ModuleSummary {
   total: number
+  /** Finished today (only for countable work: runs, prep, temperature checks). */
+  done: number
   pending: number
   overdue: number
   /** Items waiting for a lead's review (temperature deviations). */
@@ -49,6 +51,7 @@ export function useTodaySummary() {
     )
     return {
       total: list.length,
+      done: list.filter((r) => r.status === 'completed').length,
       pending: list.filter((r) => r.status === 'open').length,
       overdue: list.filter((r) => isOverdue(r)).length,
       loading: opsLoading,
@@ -62,6 +65,8 @@ export function useTodaySummary() {
     .flatMap((e) => computeSlots(e, records.data ?? [], now, timezone))
   const haccp: ModuleSummary = {
     total: slots.length,
+    // Upcoming checks are neither pending nor done: only a recorded reading counts as done.
+    done: slots.filter((s) => s.state === 'done').length,
     pending: slots.filter((s) => s.state === 'due' || s.state === 'late' || s.state === 'missed')
       .length,
     overdue: slots.filter((s) => s.state === 'late' || s.state === 'missed').length,
@@ -77,6 +82,7 @@ export function useTodaySummary() {
   const lotStates = (lots.data ?? []).map((l) => expiryState(l, today).state)
   const expiry: ModuleSummary = {
     total: lotStates.length,
+    done: 0,
     pending: lotStates.filter((s) => s !== 'ok').length,
     overdue: lotStates.filter((s) => s === 'expired').length,
     loading: lots.isLoading,
@@ -89,6 +95,7 @@ export function useTodaySummary() {
     cleaning: summarize(true),
     mise_en_place: {
       total: activePrep.length,
+      done: activePrep.filter((p) => p.status === 'done').length,
       pending: activePrep.filter((p) => p.status !== 'done').length,
       overdue: activePrep.filter((p) => p.status === 'blocked').length,
       loading: opsLoading,

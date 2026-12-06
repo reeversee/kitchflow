@@ -18,7 +18,7 @@ export function applyTheme(pref: ThemePreference): void {
   root.dataset.theme = dark ? 'dark' : 'light'
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', dark ? '#101014' : '#F8F9FC')
+    ?.setAttribute('content', dark ? '#141416' : '#F5F5F7')
 }
 
 export function setThemePreference(pref: ThemePreference): void {

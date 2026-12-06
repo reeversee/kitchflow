@@ -28,7 +28,7 @@ export const QuantityInput = forwardRef<HTMLInputElement, QuantityInputProps>(
     ref,
   ) {
     const btn =
-      'flex size-14 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface text-fg shadow-xs active:bg-sunken disabled:opacity-40'
+      'flex size-14 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-fg transition-[scale,background-color] duration-150 hover:bg-sunken active:scale-95 disabled:opacity-40'
     return (
       <div className={cn('flex items-center gap-2', className)}>
         <button
@@ -48,7 +48,7 @@ export const QuantityInput = forwardRef<HTMLInputElement, QuantityInputProps>(
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onFocus={(e) => e.target.select()}
-            className="h-14 w-full rounded-lg border border-border-strong bg-surface pr-16 pl-4 text-center text-2xl font-semibold text-fg tabular-nums shadow-xs focus:border-primary focus:ring-3 focus:ring-primary/20 focus:outline-none aria-[invalid=true]:border-danger"
+            className="h-14 w-full rounded-lg border border-border-strong bg-surface pr-16 pl-4 text-center text-2xl font-semibold text-fg tabular-nums focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none aria-[invalid=true]:border-danger"
             {...rest}
           />
           <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-base font-medium text-muted">

@@ -1,14 +1,14 @@
-import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, DatabaseBackup, Settings, UserRound, Users } from 'lucide-react'
+import { DatabaseBackup, Settings, UserRound, Users } from 'lucide-react'
 import { NAV_GROUP_ORDER, TASK_MODULES, visibleModules, type ModuleDef } from '@/app/modules'
-import { Badge, PageHeader, Section } from '@/components/ui'
+import { Badge, ListRow, ModuleIcon, PageHeader, Section, type ModuleTone } from '@/components/ui'
 import { summaryAlert, summaryLine, useTodaySummary } from '@/features/operations/summary'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
 
 function HubRow({
   to,
-  icon: Icon,
+  icon,
+  tone = 'neutral',
   label,
   planned,
   detail,
@@ -16,6 +16,7 @@ function HubRow({
 }: {
   to: string
   icon: ModuleDef['icon']
+  tone?: ModuleTone
   label: string
   planned?: boolean
   detail?: string | null
@@ -23,22 +24,14 @@ function HubRow({
 }) {
   const { t } = useTranslation()
   return (
-    <Link
+    <ListRow
       to={to}
-      className="flex min-h-14 items-center gap-3.5 px-4 transition-colors hover:bg-surface-2"
-    >
-      <Icon className="size-5 text-muted" aria-hidden />
-      <span className="flex min-w-0 flex-1 flex-col py-2">
-        <span className="font-medium text-fg">{label}</span>
-        {detail && (
-          <span className={alert ? 'text-sm font-medium text-danger' : 'text-sm text-muted'}>
-            {detail}
-          </span>
-        )}
-      </span>
-      {planned && <Badge>{t('app.comingSoon')}</Badge>}
-      <ChevronRight className="size-5 text-subtle" aria-hidden />
-    </Link>
+      leading={<ModuleIcon icon={icon} tone={tone} />}
+      title={label}
+      detail={detail}
+      detailTone={alert ? 'danger' : 'muted'}
+      trailing={planned ? <Badge>{t('app.comingSoon')}</Badge> : undefined}
+    />
   )
 }
 
@@ -67,6 +60,7 @@ export function TasksHubPage() {
             key={x.key}
             to={x.path}
             icon={x.icon}
+            tone={x.tone}
             label={t(`nav.${x.key}`)}
             planned={x.status === 'planned'}
             detail={detailOf(x.key)}
@@ -98,6 +92,7 @@ export function MorePage() {
                 key={x.key}
                 to={x.path}
                 icon={x.icon}
+                tone={x.tone}
                 label={t(`nav.${x.key}`)}
                 planned={x.status === 'planned'}
               />

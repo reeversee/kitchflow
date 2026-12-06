@@ -8,6 +8,7 @@ import { Isotype } from '@/components/ui'
 import { useUnreadCount } from '@/features/notifications/api'
 import { UnreadBadge } from '@/features/notifications/NotificationBell'
 import { cn } from '@/lib/cn'
+import { ModuleIcon, type ModuleTone } from '@/components/ui/ModuleIcon'
 import { Avatar } from './Avatar'
 import { RestaurantSwitcher } from './RestaurantSwitcher'
 
@@ -24,6 +25,7 @@ function readCollapsed(): boolean {
 function NavItem({
   to,
   icon: Icon,
+  tone = 'neutral',
   label,
   collapsed,
   planned,
@@ -33,6 +35,7 @@ function NavItem({
 }: {
   to: string
   icon: ModuleDef['icon']
+  tone?: ModuleTone
   label: string
   collapsed: boolean
   planned?: boolean
@@ -48,16 +51,16 @@ function NavItem({
       title={collapsed ? (badgeLabel ?? label) : planned ? plannedLabel : undefined}
       className={({ isActive }) =>
         cn(
-          'group flex h-9 items-center gap-3 rounded-md px-2.5 text-sm font-medium transition-colors duration-150',
+          'group flex h-10 items-center gap-3 rounded-[0.625rem] px-1.5 text-sm transition-colors duration-150',
           isActive
-            ? 'bg-primary-soft text-primary-soft-fg'
-            : 'text-muted hover:bg-sunken hover:text-fg',
+            ? 'bg-raised font-semibold text-fg shadow-xs'
+            : 'font-medium text-muted hover:bg-sunken hover:text-fg',
           collapsed && 'justify-center px-0',
         )
       }
     >
       <span className="relative shrink-0">
-        <Icon className="size-[1.125rem]" aria-hidden />
+        <ModuleIcon icon={Icon} tone={tone} size="xs" />
         {collapsed && badge > 0 && (
           <span
             aria-hidden
@@ -118,6 +121,7 @@ export function Sidebar() {
         <NavItem
           to="/notifications"
           icon={Bell}
+          tone="pink"
           label={t('nav.notifications')}
           collapsed={collapsed}
           badge={unread}
@@ -138,6 +142,7 @@ export function Sidebar() {
                   key={m.key}
                   to={m.path}
                   icon={m.icon}
+                  tone={m.tone}
                   label={t(`nav.${m.key}`)}
                   collapsed={collapsed}
                   planned={m.status === 'planned'}

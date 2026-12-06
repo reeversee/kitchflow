@@ -54,13 +54,16 @@ export function IncidentsPage() {
   return (
     <div className="flex flex-col gap-4 pb-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('incidents.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">
+          {t('incidents.title')}
+        </h1>
         <Link
           to="/incidents/new"
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary-soft px-4 font-semibold text-primary-soft-fg"
+          className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-soft font-semibold whitespace-nowrap text-primary-soft-fg sm:px-4"
         >
-          <Plus className="size-[1.125rem]" aria-hidden />
-          {t('incidents.new')}
+          <Plus className="size-5 sm:size-[1.125rem]" aria-hidden />
+          {/* Icon-only on phones so the title keeps one line; the name stays for screen readers. */}
+          <span className="sr-only sm:not-sr-only">{t('incidents.new')}</span>
         </Link>
       </header>
       <SegmentedControl
@@ -120,8 +123,8 @@ function IncidentRow({
       <Link
         to={`/incidents/${i.id}`}
         className={cn(
-          'flex min-h-20 flex-col gap-1.5 rounded-lg border bg-surface px-4 py-3 shadow-xs active:bg-surface-2',
-          urgent ? 'border-danger/50' : 'border-border',
+          'flex min-h-20 flex-col gap-1.5 rounded-xl bg-surface px-4 py-3 shadow-xs active:bg-surface-2',
+          urgent && 'ring-1 ring-danger/40 ring-inset',
         )}
       >
         <span className="flex items-start justify-between gap-3">

@@ -14,7 +14,7 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-50 mx-auto flex max-w-md animate-toast-in items-center gap-3 rounded-lg border border-border bg-surface p-3 pl-4 shadow-lg lg:bottom-6"
+      className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-50 mx-auto flex max-w-md animate-toast-in items-center gap-3 rounded-xl bg-surface p-3 pl-4 shadow-lg shadow-xs lg:bottom-6"
     >
       <RefreshCw className="size-5 shrink-0 text-accent" aria-hidden />
       <p className="flex-1 text-sm font-medium">

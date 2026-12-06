@@ -7,11 +7,11 @@ const root = new URL('../', import.meta.url)
 const read = (p) => readFile(new URL(p, root), 'utf8')
 
 const jobs = [
-  { svg: 'src/assets/brand/isotype.svg', out: 'public/icons/icon-192.png', size: 192 },
-  { svg: 'src/assets/brand/isotype.svg', out: 'public/icons/icon-512.png', size: 512 },
+  { svg: 'public/assets/brand/isotype.svg', out: 'public/icons/icon-192.png', size: 192 },
+  { svg: 'public/assets/brand/isotype.svg', out: 'public/icons/icon-512.png', size: 512 },
   { svg: 'scripts/icon-maskable.svg', out: 'public/icons/icon-maskable-512.png', size: 512 },
   { svg: 'scripts/icon-apple.svg', out: 'public/apple-touch-icon.png', size: 180 },
-  { svg: 'src/assets/brand/isotype.svg', out: 'public/icons/favicon-32.png', size: 32 },
+  { svg: 'public/assets/brand/isotype.svg', out: 'public/icons/favicon-32.png', size: 32 },
 ]
 
 await mkdir(new URL('public/icons/', root), { recursive: true })

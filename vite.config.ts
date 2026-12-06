@@ -83,8 +83,8 @@ export default defineConfig(({ mode }) => ({
         scope: '/',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#101014',
-        theme_color: '#101014',
+        background_color: '#F5F5F7',
+        theme_color: '#F5F5F7',
         categories: ['productivity', 'business', 'food'],
         // Opening the app again focuses the window already open (keeping whatever was on
         // screen, e.g. a half-filled form) instead of starting another.

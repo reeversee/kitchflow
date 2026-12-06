@@ -17,7 +17,7 @@ export function UnreadBadge({ count, className }: { count: number; className?: s
     <span
       aria-hidden
       className={cn(
-        'inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-bold text-white tabular-nums',
+        'inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-bold text-on-state tabular-nums',
         className,
       )}
     >

@@ -5,7 +5,7 @@
 const es = {
   app: {
     name: 'KitchFlow',
-    tagline: 'Kitchen management, simplified.',
+    tagline: 'Tu cocina, en armonía.',
     loading: 'Cargando…',
     retry: 'Reintentar',
     back: 'Volver',
@@ -14,6 +14,7 @@ const es = {
     saving: 'Guardando…',
     saved: 'Guardado',
     close: 'Cerrar',
+    clearSearch: 'Borrar búsqueda',
     copy: 'Copiar',
     copied: 'Copiado',
     share: 'Compartir',
@@ -67,7 +68,7 @@ const es = {
     cook: 'Cocinero',
   },
   auth: {
-    welcomeTitle: 'La cocina, organizada.',
+    welcomeTitle: 'Tu cocina, en armonía.',
     welcomeBody:
       'Inventario, pedidos, tareas y seguridad alimentaria de tu equipo en un solo sitio. Funciona en el móvil, también con mala conexión.',
     haveInvitation: 'Tengo un código de invitación',
@@ -171,6 +172,12 @@ const es = {
     shoppingListCount: '{{count}} por pedir',
     ordersPending: '{{count}} pedidos por recibir',
     nothingToOrder: 'Nada pendiente de pedir',
+    progressLabel: 'Progreso del día',
+    progressTitle: '{{done}} de {{total}} hechas',
+    progressAllDone: 'Todo hecho por hoy',
+    progressLeft: 'Pendientes: {{count}}',
+    progressLate: 'Con retraso: {{count}}',
+    quickActions: 'Acciones rápidas',
   },
   team: {
     title: 'Equipo',
@@ -381,6 +388,8 @@ const es = {
     optionalItem: 'Opcional',
     doneBy: '{{name}} · {{time}}',
     pastLocked: 'Solo el jefe de cocina puede corregir días anteriores.',
+    toDo: 'Por hacer',
+    doneSection: 'Hechas',
     errors: {
       value_required: 'Indica un valor.',
       result_required: 'Indica si es correcto o incorrecto.',

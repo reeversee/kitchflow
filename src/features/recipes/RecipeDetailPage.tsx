@@ -212,7 +212,7 @@ function RecipeView({
 
       <section
         aria-labelledby="servings-label"
-        className="rounded-lg border border-border bg-surface px-4 py-3 shadow-xs"
+        className="rounded-xl bg-surface px-4 py-3 shadow-xs"
       >
         <div className="flex items-center justify-between gap-3">
           <label id="servings-label" htmlFor="servings" className="font-semibold">
@@ -468,7 +468,7 @@ function AllergenPanel({
           {t('recipes.allergens.changed', { list: changed.map(name).join(', ') })}
         </Alert>
       )}
-      <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface px-4 py-3 shadow-xs">
+      <div className="flex flex-col gap-2 rounded-xl bg-surface px-4 py-3 shadow-xs">
         {!reviewed && (
           <p className="text-sm font-semibold text-muted">{t('recipes.allergens.suggestion')}</p>
         )}
@@ -521,7 +521,7 @@ function Versions({ recipe, shown }: { recipe: RecipeSummary; shown: string }) {
   if (recipe.current_version <= 1) return null
   return (
     <details
-      className="rounded-lg border border-border bg-surface shadow-xs print:hidden"
+      className="rounded-xl bg-surface shadow-xs print:hidden"
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">

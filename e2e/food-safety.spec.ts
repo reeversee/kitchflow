@@ -149,7 +149,8 @@ test.describe('incidents', () => {
     const { foodSafety: fs } = await mockSupabase(page, cook, { signedIn: true })
     await page.goto('/')
     await expect(page.getByRole('link', { name: /Urgentes: 1/ })).toBeVisible()
-    await page.getByRole('link', { name: 'Comunicar incidencia' }).click()
+    // Reachable from the quick actions and from the incidents card: both go to the same form.
+    await page.getByRole('link', { name: 'Comunicar incidencia' }).first().click()
     await page.getByLabel('¿Qué pasa?').fill('Falta nata para el servicio')
     await page.getByRole('button', { name: 'Falta de producto' }).click()
     await page.getByRole('button', { name: 'Alta', exact: true }).click()

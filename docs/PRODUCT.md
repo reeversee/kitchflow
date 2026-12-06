@@ -56,11 +56,12 @@ y datos portables bajo control del restaurante.
 
 ## Brand Commitments
 
-- Nombre de trabajo **KitchFlow**; eslogan "Kitchen management, simplified."
-- Identidad fucsia (#E91E63), premium, minimalista, profesional, rápida. Referencias de calidad:
-  Linear, Notion, Stripe Dashboard (sin copiar).
-- Logotipo: monograma K con la pata inferior como curva de flujo; SVG como formato principal.
-- Tipografía Inter, alojada localmente.
+- Nombre **KitchFlow**; dirección visual **Soft Flow**; eslogan «Tu cocina, en armonía.»
+  (it: «La tua cucina, in armonia.»). Rediseño aprobado por el propietario el 2026-12-06.
+- Rosa de marca #C83B79 (oscuro #E77EAC), calma, superficies suaves sin bordes, tinte por módulo;
+  sin neón, degradados ni glassmorphism. Detalle en `docs/BRAND_GUIDELINES.md`.
+- Logotipo: K de trazo redondeado con la pata inferior como curva de flujo; SVG como formato principal.
+- Tipografía Inter local; iconos Lucide; categorías con Fluent Emoji plano (MIT).
 
 ## Evidence on Hand
 

@@ -60,7 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={t.id}
               role={t.tone === 'error' ? 'alert' : 'status'}
-              className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-lg bg-fg px-4 py-3 text-sm text-bg shadow-lg"
+              className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-xl bg-surface px-4 py-3.5 text-[0.9375rem] font-medium text-fg shadow-lg ring-1 ring-border"
             >
               <Icon
                 className={cn(
@@ -74,7 +74,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               {t.action && (
                 <button
                   type="button"
-                  className="-my-2 -mr-2 min-h-11 rounded-md px-3 font-semibold text-primary-soft underline underline-offset-2 hover:bg-bg/10"
+                  className="-my-2 -mr-2 min-h-11 rounded-full px-3.5 font-semibold text-accent hover:bg-primary-soft"
                   onClick={() => {
                     t.action?.onClick()
                     dismiss(t.id)

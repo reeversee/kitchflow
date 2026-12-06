@@ -50,7 +50,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('nav.mainNavigation')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-safe backdrop-blur-md lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/90 pb-safe backdrop-blur-xl lg:hidden print:hidden"
     >
       <ul className="mx-auto flex max-w-lg">
         {tabs.map((tab) => {
@@ -61,17 +61,13 @@ export function BottomNav() {
               <NavLink
                 to={tab.to}
                 aria-current={active ? 'page' : undefined}
-                className="flex h-16 flex-col items-center justify-center gap-1 text-2xs font-semibold"
+                className={cn(
+                  'flex h-[3.75rem] flex-col items-center justify-center gap-1 text-2xs transition-colors duration-150',
+                  active ? 'font-semibold text-accent' : 'font-medium text-muted hover:text-fg',
+                )}
               >
-                <span
-                  className={cn(
-                    'flex h-7 w-14 items-center justify-center rounded-full transition-colors duration-200',
-                    active ? 'bg-primary-soft text-primary-soft-fg' : 'text-muted',
-                  )}
-                >
-                  <Icon className="size-[1.375rem]" strokeWidth={active ? 2.25 : 1.9} aria-hidden />
-                </span>
-                <span className={active ? 'text-fg' : 'text-muted'}>{tab.label}</span>
+                <Icon className="size-6" strokeWidth={active ? 2.3 : 1.8} aria-hidden />
+                <span>{tab.label}</span>
               </NavLink>
             </li>
           )

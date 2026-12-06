@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Search, Wheat, X } from 'lucide-react'
-import { Alert, Badge, EmptyState, ListSkeleton, Select } from '@/components/ui'
+import { ChevronRight, Wheat } from 'lucide-react'
+import { Alert, Badge, EmptyState, ListSkeleton, SearchInput, Select } from '@/components/ui'
 import { useProducts } from '@/features/inventory/hooks'
 import { fold } from '@/lib/text'
 import {
@@ -40,34 +40,14 @@ export function AllergensPage() {
 
   return (
     <div className="flex flex-col gap-4 pb-4">
-      <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('allergens.title')}</h1>
+      <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">{t('allergens.title')}</h1>
       <div className="flex flex-col gap-3">
-        <label className="relative block">
-          <span className="sr-only">{t('allergens.search')}</span>
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setParam('q', e.target.value)}
-            placeholder={t('allergens.search')}
-            enterKeyHint="search"
-            autoComplete="off"
-            className="h-12 w-full rounded-lg border border-border-strong bg-surface pr-11 pl-11 text-base shadow-xs placeholder:text-subtle focus:border-primary focus:ring-3 focus:ring-primary/20 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setParam('q', null)}
-              aria-label={t('app.close')}
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted"
-            >
-              <X className="size-5" aria-hidden />
-            </button>
-          )}
-        </label>
+        <SearchInput
+          label={t('allergens.search')}
+          value={query}
+          onChange={(v) => setParam('q', v || null)}
+          placeholder={t('allergens.search')}
+        />
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">{t('allergens.filter')}</span>
           <Select value={allergen ?? ''} onChange={(e) => setParam('a', e.target.value || null)}>
@@ -133,7 +113,7 @@ function ProductList({
   profiles: Map<string, AllergenProfile> | undefined
 }) {
   return (
-    <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+    <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
       {items.map((p) => (
         <ProductRow key={p.id} id={p.id} name={p.name} profile={profiles?.get(p.id)} />
       ))}

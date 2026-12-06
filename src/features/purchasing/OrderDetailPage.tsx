@@ -98,7 +98,7 @@ export function OrderDetailPage() {
           <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-balance">
+          <h1 className="text-3xl font-bold tracking-[-0.025em] text-balance lg:text-4xl">
             {supplier?.name ?? t('purchasing.noSupplier')}
           </h1>
           <OrderStatusBadge status={order.status} />
@@ -286,7 +286,7 @@ function ReceiveForm({ order, onDone }: { order: Order; onDone: () => void }) {
           const unit = maps.units.get(i.unit_id)
           const v = values[i.id]!
           return (
-            <li key={i.id} className="flex flex-col gap-2 rounded-lg border border-border p-3">
+            <li key={i.id} className="flex flex-col gap-2 rounded-xl bg-surface-2 p-3.5">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="truncate font-semibold">{p?.name ?? '—'}</span>
                 <span className="shrink-0 text-sm text-muted tabular-nums">

@@ -69,8 +69,8 @@ export function RunsBoard({ mode }: { mode: BoardMode }) {
         <Link
           to={`${base}/run/${r.id}`}
           className={cn(
-            'flex min-h-20 flex-col gap-2 rounded-lg border bg-surface px-4 py-3 shadow-xs active:bg-surface-2',
-            overdue ? 'border-danger/50' : 'border-border',
+            'flex min-h-20 flex-col gap-2.5 rounded-xl bg-surface px-4 py-3.5 shadow-xs transition-colors duration-150 hover:bg-surface-2/60 active:bg-surface-2',
+            overdue && 'ring-1 ring-danger/40 ring-inset',
           )}
         >
           <div className="flex items-start justify-between gap-3">
@@ -102,9 +102,9 @@ export function RunsBoard({ mode }: { mode: BoardMode }) {
             )}
           </div>
           {r.status === 'open' && p.total > 0 && (
-            <div className="h-1.5 overflow-hidden rounded-full bg-sunken" aria-hidden>
+            <div className="h-1.5 overflow-hidden rounded-full bg-border" aria-hidden>
               <div
-                className="h-full rounded-full bg-primary"
+                className={cn('h-full rounded-full', overdue ? 'bg-danger' : 'bg-primary')}
                 style={{ width: `${(p.done / p.total) * 100}%` }}
               />
             </div>
@@ -117,7 +117,7 @@ export function RunsBoard({ mode }: { mode: BoardMode }) {
   return (
     <div className="flex flex-col gap-5 pb-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">
           {cleaning ? t('cleaning.title') : t('checklists.title')}
         </h1>
         {lead && (
@@ -162,20 +162,29 @@ export function RunsBoard({ mode }: { mode: BoardMode }) {
       ) : (
         <>
           {open.length === 0 && (
-            <div className="flex items-center gap-3 rounded-lg bg-success-soft px-4 py-3 font-semibold text-success">
+            <div className="flex items-center gap-3 rounded-xl bg-success-soft px-4 py-3.5 font-semibold text-success">
               <ClipboardCheck className="size-5" aria-hidden />
               {t('checklists.allDone')}
             </div>
           )}
           {open.length > 0 && <ul className="flex flex-col gap-2.5">{open.map(card)}</ul>}
-          {finished.length > 0 && <ul className="flex flex-col gap-2.5">{finished.map(card)}</ul>}
+          {finished.length > 0 && (
+            <section className="flex flex-col gap-2">
+              {open.length > 0 && (
+                <h2 className="px-1 text-sm font-semibold text-muted">
+                  {t('operations.doneSection')}
+                </h2>
+              )}
+              <ul className="flex flex-col gap-2.5">{finished.map(card)}</ul>
+            </section>
+          )}
         </>
       )}
 
       {cleaning && notToday.length > 0 && (
         <section className="flex flex-col gap-1.5">
           <h2 className="px-1 text-sm font-semibold">{t('checklists.templates')}</h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
             {notToday.map((tpl) => {
               const lastAt = last.data?.get(tpl.id)
               return (

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { Check } from 'lucide-react'
 import { cn } from '@/lib/cn'
 
 interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,18 +15,21 @@ export function Chip({ selected, count, icon, className, children, ...rest }: Ch
       type="button"
       aria-pressed={selected}
       className={cn(
-        'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-150',
+        'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm whitespace-nowrap transition-colors duration-150',
+        // Selected: brand tint + check mark + heavier label (never colour alone).
         selected
-          ? 'border-fg bg-fg text-bg'
-          : 'border-border-strong bg-surface text-fg hover:bg-surface-2',
+          ? 'bg-primary-soft font-semibold text-primary-soft-fg'
+          : 'bg-surface font-medium text-fg shadow-xs hover:bg-surface-2',
         className,
       )}
       {...rest}
     >
-      {icon}
+      {selected ? <Check className="size-4" strokeWidth={2.5} aria-hidden /> : icon}
       {children}
       {count !== undefined && (
-        <span className={cn('tabular-nums', selected ? 'text-bg/70' : 'text-muted')}>{count}</span>
+        <span className={cn('tabular-nums', selected ? 'text-primary-soft-fg' : 'text-muted')}>
+          {count}
+        </span>
       )}
     </button>
   )

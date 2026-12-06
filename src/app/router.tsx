@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { createElement, lazy } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { RouteErrorPage } from '@/components/system/RouteErrorPage'
 import { NotFoundPage } from '@/components/system/NotFoundPage'
@@ -218,6 +218,24 @@ export const router = createBrowserRouter([
           { path: 'reset-password', element: s(<ResetPasswordPage />) },
         ],
       },
+      // Internal design-system reference: development builds only (the branch is removed from
+      // production bundles because import.meta.env.DEV is replaced with false at build time).
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'dev/design',
+              element: s(
+                createElement(
+                  lazy(() =>
+                    import('@/features/dev/DesignSystemPage').then((m) => ({
+                      default: m.DesignSystemPage,
+                    })),
+                  ),
+                ),
+              ),
+            },
+          ]
+        : []),
       {
         path: '/',
         element: <ProtectedApp />,

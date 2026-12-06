@@ -85,7 +85,9 @@ export function SupplierDetailPage() {
             />
           )}
         </div>
-        <h1 className="text-2xl font-bold tracking-[-0.02em] text-balance">{s.name}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] text-balance lg:text-4xl">
+          {s.name}
+        </h1>
       </header>
 
       <ContactActions supplier={s} />

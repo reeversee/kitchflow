@@ -220,7 +220,7 @@ function EquipmentForm({ existing }: { existing: Equipment | undefined }) {
         </div>
       </fieldset>
 
-      <div className="rounded-lg border border-border bg-surface px-4">
+      <div className="rounded-xl bg-surface px-4 shadow-xs">
         <Switch
           label={t('haccp.active')}
           description={t('haccp.activeHint')}

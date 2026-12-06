@@ -60,7 +60,9 @@ export function ShiftTemplatesPage() {
         >
           <ArrowLeft className="size-5" aria-hidden />
         </Link>
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('schedules.templates.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">
+          {t('schedules.templates.title')}
+        </h1>
       </header>
 
       {templates.isLoading ? (

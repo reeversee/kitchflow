@@ -92,7 +92,7 @@ export function WastePage() {
   return (
     <div className="flex flex-col gap-5 pb-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('waste.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">{t('waste.title')}</h1>
         <div className="flex items-center gap-1">
           {can('waste.manage') && (
             <Link
@@ -134,7 +134,7 @@ export function WastePage() {
         <EmptyState icon={<Trash2 />} title={t('waste.empty')} body={t('waste.emptyBody')} />
       ) : (
         <>
-          <div className="rounded-lg border border-border bg-surface px-4 py-3 shadow-xs">
+          <div className="rounded-xl bg-surface px-4 py-3 shadow-xs">
             <p className="text-sm text-muted">{t('waste.records', { count: counted.length })}</p>
             <p className="text-xl font-bold tabular-nums">
               {formatAmounts(totals(counted, unitInfo)) || '—'}
@@ -345,7 +345,7 @@ function RecordDetail({
           })}
         </Alert>
       )}
-      <dl className="divide-y divide-border rounded-lg border border-border">
+      <dl className="divide-y divide-border rounded-xl bg-surface-2">
         {rows.map(([label, value]) => (
           <div key={label} className="flex min-h-12 items-start justify-between gap-4 px-4 py-3">
             <dt className="text-muted">{label}</dt>

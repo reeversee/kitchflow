@@ -118,7 +118,9 @@ export function IncidentFormPage() {
               onClick={() => setCategory(c)}
               className={cn(
                 'min-h-12 rounded-md border px-3 text-left text-sm font-semibold',
-                category === c ? 'border-fg bg-fg text-bg' : 'border-border-strong bg-surface',
+                category === c
+                  ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
+                  : 'border-border-strong bg-surface',
               )}
             >
               {t(`incidents.categories.${c}`)}
@@ -141,7 +143,7 @@ export function IncidentFormPage() {
                 priority === p
                   ? p === 'urgent'
                     ? 'border-2 border-danger bg-danger-soft text-danger'
-                    : 'border-fg bg-fg text-bg'
+                    : 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
                   : 'border-border-strong bg-surface',
               )}
             >

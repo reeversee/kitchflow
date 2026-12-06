@@ -215,7 +215,9 @@ function SupplierForm({ supplier }: { supplier: Supplier | null }) {
                 onClick={() => setDays((cur) => (on ? cur.filter((x) => x !== d) : [...cur, d]))}
                 className={cn(
                   'flex h-12 items-center justify-center rounded-md border text-sm font-semibold capitalize',
-                  on ? 'border-fg bg-fg text-bg' : 'border-border-strong bg-surface text-fg',
+                  on
+                    ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
+                    : 'border-border-strong bg-surface text-fg',
                 )}
               >
                 {t(`weekdays.d${d as 1 | 2 | 3 | 4 | 5 | 6 | 7}`)}

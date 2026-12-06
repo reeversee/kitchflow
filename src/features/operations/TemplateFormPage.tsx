@@ -256,7 +256,9 @@ function TemplateForm({
                   }
                   className={cn(
                     'h-12 rounded-md border text-sm font-semibold capitalize',
-                    on ? 'border-fg bg-fg text-bg' : 'border-border-strong bg-surface',
+                    on
+                      ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
+                      : 'border-border-strong bg-surface',
                   )}
                 >
                   {t(`weekdays.d${d as 1 | 2 | 3 | 4 | 5 | 6 | 7}`)}
@@ -315,10 +317,7 @@ function TemplateForm({
         <h2 className="text-sm font-semibold">{t('templateForm.items')}</h2>
         <ol className="flex flex-col gap-2">
           {items.map((it, index) => (
-            <li
-              key={it.key}
-              className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3"
-            >
+            <li key={it.key} className="flex flex-col gap-2 rounded-xl bg-surface p-3 shadow-xs">
               <div className="flex items-center gap-1">
                 <span className="w-6 shrink-0 text-center text-sm font-semibold text-muted tabular-nums">
                   {index + 1}
@@ -416,7 +415,7 @@ function TemplateForm({
         </Button>
       </section>
 
-      <div className="rounded-lg border border-border bg-surface px-4">
+      <div className="rounded-xl bg-surface px-4 shadow-xs">
         <Switch
           label={active ? t('templateForm.active') : t('templateForm.paused')}
           checked={active}

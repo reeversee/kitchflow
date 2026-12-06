@@ -8,7 +8,7 @@
       name="description"
       content="Gestión de cocina profesional: inventario, pedidos, tareas y APPCC."
     />
-    <meta name="theme-color" content="#F8F9FC" />
+    <meta name="theme-color" content="#F5F5F7" />
     <meta name="color-scheme" content="light dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -20,15 +20,14 @@
     <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="/theme-boot.js"></script>
     <style>
       /* Boot screen: painted before JS, matches the in-app loader (no flash). */
       html {
-        background: #f8f9fc;
+        background: #f5f5f7;
       }
-      @media (prefers-color-scheme: dark) {
-        html {
-          background: #101014;
-        }
+      html[data-theme='dark'] {
+        background: #141416;
       }
       #boot {
         position: fixed;
@@ -37,13 +36,19 @@
         place-items: center;
       }
       #boot svg {
-        width: 48px;
-        height: 48px;
-        animation: kfpulse 1.4s ease-in-out infinite;
+        width: 56px;
+        height: 56px;
+        animation: kfbreathe 1.6s ease-in-out infinite;
       }
-      @keyframes kfpulse {
+      @keyframes kfbreathe {
         50% {
-          opacity: 0.55;
+          opacity: 0.6;
+          transform: scale(0.96);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot svg {
+          animation: none;
         }
       }
       #root:not(:empty) + #boot {
@@ -55,17 +60,16 @@
     <div id="root"></div>
     <div id="boot" aria-hidden="true">
       <svg viewBox="0 0 64 64">
-        <rect width="64" height="64" rx="16" fill="#E91E63" />
+        <rect width="64" height="64" rx="18" fill="#C83B79" />
         <g
           fill="none"
           stroke="#fff"
-          stroke-width="7.5"
+          stroke-width="6.5"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <path d="M21 15.5v33" />
-          <path d="M43 15.5 27 32" />
-          <path d="M27 32c9 0 10.5 16.5 19.5 16.5" />
+          <path d="M21.5 17v30" />
+          <path d="M43.5 17C34 24 30 28.5 30 32s4 8 13.5 15" />
         </g>
       </svg>
     </div>

@@ -215,7 +215,9 @@ export function ProductDetailPage() {
           </div>
         </div>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-balance">{p.name}</h1>
+          <h1 className="text-3xl font-bold tracking-[-0.025em] text-balance lg:text-4xl">
+            {p.name}
+          </h1>
           <p className="text-sm text-muted">
             {[
               p.category_id ? maps.categories.get(p.category_id)?.name : null,
@@ -259,7 +261,7 @@ export function ProductDetailPage() {
                   className={cn(
                     'flex min-h-12 items-center justify-center rounded-md border px-1 text-center text-sm leading-tight font-semibold text-balance active:scale-[0.98]',
                     p.quick_status === s
-                      ? 'border-fg bg-fg text-bg'
+                      ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
                       : 'border-border-strong bg-surface text-fg hover:bg-surface-2',
                   )}
                 >

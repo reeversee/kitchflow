@@ -193,3 +193,24 @@ están marcadas **[Propietario]**.
   queda para iconos decorativos.
 - **Sin `DESIGN.md` aparte**: el sistema de diseño vive en `docs/DESIGN_SYSTEM.md` (y los tokens en
   `src/styles/index.css`); un segundo documento acabaría contradiciéndolo.
+
+## 2026-12-06 · Rediseño Soft Flow (rama `redesign/soft-flow`)
+- **Nueva dirección visual Soft Flow** pedida por el propietario: rosa #C83B79, neutros grises
+  suaves, tarjetas sin borde, tinte por módulo (`ModuleIcon`), Inter, Lucide. Arquitectura,
+  datos, permisos y lógica no cambian. Se trabaja en una rama y **no se publica en producción**
+  sin validación y visto bueno del propietario.
+- **Colores del brief ajustados a AA** donde no llegaban: texto rosa #B22F69, terciario #6B6B74,
+  éxito #2F7049; en oscuro el primario es rosa claro con texto oscuro (6,99:1) y los rellenos de
+  estado llevan `on-state` oscuro.
+- **Tintes = identidad, nunca estado.** El estado siempre lleva texto (y `danger`/`warning`).
+- **Categorías con Fluent Emoji plano (MIT, Microsoft)**, copiados al repositorio (sin CDN),
+  asignados por palabras clave; sin coincidencia → icono neutro. Licencias en
+  `docs/ASSET_LICENSES.md`.
+- **Tema antes del primer pintado** con `public/theme-boot.js` (archivo propio: la CSP prohíbe
+  scripts en línea).
+- **Fecha/hora con controles nativos** en lugar de Calendar/DatePicker propios: mejor en móvil,
+  accesibles y sin dependencias. `Tabs`/`Dropdown` no se crean hasta que un flujo los necesite.
+- **Página interna `/dev/design`** con tokens y componentes, solo en `npm run dev` (la ruta se
+  elimina del build de producción); textos en inglés por ser herramienta de desarrollo.
+- Se mantiene **sin `DESIGN.md` aparte**: `docs/DESIGN_SYSTEM.md` + `BRAND_GUIDELINES.md` +
+  `UI_UX_GUIDELINES.md`.

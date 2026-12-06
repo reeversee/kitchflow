@@ -77,7 +77,7 @@ export function ProductAllergensPage() {
         <EditForm product={product.id} profile={profile} onDone={() => setEditing(false)} />
       ) : (
         <>
-          <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+          <ul className="flex flex-col divide-y divide-border rounded-xl bg-surface shadow-xs">
             {ALLERGENS.map((a) => (
               <li key={a} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2">
                 <span>{t(`allergens.names.${a}`)}</span>
@@ -86,9 +86,7 @@ export function ProductAllergensPage() {
             ))}
           </ul>
           {profile?.notes && (
-            <p className="rounded-lg border border-border bg-surface px-4 py-3 text-pretty">
-              {profile.notes}
-            </p>
+            <p className="rounded-xl bg-surface px-4 py-3 text-pretty shadow-xs">{profile.notes}</p>
           )}
           {can('allergens.verify') ? (
             <Button size="lg" onClick={() => setEditing(true)}>

@@ -20,7 +20,7 @@ export function ConnectionStatus() {
   return (
     <div
       role="status"
-      className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-fg px-4 py-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] text-sm font-medium text-bg"
+      className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-warning-soft px-4 py-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] text-sm font-semibold text-warning"
     >
       <WifiOff className="size-4" aria-hidden />
       {t('pwa.offline')}

@@ -14,9 +14,9 @@ import type { ProductWithStock, StockStatus } from './types'
 const CHOICES: Exclude<StockStatus, 'unknown'>[] = ['ok', 'low', 'out']
 
 const CHOICE_STYLE: Record<Exclude<StockStatus, 'unknown'>, { on: string; off: string }> = {
-  ok: { on: 'bg-success text-white border-success dark:text-[#0a1f10]', off: 'text-success' },
-  low: { on: 'bg-warning text-white border-warning dark:text-[#1a1408]', off: 'text-warning' },
-  out: { on: 'bg-danger text-white border-danger dark:text-[#1f0b0b]', off: 'text-danger' },
+  ok: { on: 'bg-success text-on-state border-success dark:text-[#0a1f10]', off: 'text-success' },
+  low: { on: 'bg-warning text-on-state border-warning dark:text-[#1a1408]', off: 'text-warning' },
+  out: { on: 'bg-danger text-on-state border-danger dark:text-[#1f0b0b]', off: 'text-danger' },
 }
 
 /**
@@ -74,7 +74,7 @@ export function QuickReviewPage() {
             aria-valuemax={total}
             aria-valuenow={done}
             aria-label={t('inventory.reviewMode.progress', { done, total })}
-            className="h-2 flex-1 overflow-hidden rounded-full bg-sunken"
+            className="h-2 flex-1 overflow-hidden rounded-full bg-border"
           >
             <div
               className="h-full rounded-full bg-primary transition-[width] duration-300 ease-[var(--ease-out-expo)]"
@@ -136,8 +136,8 @@ export function QuickReviewPage() {
               <li
                 key={p.id}
                 className={cn(
-                  'rounded-lg border bg-surface p-3 shadow-xs transition-colors [contain-intrinsic-size:auto_7.5rem] [content-visibility:auto]',
-                  isDone ? 'border-success/40' : 'border-border',
+                  'rounded-xl bg-surface p-3 shadow-xs transition-colors [contain-intrinsic-size:auto_7.5rem] [content-visibility:auto]',
+                  isDone && 'ring-1 ring-success/40 ring-inset',
                 )}
               >
                 <div className="flex items-center gap-2 px-1 pb-2.5">

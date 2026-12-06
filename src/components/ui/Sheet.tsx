@@ -59,17 +59,17 @@ export function Sheet({
       {open && (
         <div
           className={cn(
-            'flex max-h-[92dvh] animate-sheet-in flex-col rounded-t-xl bg-surface pb-safe shadow-lg',
-            'sm:max-h-[85dvh] sm:rounded-xl sm:pb-0',
+            'flex max-h-[92dvh] animate-sheet-in flex-col rounded-t-2xl bg-surface pb-safe shadow-lg',
+            'sm:max-h-[85dvh] sm:rounded-2xl sm:pb-0',
           )}
         >
           <div
-            className="mx-auto mt-2 h-1 w-10 rounded-full bg-border-strong sm:hidden"
+            className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-border-strong sm:hidden"
             aria-hidden
           />
           <header className="flex items-start justify-between gap-3 px-5 pt-3 sm:pt-5">
             <div className="flex flex-col gap-1 pt-2">
-              <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">
+              <h2 id={titleId} className="text-xl font-semibold tracking-[-0.015em]">
                 {title}
               </h2>
               {description && <div className="text-sm text-muted">{description}</div>}
@@ -83,7 +83,7 @@ export function Sheet({
           </header>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
           {footer && (
-            <footer className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end">
+            <footer className="flex flex-col-reverse gap-2 border-t border-border px-5 pt-4 pb-5 sm:flex-row sm:justify-end">
               {footer}
             </footer>
           )}

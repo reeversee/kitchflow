@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 
-/** KitchFlow isotype: K monogram whose lower leg is a flow curve. */
+/** KitchFlow isotype ("Soft Flow"): a stem and one unbroken curve — the K drawn as a single flow. */
 export function Isotype({
   className,
   title = 'KitchFlow',
@@ -15,11 +15,16 @@ export function Isotype({
       // Without a title it is decoration next to the written name: hidden from screen readers.
       {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true })}
     >
-      <rect width="64" height="64" rx="16" fill="var(--kf-brand)" />
-      <g fill="none" stroke="#fff" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15.5v33" />
-        <path d="M43 15.5 27 32" />
-        <path d="M27 32c9 0 10.5 16.5 19.5 16.5" />
+      <rect width="64" height="64" rx="18" fill="var(--kf-brand)" />
+      <g
+        fill="none"
+        stroke="var(--kf-primary-fg)"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M21.5 17v30" />
+        <path d="M43.5 17C34 24 30 28.5 30 32s4 8 13.5 15" />
       </g>
     </svg>
   )
@@ -29,7 +34,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       <Isotype className="size-8" title="" />
-      <span className="text-lg font-bold tracking-[-0.03em] text-fg">
+      <span className="text-xl font-bold tracking-[-0.035em] text-fg">
         Kitch<span className="text-accent">Flow</span>
       </span>
     </span>

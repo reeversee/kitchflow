@@ -38,7 +38,7 @@ export function LoginPage() {
   return (
     <AuthLayout footer={t('auth.noAccountHint')}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('auth.signIn')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">{t('auth.signIn')}</h1>
         {formError && <Alert tone="danger">{formError}</Alert>}
         <Field label={t('auth.email')} error={err(formState.errors.email?.message)}>
           <Input

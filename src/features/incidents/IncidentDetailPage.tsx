@@ -168,7 +168,7 @@ export function IncidentDetailPage() {
 
       <section className="flex flex-col gap-2">
         <h2 className="px-1 text-sm font-semibold">{t('incidents.timeline')}</h2>
-        <ol className="flex flex-col gap-3 rounded-lg border border-border bg-surface px-4 py-3">
+        <ol className="flex flex-col gap-3 rounded-xl bg-surface px-4 py-3 shadow-xs">
           {events.map((ev) => (
             <EventRow key={ev.id} event={ev} name={name} />
           ))}

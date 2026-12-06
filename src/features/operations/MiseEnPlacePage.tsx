@@ -133,15 +133,16 @@ export function MiseEnPlacePage() {
   return (
     <div className="flex flex-col gap-4 pb-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('prep.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">{t('prep.title')}</h1>
         {lead && (
           <Button
             variant="soft"
-            className="rounded-full"
+            className="shrink-0 rounded-full max-sm:w-12 max-sm:px-0"
             icon={<Plus className="size-[1.125rem]" />}
             onClick={() => setCreating(true)}
           >
-            {t('prep.new')}
+            {/* Icon-only on phones so the title keeps one line; the name stays for screen readers. */}
+            <span className="sr-only sm:not-sr-only">{t('prep.new')}</span>
           </Button>
         )}
       </header>
@@ -172,7 +173,7 @@ export function MiseEnPlacePage() {
         groups.map((g) => (
           <section key={g.key || 'none'} className="flex flex-col gap-1.5">
             <h2 className="px-1 text-sm font-semibold">{g.name}</h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
               {g.items.map((task) => {
                 const pct = task.quantity_target
                   ? Math.min(1, task.quantity_done / task.quantity_target)
@@ -232,7 +233,7 @@ export function MiseEnPlacePage() {
                       </span>
                       {task.quantity_target !== null && task.status !== 'done' && (
                         <span
-                          className="h-1.5 w-full overflow-hidden rounded-full bg-sunken"
+                          className="h-1.5 w-full overflow-hidden rounded-full bg-border"
                           aria-hidden
                         >
                           <span
@@ -641,7 +642,9 @@ function NewPrepForm({ date, onDone }: { date: string; onDone: () => void }) {
                 }
                 className={cn(
                   'h-11 rounded-md border text-sm font-semibold capitalize',
-                  on ? 'border-fg bg-fg text-bg' : 'border-border-strong bg-surface',
+                  on
+                    ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
+                    : 'border-border-strong bg-surface',
                 )}
               >
                 {t(`weekdays.d${d as 1 | 2 | 3 | 4 | 5 | 6 | 7}`)}

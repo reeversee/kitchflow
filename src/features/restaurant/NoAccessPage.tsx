@@ -17,7 +17,7 @@ export function NoAccessPage() {
     >
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-balance">
+          <h1 className="text-3xl font-bold tracking-[-0.025em] text-balance lg:text-4xl">
             {t('setup.noAccessTitle')}
           </h1>
           <p className="text-[0.9375rem] text-muted">{t('setup.noAccessBody')}</p>

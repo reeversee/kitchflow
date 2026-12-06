@@ -157,7 +157,7 @@ export function PreparePage() {
         </h1>
       </header>
 
-      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
         {items.map((r) => {
           const p = productById.get(r.product_id)!
           const hasQty = r.quantity !== null
@@ -240,7 +240,7 @@ export function PreparePage() {
 
       <section className="flex flex-col gap-2">
         <h2 className="px-1 text-sm font-semibold">{t('purchasing.prepareView.preview')}</h2>
-        <pre className="overflow-x-auto rounded-lg border border-border bg-surface-2 p-4 font-sans text-[0.9375rem] leading-relaxed whitespace-pre-wrap">
+        <pre className="overflow-x-auto rounded-xl bg-surface-2 p-4 font-sans text-[0.9375rem] leading-relaxed whitespace-pre-wrap">
           {message}
         </pre>
         <p className="px-1 text-sm text-muted">{t('purchasing.prepareView.steps')}</p>

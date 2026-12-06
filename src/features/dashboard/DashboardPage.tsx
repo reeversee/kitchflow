@@ -10,9 +10,12 @@ import {
   ShoppingCart,
   Smartphone,
   Sparkles,
+  Thermometer,
+  Trash2,
+  TriangleAlert,
   Users,
 } from 'lucide-react'
-import { EmptyState, Section, Skeleton } from '@/components/ui'
+import { EmptyState, ModuleIcon, Section, Skeleton } from '@/components/ui'
 import { isStandalone } from '@/lib/platform'
 import { useProducts } from '@/features/inventory/hooks'
 import { LevelGauge, StatusBadge } from '@/features/inventory/StatusVisuals'
@@ -46,7 +49,7 @@ function StepRow({
       to={to}
       className="flex min-h-16 items-center gap-3.5 px-4 py-3 transition-colors hover:bg-surface-2"
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-soft-fg [&>svg]:size-[1.125rem]">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-[0.75rem] bg-primary-soft text-primary-soft-fg [&>svg]:size-5">
         {icon}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -181,11 +184,9 @@ function PurchasingSummary() {
   return (
     <Link
       to={toOrder === 0 && toReceive > 0 ? '/purchasing?tab=orders' : '/purchasing'}
-      className="-mt-4 flex min-h-16 items-center gap-3.5 rounded-lg border border-border bg-surface px-4 py-3 shadow-xs hover:bg-surface-2"
+      className="flex min-h-16 items-center gap-3.5 rounded-xl bg-surface px-4 py-3 shadow-xs transition-colors hover:bg-surface-2"
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-soft-fg">
-        <ShoppingCart className="size-[1.125rem]" aria-hidden />
-      </span>
+      <ModuleIcon icon={ShoppingCart} tone="blue" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold">{t('dashboard.shoppingList')}</span>
         <span className="text-sm text-muted">
@@ -200,6 +201,58 @@ function PurchasingSummary() {
   )
 }
 
+/** Shortcuts for the four most frequent writes; only modules that are switched on. */
+function QuickActions() {
+  const { t } = useTranslation()
+  const { moduleEnabled } = useRestaurant()
+  const actions = [
+    {
+      key: 'inventory',
+      to: '/inventory/review',
+      icon: ClipboardCheck,
+      tone: 'pink',
+      label: t('inventory.review'),
+    },
+    { key: 'haccp', to: '/haccp', icon: Thermometer, tone: 'lavender', label: t('haccp.record') },
+    {
+      key: 'waste',
+      to: '/waste/new',
+      icon: Trash2,
+      tone: 'terracotta',
+      label: t('waste.newTitle'),
+    },
+    {
+      key: 'incidents',
+      to: '/incidents/new',
+      icon: TriangleAlert,
+      tone: 'coral',
+      label: t('incidents.new'),
+    },
+  ] as const
+  const list = actions.filter((a) => moduleEnabled(a.key))
+  if (list.length === 0) return null
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="px-1 text-base font-semibold">{t('dashboard.quickActions')}</h2>
+      <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        {list.map((a) => (
+          <li key={a.key}>
+            <Link
+              to={a.to}
+              className="flex h-full min-h-24 flex-col justify-between gap-3 rounded-xl bg-surface p-3.5 shadow-xs transition-[background-color,scale] duration-150 hover:bg-surface-2 active:scale-[0.98]"
+            >
+              <ModuleIcon icon={a.icon} tone={a.tone} />
+              <span className="text-[0.9375rem] leading-tight font-semibold text-balance">
+                {a.label}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /** Answers "what needs attention right now?" with real data only — never invented metrics. */
 export function DashboardPage() {
   const { t } = useTranslation()
@@ -210,17 +263,24 @@ export function DashboardPage() {
   const inventoryOn = moduleEnabled('inventory')
   const products = useProducts()
   const hasProducts = (products.data?.length ?? 0) > 0
+  const cook = membership.role === 'cook'
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       <header className="flex flex-col gap-1">
         <p className="text-sm font-medium text-muted first-letter:uppercase">
           <time dateTime={now.toISOString()}>{formatLongDate(now, membership.timezone)}</time>
         </p>
-        <h1 className="text-2xl font-bold tracking-[-0.02em] text-fg">
+        <h1 className="text-3xl font-bold tracking-[-0.025em] text-fg lg:text-4xl">
           {t(greetingKey(hourInZone(now, membership.timezone)), { name })}
         </h1>
       </header>
+
+      {moduleEnabled('schedules') && <TodayShift />}
+
+      {/* A cook needs "what do I do now" first; leads look at stock and orders right after. */}
+      {cook && <TodayTasks />}
+      {cook && <QuickActions />}
 
       {inventoryOn ? (
         <StockAttention />
@@ -234,13 +294,13 @@ export function DashboardPage() {
         </Section>
       )}
 
+      {!cook && <TodayTasks />}
+
       {moduleEnabled('purchasing') && <PurchasingSummary />}
 
-      {moduleEnabled('schedules') && <TodayShift />}
-
-      <TodayTasks />
-
       {moduleEnabled('incidents') && <IncidentsSummary />}
+
+      {!cook && <QuickActions />}
 
       {(can('team.invite') || can('restaurant.configure') || !isStandalone()) && (
         <Section title={t('dashboard.nextSteps')}>

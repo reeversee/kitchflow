@@ -122,10 +122,8 @@ export function KitchenMode({
                       aria-checked={checked}
                       onClick={() => setGot((s) => toggle(s, l.key))}
                       className={cn(
-                        'flex min-h-14 w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-lg',
-                        checked
-                          ? 'border-border bg-surface-2 text-muted'
-                          : 'border-border-strong bg-surface',
+                        'flex min-h-14 w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-lg',
+                        checked ? 'bg-surface-2 text-muted' : 'bg-surface shadow-xs',
                       )}
                     >
                       <CheckBox checked={checked} />
@@ -161,16 +159,16 @@ export function KitchenMode({
                       aria-label={`${t('recipes.fields.step', { n: s.position })}: ${s.body}`}
                       onClick={() => setDone((d) => toggle(d, s.position))}
                       className={cn(
-                        'flex w-full items-start gap-3 rounded-lg border px-4 py-4 text-left text-xl leading-snug',
-                        checked
-                          ? 'border-border bg-surface-2 text-muted'
-                          : 'border-border-strong bg-surface',
+                        'flex w-full items-start gap-3 rounded-xl px-4 py-4 text-left text-xl leading-snug',
+                        checked ? 'bg-surface-2 text-muted' : 'bg-surface shadow-xs',
                       )}
                     >
                       <span
                         className={cn(
                           'flex size-9 shrink-0 items-center justify-center rounded-full text-base font-bold tabular-nums',
-                          checked ? 'bg-success text-white' : 'bg-fg text-bg',
+                          checked
+                            ? 'bg-success text-on-state'
+                            : 'bg-primary-soft text-primary-soft-fg',
                         )}
                         aria-hidden
                       >
@@ -209,7 +207,7 @@ function CheckBox({ checked }: { checked: boolean }) {
       aria-hidden
       className={cn(
         'flex size-7 shrink-0 items-center justify-center rounded-md border-2',
-        checked ? 'border-success bg-success text-white' : 'border-border-strong',
+        checked ? 'border-success bg-success text-on-state' : 'border-border-strong',
       )}
     >
       {checked && <Check className="size-5" />}

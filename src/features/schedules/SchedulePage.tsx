@@ -85,7 +85,9 @@ export function SchedulePage() {
   return (
     <div className="flex flex-col gap-5 pb-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('schedules.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">
+          {t('schedules.title')}
+        </h1>
         {lead && (
           <Link
             to="/schedules/templates"
@@ -174,7 +176,7 @@ function Notices() {
     ),
   ]
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-info/40 bg-info-soft px-4 py-3">
+    <div className="flex flex-col gap-2 rounded-xl bg-info-soft px-4 py-3.5">
       <p className="flex items-center gap-2 font-semibold text-info">
         <BellRing className="size-5" aria-hidden />
         {t('schedules.noticesTitle')}
@@ -313,7 +315,7 @@ function MyWeek({
             ) : (
               <Alert tone="info">{t('schedules.notPublished')}</Alert>
             ))}
-          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
             {weekDays(week).map((d) => {
               const e = mine.get(d)
               return (
@@ -468,7 +470,7 @@ function MyMonth({
             })}
           </div>
           {shown && (
-            <p className="rounded-lg border border-border bg-surface px-4 py-3" aria-live="polite">
+            <p className="rounded-xl bg-surface px-4 py-3 shadow-xs" aria-live="polite">
               <span className="block text-sm text-muted first-letter:uppercase">
                 {formatDayLong(shown)}
               </span>
@@ -568,7 +570,7 @@ function TeamWeek({
                 className={cn(
                   'flex min-h-14 flex-col items-center justify-center rounded-md border text-sm leading-tight transition-colors duration-150',
                   d === day
-                    ? 'border-fg bg-fg text-bg'
+                    ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
                     : 'border-border-strong bg-surface text-fg hover:bg-surface-2',
                   d === today && d !== day && 'border-primary text-accent',
                 )}

@@ -17,10 +17,12 @@ test.describe('operations', () => {
       .getByRole('group', { name: 'Campana limpia' })
       .getByRole('button', { name: 'Incorrecto' })
       .click()
-    await page.getByRole('button', { name: 'Guardar' }).last().click()
-    await expect(page.getByRole('alert')).toContainText('Explica qué ha pasado')
-    await page.getByLabel('¿Qué ha pasado?').fill('Grasa acumulada, avisado al jefe')
-    await page.getByRole('button', { name: 'Guardar' }).last().click()
+    // Finished steps move to "Hechas": target the step being answered, not the page order.
+    const hood = page.getByRole('listitem').filter({ hasText: 'Campana limpia' })
+    await hood.getByRole('button', { name: 'Guardar' }).click()
+    await expect(hood.getByRole('alert')).toContainText('Explica qué ha pasado')
+    await hood.getByLabel('¿Qué ha pasado?').fill('Grasa acumulada, avisado al jefe')
+    await hood.getByRole('button', { name: 'Guardar' }).click()
 
     await expect(page.getByText('Completada')).toBeVisible()
     const run = ops.runs.find((r) => r.id === 'run-open')!

@@ -178,7 +178,9 @@ export function LotFormPage() {
               onClick={() => setDateType(d)}
               className={cn(
                 'flex min-h-16 flex-col justify-center rounded-md border px-3 py-2 text-left',
-                dateType === d ? 'border-fg bg-fg text-bg' : 'border-border-strong bg-surface',
+                dateType === d
+                  ? 'border-primary bg-primary-soft text-primary-soft-fg ring-1 ring-primary'
+                  : 'border-border-strong bg-surface',
               )}
             >
               <span className="text-sm font-semibold">{t(`expiry.dateType.${d}`)}</span>

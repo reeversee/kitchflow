@@ -39,7 +39,9 @@ export function ResetPasswordPage() {
     <AuthLayout>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('auth.reset.title')}</h1>
+          <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">
+            {t('auth.reset.title')}
+          </h1>
           <p className="text-[0.9375rem] text-muted">{t('auth.reset.body')}</p>
         </div>
         {done ? (

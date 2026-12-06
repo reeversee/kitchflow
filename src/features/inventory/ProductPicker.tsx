@@ -29,7 +29,7 @@ export function ProductPicker({
 
   if (selected)
     return (
-      <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2">
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-surface px-4 py-2 shadow-xs">
         <span className="min-w-0">
           <span className="block text-sm text-muted">{label}</span>
           <span className="block font-semibold">{selected.name}</span>
@@ -66,7 +66,7 @@ export function ProductPicker({
         </span>
       </div>
       {search.trim() && (
-        <ul className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
+        <ul className="flex flex-col overflow-hidden rounded-xl bg-surface shadow-xs">
           {matches.length === 0 ? (
             <li className="px-4 py-3 text-sm text-muted">{t('expiry.fields.noProducts')}</li>
           ) : (

@@ -74,7 +74,7 @@ export function ReportsPage() {
   return (
     <div className="flex flex-col gap-5 pb-4">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('reports.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">{t('reports.title')}</h1>
         {valid && (
           <p className="text-[0.9375rem] text-muted">
             {t('reports.subtitle', { from: formatDate(range.from), to: formatDate(range.to) })}

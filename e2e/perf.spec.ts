@@ -15,13 +15,13 @@ const networks = {
 }
 
 const screens = [
-  { name: 'welcome', path: '/welcome', signedIn: false, ready: 'La cocina, organizada.' },
+  { name: 'welcome', path: '/welcome', signedIn: false, ready: 'Tu cocina, en armonía.' },
   // Italian texts load before the first render: their startup is longer.
   {
     name: 'welcome-it',
     path: '/welcome',
     signedIn: false,
-    ready: 'La cucina, organizzata.',
+    ready: 'La tua cucina, in armonia.',
     locale: 'it',
   },
   { name: 'home', path: '/', signedIn: true, ready: 'Hoy' },

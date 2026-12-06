@@ -46,3 +46,4 @@ npm-debug.log*
 # Backup keys (age) — never commit
 *backup-key*.txt
 AGE-SECRET-KEY*
+.impeccable/baseline/

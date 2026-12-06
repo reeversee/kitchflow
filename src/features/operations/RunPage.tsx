@@ -3,7 +3,15 @@ import { Link, useParams } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Check, Lock } from 'lucide-react'
-import { Alert, Badge, Button, ConfirmDialog, Input, ListSkeleton } from '@/components/ui'
+import {
+  Alert,
+  Badge,
+  Button,
+  ConfirmDialog,
+  Input,
+  ListSkeleton,
+  ProgressBar,
+} from '@/components/ui'
 import { useToast } from '@/components/ui/Toast'
 import { StatePage } from '@/components/system/StatePage'
 import { useActiveMembership, useRestaurant } from '@/features/restaurant/RestaurantProvider'
@@ -140,7 +148,9 @@ export function RunPage() {
           <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-balance">{r.title}</h1>
+          <h1 className="text-3xl font-bold tracking-[-0.025em] text-balance lg:text-4xl">
+            {r.title}
+          </h1>
           {r.status === 'completed' ? (
             <Badge tone="success">{t('operations.completed')}</Badge>
           ) : r.status === 'cancelled' ? (
@@ -161,19 +171,13 @@ export function RunPage() {
             .join(' · ')}
         </p>
         {r.status === 'open' && p.total > 0 && (
-          <div
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={p.total}
-            aria-valuenow={p.done}
-            aria-label={t('operations.progress', p)}
-            className="h-2 overflow-hidden rounded-full bg-sunken"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-300"
-              style={{ width: `${(p.done / p.total) * 100}%` }}
-            />
-          </div>
+          <ProgressBar
+            value={p.done}
+            max={p.total}
+            label={t('operations.progress', p)}
+            tone={p.done === p.total ? 'success' : 'primary'}
+            className="mt-1 h-2"
+          />
         )}
       </header>
 
@@ -181,20 +185,35 @@ export function RunPage() {
         <Alert tone="info">{t('operations.pastLocked')}</Alert>
       )}
 
-      <ul className="flex flex-col gap-2.5">
-        {items.map((item, index) => (
-          <ItemRow
-            // Remount when someone else saves this step so inputs never show stale values.
-            key={`${item.id}:${r.items[index]!.revision}:${item.done_at ?? ''}:${item.value_number ?? ''}:${item.value_text ?? ''}:${item.result ?? ''}`}
-            item={item}
-            server={r.items[index]!}
-            run={r}
-            locked={locked}
-            doneBy={item.done_by ? (names.data?.get(item.done_by) ?? '') : ''}
-            onSaved={refresh}
-          />
-        ))}
-      </ul>
+      {(['todo', 'done'] as const).map((group) => {
+        // Steps still to do first; finished ones gather below so the next step is always on top.
+        const shown = items
+          .map((item, index) => ({ item, server: r.items[index]! }))
+          .filter(({ item }) => (group === 'done') === item.done)
+        if (shown.length === 0) return null
+        return (
+          <section key={group} className="flex flex-col gap-2">
+            <h2 className="flex items-baseline justify-between px-1 text-sm font-semibold text-muted">
+              {t(group === 'done' ? 'operations.doneSection' : 'operations.toDo')}
+              <span className="tabular-nums">{shown.length}</span>
+            </h2>
+            <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
+              {shown.map(({ item, server }) => (
+                <ItemRow
+                  // Remount when someone else saves this step so inputs never show stale values.
+                  key={`${item.id}:${server.revision}:${item.done_at ?? ''}:${item.value_number ?? ''}:${item.value_text ?? ''}:${item.result ?? ''}`}
+                  item={item}
+                  server={server}
+                  run={r}
+                  locked={locked}
+                  doneBy={item.done_by ? (names.data?.get(item.done_by) ?? '') : ''}
+                  onSaved={refresh}
+                />
+              ))}
+            </ul>
+          </section>
+        )
+      })}
 
       {lead && r.status === 'open' && (
         <Button variant="danger" onClick={() => setCancelling(true)}>
@@ -310,12 +329,7 @@ function ItemRow({
       : null
 
   return (
-    <li
-      className={cn(
-        'rounded-lg border bg-surface shadow-xs',
-        item.done ? 'border-success/40' : 'border-border',
-      )}
-    >
+    <li>
       {item.response_type === 'check' ? (
         <button
           type="button"
@@ -323,14 +337,14 @@ function ItemRow({
           aria-checked={item.done}
           disabled={locked || busy}
           onClick={() => save.mutate({ done: !item.done })}
-          className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3 text-left disabled:cursor-not-allowed"
+          className="flex min-h-16 w-full items-center gap-4 px-4 py-3 text-left transition-colors duration-150 hover:bg-surface-2/60 focus-visible:-outline-offset-2 active:bg-surface-2 disabled:cursor-not-allowed"
         >
           <CheckMark on={item.done} />
           <ItemText item={item} meta={meta} />
         </button>
       ) : (
         <div className="flex flex-col gap-3 px-4 py-3">
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-4">
             <CheckMark on={item.done} />
             <ItemText item={item} meta={meta} />
           </div>
@@ -416,10 +430,10 @@ function ItemRow({
                     save.mutate({ done: true, result: 'ok' })
                   }}
                   className={cn(
-                    'min-h-12 rounded-md border font-semibold',
+                    'min-h-12 rounded-md font-semibold transition-colors duration-150',
                     item.result === 'ok'
-                      ? 'border-success bg-success text-white dark:text-[#0a1f10]'
-                      : 'border-border-strong text-success',
+                      ? 'bg-success text-on-state'
+                      : 'bg-success-soft text-success',
                   )}
                 >
                   {t('operations.pass')}
@@ -430,10 +444,10 @@ function ItemRow({
                   disabled={locked || busy}
                   onClick={() => setFailing(true)}
                   className={cn(
-                    'min-h-12 rounded-md border font-semibold',
+                    'min-h-12 rounded-md font-semibold transition-colors duration-150',
                     item.result === 'fail' || failing
-                      ? 'border-danger bg-danger text-white dark:text-[#1f0b0b]'
-                      : 'border-border-strong text-danger',
+                      ? 'bg-danger text-on-state'
+                      : 'bg-danger-soft text-danger',
                   )}
                 >
                   {t('operations.fail')}
@@ -497,8 +511,8 @@ function CheckMark({ on }: { on: boolean }) {
     <span
       aria-hidden
       className={cn(
-        'flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-        on ? 'border-success bg-success text-white dark:text-[#0a1f10]' : 'border-border-strong',
+        'flex size-8 shrink-0 items-center justify-center rounded-[0.625rem] border-2 transition-colors duration-150',
+        on ? 'border-success bg-success text-on-state' : 'border-border-strong bg-surface',
       )}
     >
       {on && <Check className="size-5" strokeWidth={3} />}
@@ -510,7 +524,9 @@ function ItemText({ item, meta }: { item: ShownItem; meta: string | null }) {
   const { t } = useTranslation()
   return (
     <span className="flex min-w-0 flex-1 flex-col">
-      <span className={cn('font-medium', item.done && 'text-muted')}>{item.text}</span>
+      <span className={cn('text-[1.0625rem] leading-snug font-medium', item.done && 'text-muted')}>
+        {item.text}
+      </span>
       {item.sync && <SyncMark state={item.sync} className="mt-1 self-start" />}
       {item.description && <span className="text-sm text-muted">{item.description}</span>}
       <span className="text-xs text-muted">

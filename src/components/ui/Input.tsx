@@ -10,9 +10,9 @@ import { cn } from '@/lib/cn'
 
 // 16px minimum font size: prevents iOS Safari from zooming into focused fields.
 export const controlClass = cn(
-  'w-full rounded-md border border-border-strong bg-surface px-3.5 text-base text-fg shadow-xs',
+  'w-full rounded-md border border-border-strong bg-surface px-4 text-base text-fg',
   'placeholder:text-subtle transition-[border-color,box-shadow] duration-150',
-  'hover:border-muted/60 focus:border-primary focus:ring-3 focus:ring-primary/20 focus:outline-none',
+  'hover:border-subtle focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none',
   'aria-[invalid=true]:border-danger aria-[invalid=true]:focus:ring-danger/20',
   'disabled:cursor-not-allowed disabled:bg-sunken disabled:text-muted',
 )

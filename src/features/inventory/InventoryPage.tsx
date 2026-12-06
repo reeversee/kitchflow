@@ -1,11 +1,20 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Boxes, ClipboardCheck, Plus, Search, Settings2, Star, X } from 'lucide-react'
-import { Alert, Button, Chip, EmptyState, IconButton, ListSkeleton } from '@/components/ui'
+import { Boxes, ClipboardCheck, Plus, Search, Settings2, Package, Star } from 'lucide-react'
+import {
+  Alert,
+  Button,
+  Chip,
+  EmptyState,
+  IconButton,
+  ListSkeleton,
+  SearchInput,
+} from '@/components/ui'
 import { NotCachedOffline, notCachedOffline, SyncMark } from '@/features/offline/SyncStatus'
 import { useRestaurant } from '@/features/restaurant/RestaurantProvider'
 import { cn } from '@/lib/cn'
+import { categoryArt } from './categoryArt'
 import {
   useCatalog,
   useCatalogMaps,
@@ -109,7 +118,9 @@ export function InventoryPage() {
   return (
     <div className="flex flex-col gap-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{t('inventory.title')}</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.025em] lg:text-4xl">
+          {t('inventory.title')}
+        </h1>
         <div className="-mr-2 flex items-center gap-1">
           {/* In the header, not floating: a FAB would cover the status column people tap. */}
           {all.length > 0 && (
@@ -134,32 +145,12 @@ export function InventoryPage() {
 
       {/* Search + filters stay reachable while scrolling a long list. */}
       <div className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-20 -mx-4 flex flex-col gap-3 bg-bg/95 px-4 pt-1 pb-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
-        <label className="relative block">
-          <span className="sr-only">{t('inventory.searchLabel')}</span>
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setParam('q', e.target.value)}
-            placeholder={t('inventory.searchPlaceholder')}
-            enterKeyHint="search"
-            autoComplete="off"
-            className="h-12 w-full rounded-lg border border-border-strong bg-surface pr-11 pl-11 text-base shadow-xs placeholder:text-subtle focus:border-primary focus:ring-3 focus:ring-primary/20 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setParam('q', null)}
-              aria-label={t('app.close')}
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted"
-            >
-              <X className="size-5" aria-hidden />
-            </button>
-          )}
-        </label>
+        <SearchInput
+          label={t('inventory.searchLabel')}
+          value={query}
+          onChange={(v) => setParam('q', v || null)}
+          placeholder={t('inventory.searchPlaceholder')}
+        />
         <div
           role="group"
           aria-label={t('inventory.filters.label')}
@@ -267,11 +258,12 @@ export function InventoryPage() {
                   {g.items.length}
                 </span>
               </h2>
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-xs">
+              <ul className="divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-xs">
                 {g.items.map((p) => (
                   <ProductRow
                     key={p.id}
                     product={p}
+                    art={categoryArt(g.name)}
                     favorite={favorites.data?.has(p.id) ?? false}
                     subtitle={[
                       p.default_location_id
@@ -364,12 +356,15 @@ function FilterSelect({
 
 function ProductRow({
   product,
+  art,
   favorite,
   subtitle,
   quantityLabel,
   onStatusTap,
 }: {
   product: ProductWithStock
+  /** Category illustration (decorative: the category is the group heading). */
+  art: string | null
   favorite: boolean
   subtitle: string
   quantityLabel: string | null
@@ -381,19 +376,28 @@ function ProductRow({
     <li className="flex min-h-16 items-center gap-2 pr-3 [contain-intrinsic-size:auto_4rem] [content-visibility:auto]">
       <Link
         to={`/inventory/p/${product.id}`}
-        className="flex min-w-0 flex-1 flex-col justify-center self-stretch py-2.5 pl-4"
+        className="flex min-w-0 flex-1 items-center gap-3 self-stretch py-2.5 pl-3"
       >
-        <span className="flex items-center gap-1.5 truncate text-[0.9375rem] font-semibold text-fg">
-          {favorite && (
-            <Star
-              className="size-3.5 shrink-0 fill-current text-accent"
-              aria-label={t('inventory.filters.favorites')}
-            />
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[0.75rem] bg-surface-2">
+          {art ? (
+            <img src={art} alt="" width={24} height={24} loading="lazy" decoding="async" />
+          ) : (
+            <Package className="size-5 text-subtle" aria-hidden />
           )}
-          <span className="truncate">{product.name}</span>
         </span>
-        {subtitle && <span className="truncate text-sm text-muted">{subtitle}</span>}
-        <SyncMark state={product.sync} className="mt-1 self-start" />
+        <span className="flex min-w-0 flex-1 flex-col justify-center">
+          <span className="flex items-center gap-1.5 truncate text-base font-semibold text-fg">
+            {favorite && (
+              <Star
+                className="size-3.5 shrink-0 fill-current text-accent"
+                aria-label={t('inventory.filters.favorites')}
+              />
+            )}
+            <span className="truncate">{product.name}</span>
+          </span>
+          {subtitle && <span className="truncate text-sm text-muted">{subtitle}</span>}
+          <SyncMark state={product.sync} className="mt-1 self-start" />
+        </span>
       </Link>
       {product.tracking_mode === 'quick' ? (
         <StatusPill
@@ -414,7 +418,7 @@ function ProductRow({
             'inline-flex h-11 w-[8.75rem] shrink-0 items-center justify-between gap-2 rounded-full border px-3.5 text-sm font-semibold tabular-nums active:scale-[0.97]',
             product.status === 'out' && 'border-transparent bg-danger-soft text-danger',
             product.status === 'low' && 'border-transparent bg-warning-soft text-warning',
-            product.status === 'ok' && 'border-border-strong bg-surface text-fg',
+            product.status === 'ok' && 'border-transparent bg-surface-2 text-fg',
             product.status === 'unknown' &&
               'border-dashed border-border-strong bg-surface-2 text-muted',
           )}
