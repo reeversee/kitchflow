@@ -3,7 +3,7 @@
 **Última actualización: 2026-12-06**
 
 ## Fase actual
-Fases 0–9 completadas (https://kitchflow.pages.dev, versión 0.16.0): base, inventario,
+Fases 0–9 completadas (https://kitchflow.pages.dev, versión 0.17.0): base, inventario,
 proveedores + pedidos, organización operativa, temperaturas APPCC + incidencias, caducidades
 (FEFO) + alérgenos, mermas, recetario, horarios, estadísticas, centro de notificaciones, trabajo sin
 conexión e instalación, actualizaciones y compatibilidad.
@@ -12,15 +12,12 @@ seguridad y rendimiento · 9c auditoría de diseño y accesibilidad, pruebas com
 documentación y despliegue final.
 Siguiente: **fase 10 — prueba real** con el equipo, el inventario y los proveedores reales.
 
-**En curso (2026-12-06): rediseño visual «Soft Flow»** en la rama `redesign/soft-flow` (no está
-en producción). Nueva identidad (logo K + flujo, rosa #C83B79, eslogan «Tu cocina, en armonía.»),
-tokens claro/oscuro, componentes (`ModuleIcon`, `ListRow`, `ProgressBar/Ring`, `SearchInput`),
-navegación con tintes por módulo, Inicio por rol con progreso del día y acciones rápidas,
-inventario con iconos de categoría (Fluent Emoji, MIT), checklists con casillas grandes y
-«Hechas» aparte, tema sin parpadeo, página interna `/dev/design` y documentación
-(`BRAND_GUIDELINES`, `UI_UX_GUIDELINES`, `ASSET_LICENSES`, `DESIGN_SYSTEM`).
-Para publicarlo: el propietario revisa la vista previa de la rama en móvil real (claro y oscuro)
-y da el visto bueno; entonces se fusiona en `main`.
+**Rediseño visual «Soft Flow» publicado (2026-12-06, 0.17.0)**: nueva identidad (logo K + flujo,
+rosa #C83B79, eslogan «Tu cocina, en armonía.»), tokens claro/oscuro, tintes por módulo, Inicio por
+rol, iconos de categoría (Fluent Emoji, MIT), checklists con casillas grandes, tema sin parpadeo,
+página interna `/dev/design` y guías (`BRAND_GUIDELINES`, `UI_UX_GUIDELINES`, `ASSET_LICENSES`).
+Fusionado en `main` por decisión del propietario sin prueba previa en móvil real: revisarlo en el
+teléfono (claro y oscuro) en cuanto se pueda.
 
 **Pendiente del propietario (fase 9a):**
 1. Poner en marcha la copia semanal (`docs/BACKUP.md` → *Puesta en marcha*, ~20 min): clave

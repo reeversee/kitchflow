@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [0.17.0] — 2026-12-06
+### Cambiado
+- **Nuevo diseño «Soft Flow»**: nueva identidad (logotipo, iconos de la app, pantalla de carga) y
+  eslogan «Tu cocina, en armonía.»; rosa más sereno, tarjetas sin bordes, un color por módulo para
+  orientarse de un vistazo; modo claro y oscuro de la misma calidad, sin parpadeo al abrir.
+- **Inicio**: progreso del día, acciones rápidas y orden según el rol.
+- **Inventario**: iconos por categoría y buscador más claro.
+- **Checklists**: casillas grandes; los pasos hechos se agrupan abajo.
+- **Sin conexión**: aviso más suave arriba de la pantalla.
+
+### Corregido
+- El progreso del día ya no cuenta como hechos los controles de temperatura que aún no tocan.
+
+### Añadido (desarrollo)
+- Página interna `/dev/design` (solo `npm run dev`) y guías de marca, pantallas y licencias.
+
 ## [0.16.0] — 2026-12-05
 ### Cambiado
 - **Más fácil de tocar en el móvil**: todos los botones, filtros, selectores, interruptores y
